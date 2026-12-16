@@ -162,12 +162,12 @@ body {
 .tb-sep { color: var(--ink-soft); opacity: .5; font-size: 13px; line-height: 1; flex: 0 0 auto; }
 .tb-tool-btn {
   display: inline-flex; align-items: center; gap: 6px;
-  height: 38px; padding: 0 10px; cursor: pointer;
-  border: 1px solid transparent; border-radius: 10px; background: transparent;
+  height: 34px; padding: 0 12px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--bg-soft);
   color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; font-weight: 600;
-  transition: background .15s, border-color .15s;
+  transition: background .15s, border-color .15s, box-shadow .15s;
 }
-.tb-tool-btn:hover { background: var(--card); border-color: var(--line); }
+.tb-tool-btn:hover { background: var(--card); border-color: var(--accent); }
 .tb-tool-btn.active { background: var(--card); border-color: var(--accent); box-shadow: var(--shadow); }
 .tb-tool-btn[hidden] { display: none; }
 .tb-tool-icon { font-size: 15px; line-height: 1; }

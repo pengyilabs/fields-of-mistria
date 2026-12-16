@@ -74,18 +74,31 @@ body {
 .tb-games-icon { font-size: 16px; line-height: 1; }
 .tb-caret { font-size: 10px; opacity: .65; }
 
-.tb-tools { display: flex; align-items: center; gap: 4px; margin-left: 4px; }
+.tb-tools {
+  display: flex; align-items: center; gap: 2px;
+  margin-left: 8px; padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
 .tb-tools:empty { display: none; }
 .tb-tool {
+  position: relative;
   display: inline-flex; align-items: center; gap: 7px;
-  height: 36px; padding: 0 12px; cursor: pointer;
-  border: 1px solid transparent; border-radius: 9px; background: transparent;
-  color: var(--ink-soft); font-family: "Segoe UI", Arial, sans-serif; font-size: 13.5px; font-weight: 600;
-  transition: background .15s, border-color .15s, color .15s;
+  height: 36px; padding: 0 10px; cursor: pointer;
+  border: 0; background: transparent;
+  color: var(--ink-soft);
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; font-weight: 500;
+  transition: background .15s, color .15s;
 }
-.tb-tool:hover { background: var(--card); border-color: var(--line); color: var(--ink); }
-.tb-tool.active { background: var(--card); border-color: var(--accent); color: var(--ink); box-shadow: var(--shadow); }
-.tb-tool-icon { font-size: 16px; line-height: 1; }
+.tb-tool::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 4px;
+  height: 2px; border-radius: 2px; background: transparent;
+  transition: background .15s;
+}
+.tb-tool:hover { background: var(--bg-soft); color: var(--ink); }
+.tb-tool.active { background: transparent; color: var(--accent-2); font-weight: 700; }
+.tb-tool.active::after { background: var(--accent); }
+.tb-tool-icon { font-size: 16px; line-height: 1; opacity: .8; }
+.tb-tool.active .tb-tool-icon { opacity: 1; }
 
 .tb-spacer { flex: 1 1 auto; }
 .tb-lang {
@@ -184,6 +197,7 @@ body {
 }
 .brand h1 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: .2px; }
 .brand h1 span { color: var(--accent-2); font-weight: 400; font-style: italic; font-size: .85em; }
+.brand h1 .crumb-sep { color: var(--ink-soft); opacity: .6; font-style: normal; font-weight: 400; font-size: .9em; padding: 0 2px; }
 .tagline { margin: 2px 0 0; color: var(--ink-soft); font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; }
 
 .header-right { display: flex; align-items: center; gap: 10px; }
@@ -586,8 +600,9 @@ body {
   .tb-brand { width: 36px; height: 36px; font-size: 19px; border-radius: 9px; }
   .tb-games { height: 36px; padding: 0 10px; font-size: 13px; }
   #games-btn-label { max-width: 34vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tb-tools { order: 10; width: 100%; margin-left: 0; overflow-x: auto; }
+  .tb-tools { order: 10; width: 100%; margin-left: 0; padding-left: 0; border-left: 0; overflow-x: auto; }
   .tb-tool { height: 32px; padding: 0 10px; font-size: 12.5px; flex: 0 0 auto; }
+  .tb-tool::after { bottom: 1px; }
   .tb-lang { height: 32px; padding: 0 10px; }
   .mega { max-height: calc(100vh - 52px); }
   .mega-inner { padding: 12px 10px 16px; }

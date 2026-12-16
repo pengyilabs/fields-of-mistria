@@ -376,7 +376,7 @@ function renderStaticUI() {
   if (st) {
     if (home) st.textContent = pick(HOME.title);
     else if (category) st.textContent = pick(category.name);
-    else st.innerHTML = `${esc(pick(game.name))} <span>${esc(pick(tool.title))}</span>`;
+    else st.innerHTML = `${esc(pick(game.name))} <span class="crumb-sep" aria-hidden="true">\u203a</span> <span>${esc(pick(tool.title))}</span>`;
   }
 
   const tag = $('#site-tagline');

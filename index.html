@@ -8,17 +8,34 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <nav class="side-rail" id="side-rail">
-    <button class="rail-brand" id="rail-home" title="All games" aria-label="All games">🎮</button>
-    <div class="rail-mid">
-      <div class="game-switch" id="game-switch"></div>
-      <div class="rail-sep" id="rail-sep" aria-hidden="true"></div>
-      <div class="rail-items" id="rail-items"></div>
-    </div>
-    <button id="lang-toggle" class="rail-lang" title="English">EN</button>
-  </nav>
-
   <div class="app-shell">
+    <nav class="topbar" id="topbar">
+      <button class="tb-brand" id="tb-home" title="All games" aria-label="All games">
+        <span class="tb-logo" aria-hidden="true">🎮</span>
+      </button>
+
+      <button class="tb-games" id="games-toggle" aria-expanded="false" aria-controls="mega">
+        <span class="tb-games-icon" id="games-btn-icon" aria-hidden="true">▦</span>
+        <span id="games-btn-label">Games</span>
+        <span class="tb-caret" aria-hidden="true">▾</span>
+      </button>
+
+      <div class="tb-tools" id="tb-tools"></div>
+      <div class="tb-spacer"></div>
+      <button id="lang-toggle" class="tb-lang" title="English">EN</button>
+
+      <div class="mega" id="mega" hidden>
+        <div class="mega-inner">
+          <div class="mega-search">
+            <span class="mega-search-icon" aria-hidden="true">⌕</span>
+            <input id="games-search" type="search" placeholder="Search games…" autocomplete="off" aria-label="Search games">
+          </div>
+          <div class="mega-list" id="mega-list"></div>
+          <button class="mega-all" id="mega-all">Browse all games →</button>
+        </div>
+      </div>
+    </nav>
+
     <header class="site-header">
       <div class="header-inner">
         <div class="brand">
@@ -36,7 +53,11 @@
 
     <main class="main">
       <section id="page-home" class="page wrap">
-        <div class="game-grid" id="game-grid"></div>
+        <div class="home-groups" id="home-groups"></div>
+      </section>
+
+      <section id="page-category" class="page wrap hidden">
+        <div class="game-grid" id="category-games"></div>
       </section>
 
       <section id="page-recipes" class="page wrap hidden">

@@ -62,7 +62,7 @@ body {
 }
 .rail-brand:hover { background: var(--card); border-color: var(--line); opacity: 1; }
 .rail-brand.active { background: var(--card); border-color: var(--accent); box-shadow: var(--shadow); opacity: 1; }
-.rail-mid { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 0; min-width: 0; }
+.rail-mid { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden; }
 .rail-items { display: flex; flex-direction: column; gap: 10px; }
 .rail-sep { width: 28px; height: 1px; background: var(--line); flex: 0 0 auto; }
 .game-switch { display: flex; flex-direction: column; gap: 8px; }
@@ -527,7 +527,7 @@ body {
     z-index: 100;
   }
   .rail-brand { width: 38px; height: 38px; font-size: 18px; border-radius: 10px; }
-  .rail-mid { flex-direction: row; gap: 6px; overflow-x: auto; }
+  .rail-mid { flex-direction: row; gap: 6px; overflow-x: auto; overflow-y: hidden; }
   .rail-items { flex-direction: row; gap: 6px; }
   .rail-sep { width: 1px; height: 24px; }
   .game-switch { flex-direction: row; gap: 4px; }

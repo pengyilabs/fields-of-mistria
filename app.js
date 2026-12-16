@@ -13,24 +13,168 @@ const GTIER = [
   { key: 'hate', cls: 'hate' },
 ];
 
+/* ---------- game registry ----------
+   Each game owns its tools and is reachable at #/<game>/<tool>.
+   Add a game here and it appears on the home page and in the games menu. */
+const GAMES = [
+  {
+    id: 'mistria',
+    category: 'farm-life',
+    icon: '🌸',
+    mark: '🍲',
+    defaultTool: 'recipes',
+    name: { en: 'Fields of Mistria', es: 'Campos de Mistria' },
+    tagline: { en: 'Recipes, ingredients and gifts for Fields of Mistria.', es: 'Recetas, ingredientes y regalos de Campos de Mistria.' },
+    footer: {
+      en: 'Data sourced from the <a href="https://fieldsofmistria.wiki.gg/wiki/Characters" target="_blank" rel="noopener">Fields of Mistria wiki</a>. Unofficial fan tool.',
+      es: 'Datos obtenidos de la <a href="https://fieldsofmistria.wiki.gg/wiki/Characters" target="_blank" rel="noopener">wiki de Campos de Mistria</a>. Herramienta no oficial de fans.',
+    },
+    tools: [
+      {
+        id: 'recipes', icon: '🍲', labelKey: 'nav_recipe_finder',
+        title: { en: 'Recipe Finder', es: 'Buscador de Recetas' },
+        taglineKey: 'tagline',
+      },
+      {
+        id: 'gifts', icon: '🎁', labelKey: 'nav_gifts',
+        title: { en: 'Gift Guide', es: 'Regalos de los Aldeanos' },
+        tagline: {
+          en: 'Discover what every villager loves, likes, and hates.',
+          es: 'Descubre qué regalos adoran, gustan y odian cada aldeano.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'palworld',
+    category: 'survival-crafting',
+    icon: '🐾',
+    mark: '🧮',
+    defaultTool: 'calculator',
+    name: { en: 'Palworld', es: 'Palworld' },
+    tagline: { en: 'Crafting and resource tools for Palworld.', es: 'Herramientas de fabricación y recursos para Palworld.' },
+    footer: {
+      en: 'Data sourced from the <a href="https://palworld.wiki.gg/" target="_blank" rel="noopener">Palworld Wiki</a> (CC BY-SA 4.0). Unofficial fan tool.',
+      es: 'Datos obtenidos de la <a href="https://palworld.wiki.gg/" target="_blank" rel="noopener">Palworld Wiki</a> (CC BY-SA 4.0). Herramienta no oficial de fans.',
+    },
+    tools: [
+      {
+        id: 'calculator', icon: '🧮',
+        title: { en: 'Crafting Calculator', es: 'Calculadora de fabricación' },
+        tagline: {
+          en: 'See every ingredient under an item, level by level.',
+          es: 'Consulta todos los ingredientes de un objeto, nivel por nivel.',
+        },
+      },
+    ],
+  },
+];
+
+const CATEGORIES = [
+  { id: 'farm-life', name: { en: 'Farming & life sims', es: 'Granjas y simulación de vida' } },
+  { id: 'survival-crafting', name: { en: 'Survival & crafting', es: 'Supervivencia y fabricación' } },
+];
+
+const NAV = {
+  games: { en: 'Games', es: 'Juegos' },
+  search: { en: 'Search games\u2026', es: 'Buscar juegos\u2026' },
+  noResults: { en: 'No games match.', es: 'Ningún juego coincide.' },
+  allGames: { en: 'Browse all games', es: 'Ver todos los juegos' },
+  viewAll: { en: 'View all', es: 'Ver todos' },
+  gameCount: { en: 'games', es: 'juegos' },
+  gameOne: { en: 'game', es: 'juego' },
+};
+
+const HOME = {
+  mark: '🎮',
+  title: { en: 'Game Tools', es: 'Herramientas de juegos' },
+  tagline: { en: 'Tools and calculators for the games I play.', es: 'Herramientas y calculadoras para los juegos que juego.' },
+  footer: {
+    en: 'Unofficial fan tools. Not affiliated with the game developers.',
+    es: 'Herramientas no oficiales de fans. Sin relación con los desarrolladores de los juegos.',
+  },
+  labels: {
+    games: { en: 'Games', es: 'Juegos' },
+    tools: { en: 'Tools', es: 'Herramientas' },
+  },
+};
+
+function getGame(id) {
+  return GAMES.find((g) => g.id === (id || state.game)) || GAMES[0];
+}
+
+function getTool(game, id) {
+  return game.tools.find((t) => t.id === id) || game.tools[0];
+}
+
+function getCategory(id) {
+  return CATEGORIES.find((c) => c.id === id);
+}
+
+function gamesInCategory(id) {
+  return GAMES.filter((g) => g.category === id);
+}
+
+function pick(obj) {
+  return (obj && (obj[state.lang] || obj.en)) || '';
+}
+
 const state = {
-  page: 'recipes',       // 'recipes' | 'gifts'
+  view: 'home',          // 'home' | 'category' | 'game'
+  category: null,        // active category id
+  game: 'mistria',       // active game id
+  page: 'recipes',       // active tool id within the game
   mode: 'recipes',       // recipes page internal: 'recipes' | 'ingredients'
   q: '', ing: null, lang: 'es', sort: 'default',
   char: null,            // selected character for gifts page
   selItem: null,         // selected gift item
+  gameQuery: '',         // mega menu search
+  megaOpen: false,
 };
 
 /* ---------- hash routing ---------- */
-const VALID_PAGES = ['recipes', 'gifts'];
+const LEGACY_PAGES = ['recipes', 'gifts'];
 
 function readHash() {
-  const h = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
-  if (VALID_PAGES.includes(h)) state.page = h;
+  const parts = (location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+
+  // empty hash → home
+  if (!parts.length) {
+    state.view = 'home';
+    return;
+  }
+
+  // #/category/<id>
+  if (parts.length === 2 && parts[0] === 'category' && getCategory(parts[1])) {
+    state.view = 'category';
+    state.category = parts[1];
+    return;
+  }
+
+  // old links: #recipes / #gifts → #/mistria/recipes|gifts
+  if (parts.length === 1 && LEGACY_PAGES.includes(parts[0])) {
+    state.view = 'game';
+    state.game = 'mistria';
+    state.page = parts[0];
+    return;
+  }
+
+  const game = GAMES.find((g) => g.id === parts[0]);
+  if (!game) {
+    state.view = 'home';
+    return;
+  }
+  state.view = 'game';
+  state.game = game.id;
+  state.page = getTool(game, parts[1]).id;
 }
 
 function writeHash() {
-  const target = '#' + state.page;
+  const target = state.view === 'home'
+    ? '#/'
+    : state.view === 'category'
+      ? '#/category/' + state.category
+      : '#/' + state.game + '/' + state.page;
   if (location.hash !== target) history.replaceState(null, '', target);
 }
 
@@ -121,23 +265,134 @@ function matchedRecipes() {
 
 /* ---------- rendering ---------- */
 
+function renderTopbar() {
+  const game = getGame();
+  const activeGame = state.view === 'game' ? game : null;
+
+  const homeBtn = $('#tb-home');
+  if (homeBtn) {
+    homeBtn.title = pick(HOME.title);
+    homeBtn.setAttribute('aria-label', pick(HOME.title));
+    homeBtn.classList.toggle('active', state.view === 'home');
+  }
+
+  const gbtn = $('#games-toggle');
+  if (gbtn) {
+    const icon = $('#games-btn-icon');
+    const label = $('#games-btn-label');
+    const cat = state.view === 'category' ? getCategory(state.category) : null;
+    if (icon) icon.textContent = activeGame ? activeGame.icon : cat ? '\ud83d\uddc2' : '\u25a6';
+    if (label) label.textContent = activeGame ? pick(activeGame.name) : cat ? pick(cat.name) : pick(NAV.games);
+    gbtn.title = label ? label.textContent : '';
+    gbtn.classList.toggle('active', !!activeGame || !!cat);
+    gbtn.setAttribute('aria-expanded', state.megaOpen ? 'true' : 'false');
+  }
+
+  const tools = $('#tb-tools');
+  if (tools) {
+    tools.innerHTML = activeGame ? activeGame.tools.map((tool) => {
+      const name = tool.labelKey ? t(tool.labelKey) : pick(tool.title);
+      const active = tool.id === state.page;
+      return `<button class="tb-tool${active ? ' active' : ''}" data-page="${tool.id}" aria-pressed="${active}">
+        <span class="tb-tool-icon" aria-hidden="true">${tool.icon}</span>
+        <span class="tb-tool-label">${esc(name)}</span>
+      </button>`;
+    }).join('') : '';
+  }
+}
+
+function renderMega() {
+  const list = $('#mega-list');
+  if (!list) return;
+
+  const search = $('#games-search');
+  if (search) search.placeholder = pick(NAV.search);
+
+  const all = $('#mega-all');
+  if (all) all.textContent = pick(NAV.allGames) + ' \u2192';
+
+  const q = state.gameQuery.trim().toLowerCase();
+  const matches = (g) => {
+    if (!q) return true;
+    if (pick(g.name).toLowerCase().includes(q)) return true;
+    return g.tools.some((tool) => (tool.labelKey ? t(tool.labelKey) : pick(tool.title)).toLowerCase().includes(q));
+  };
+
+  let html = '';
+  let any = false;
+  CATEGORIES.forEach((cat) => {
+    const games = gamesInCategory(cat.id).filter(matches);
+    if (!games.length) return;
+    any = true;
+    html += `<section class="mega-group">
+      <div class="mega-group-head">
+        <span class="mega-group-name">${esc(pick(cat.name))}</span>
+        <button class="mega-cat" data-category="${cat.id}">${esc(pick(NAV.viewAll))}</button>
+      </div>
+      ${games.map((g) => {
+        const tools = g.tools.map((tool) => (tool.labelKey ? t(tool.labelKey) : pick(tool.title))).join(' \u00b7 ');
+        return `<button class="mega-game" data-game="${g.id}">
+          <span class="mg-icon" aria-hidden="true">${g.icon}</span>
+          <span class="mg-meta">
+            <span class="mg-name">${esc(pick(g.name))}</span>
+            <span class="mg-tools">${esc(tools)}</span>
+          </span>
+        </button>`;
+      }).join('')}
+    </section>`;
+  });
+
+  list.innerHTML = any ? html : `<p class="mega-empty">${esc(pick(NAV.noResults))}</p>`;
+}
+
+function setMega(open) {
+  state.megaOpen = open;
+  const mega = $('#mega');
+  if (mega) mega.hidden = !open;
+  const gbtn = $('#games-toggle');
+  if (gbtn) gbtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) {
+    renderMega();
+    const search = $('#games-search');
+    if (search) { try { search.focus(); } catch (_) {} }
+  } else {
+    state.gameQuery = '';
+    const search = $('#games-search');
+    if (search) search.value = '';
+  }
+}
+
 function renderStaticUI() {
   const lang = state.lang;
   const ui = TR[lang] && TR[lang].ui || {};
   document.documentElement.lang = lang;
 
+  const home = state.view === 'home';
+  const category = state.view === 'category' ? getCategory(state.category) : null;
+  const game = getGame();
+  const tool = state.view === 'game' ? getTool(game, state.page) : null;
+
   const st = $('#site-title');
   if (st) {
-    st.innerHTML = state.page === 'gifts'
-      ? (lang === 'es' ? 'Campos de Mistria <span>Regalos de los Aldeanos</span>' : 'Fields of Mistria <span>Gift Guide</span>')
-      : (lang === 'es' ? 'Campos de Mistria <span>Buscador de Recetas</span>' : 'Fields of Mistria <span>Recipe Finder</span>');
+    if (home) st.textContent = pick(HOME.title);
+    else if (category) st.textContent = pick(category.name);
+    else st.innerHTML = `${esc(pick(game.name))} <span>${esc(pick(tool.title))}</span>`;
   }
 
   const tag = $('#site-tagline');
   if (tag) {
-    tag.textContent = state.page === 'gifts'
-      ? (lang === 'es' ? 'Descubre qué regalos adoran, gustan y odian cada aldeano.' : 'Discover what every villager loves, likes, and hates.')
-      : (ui.tagline || 'Browse every cooking recipe and see exactly which recipes use any ingredient.');
+    if (home) tag.textContent = pick(HOME.tagline);
+    else if (category) {
+      const n = gamesInCategory(category.id).length;
+      tag.textContent = `${n} ${pick(n === 1 ? NAV.gameOne : NAV.gameCount)}`;
+    }
+    else if (tool.taglineKey) tag.textContent = t(tool.taglineKey);
+    else tag.textContent = pick(tool.tagline) || pick(game.tagline);
+  }
+
+  const mark = $('#brand-mark');
+  if (mark) {
+    mark.textContent = home ? HOME.mark : category ? '\ud83d\uddc2' : game.mark;
   }
 
   const search = $('#search');
@@ -152,16 +407,13 @@ function renderStaticUI() {
   if (emptyMsg) emptyMsg.textContent = ui.no_recipes || 'No recipes found.';
 
   const footer = $('#footer-text');
-  if (footer) {
-    const wikiLabel = lang === 'es' ? 'wiki de Campos de Mistria' : 'Fields of Mistria wiki';
-    const dataLabel = lang === 'es' ? 'Datos obtenidos de la' : 'Data sourced from the';
-    const fanLabel = lang === 'es' ? 'Herramienta no oficial de fans.' : 'Unofficial fan tool.';
-    footer.innerHTML = `${dataLabel} <a href="https://fieldsofmistria.wiki.gg/wiki/Characters" target="_blank" rel="noopener">${wikiLabel}</a>. ${fanLabel}`;
-  }
+  if (footer) footer.innerHTML = (home || category) ? pick(HOME.footer) : pick(game.footer);
 
-  document.title = state.page === 'gifts'
-    ? (lang === 'es' ? 'Campos de Mistria \u2014 Regalos de los Aldeanos' : 'Fields of Mistria \u2014 Gift Guide')
-    : (lang === 'es' ? 'Campos de Mistria \u2014 Buscador de Recetas' : 'Fields of Mistria \u2014 Recipe Finder');
+  document.title = home
+    ? pick(HOME.title)
+    : category
+      ? `${pick(category.name)} \u2014 ${pick(HOME.title)}`
+      : `${pick(game.name)} \u2014 ${pick(tool.title)}`;
 
   const btn = $('#lang-toggle');
   if (btn) {
@@ -186,13 +438,29 @@ function renderStaticUI() {
     }
   }
 
-  // nav rail active state
-  $$('.rail-btn').forEach((b) => b.classList.toggle('active', b.dataset.page === state.page));
-  const railTitles = { recipes: t('nav_recipe_finder'), gifts: t('nav_gifts') };
-  $$('.rail-btn').forEach((b) => { if (railTitles[b.dataset.page]) b.title = railTitles[b.dataset.page]; });
+  // top bar: brand, game switcher, tool tabs
+  renderTopbar();
+  renderMega();
 }
 
 function renderStats() {
+  if (state.view === 'home') {
+    const tools = GAMES.reduce((n, g) => n + g.tools.length, 0);
+    $('#stats').innerHTML =
+      `<div class="stat-chip"><b>${GAMES.length}</b><span>${esc(pick(HOME.labels.games))}</span></div>
+       <div class="stat-chip"><b>${tools}</b><span>${esc(pick(HOME.labels.tools))}</span></div>`;
+    return;
+  }
+  if (state.view === 'category') {
+    const n = gamesInCategory(state.category).length;
+    $('#stats').innerHTML =
+      `<div class="stat-chip"><b>${n}</b><span>${esc(pick(n === 1 ? NAV.gameOne : NAV.gameCount))}</span></div>`;
+    return;
+  }
+  if (state.game !== 'mistria') {
+    $('#stats').innerHTML = '';
+    return;
+  }
   const ui = TR[state.lang] && TR[state.lang].ui || {};
   if (state.page === 'gifts' && GIFTS) {
     const totalIng = new Set();
@@ -590,6 +858,63 @@ function closeModal() {
   if (overlay) overlay.classList.remove('open');
 }
 
+/* ---------- home ---------- */
+
+function gameCardHTML(game) {
+  const tools = game.tools.map((tool) => {
+    const label = tool.labelKey ? t(tool.labelKey) : pick(tool.title);
+    return `<button class="gc-tool" data-game="${game.id}" data-tool="${tool.id}">
+      <span class="gc-tool-icon" aria-hidden="true">${tool.icon}</span>
+      <span>${esc(label)}</span>
+    </button>`;
+  }).join('');
+  return `<article class="game-card">
+    <div class="gc-head">
+      <span class="gc-icon" aria-hidden="true">${game.icon}</span>
+      <div class="gc-meta">
+        <h3>${esc(pick(game.name))}</h3>
+        <p class="gc-tag">${esc(pick(game.tagline))}</p>
+      </div>
+    </div>
+    <div class="gc-tools">${tools}</div>
+  </article>`;
+}
+
+function renderHome() {
+  const host = $('#home-groups');
+  if (!host) return;
+  host.innerHTML = CATEGORIES.map((cat) => {
+    const games = gamesInCategory(cat.id);
+    if (!games.length) return '';
+    return `<section class="home-group">
+      <div class="home-group-head">
+        <h2 class="home-cat">${esc(pick(cat.name))}</h2>
+        <button class="home-cat-link" data-category="${cat.id}">${esc(pick(NAV.viewAll))} \u2192</button>
+      </div>
+      <div class="game-grid">${games.map(gameCardHTML).join('')}</div>
+    </section>`;
+  }).join('');
+}
+
+function renderCategory() {
+  const host = $('#category-games');
+  if (!host) return;
+  host.innerHTML = gamesInCategory(state.category).map(gameCardHTML).join('');
+}
+
+/* ---------- palworld ---------- */
+
+function renderPalworld() {
+  const title = $('#palworld-title');
+  const note = $('#palworld-note');
+  if (title) title.textContent = state.lang === 'es' ? 'Próximamente' : 'Coming soon';
+  if (note) {
+    note.textContent = state.lang === 'es'
+      ? 'Estamos preparando los datos de recetas de Palworld. Pronto podrás elegir un objeto, indicar una cantidad y ver cada nivel de ingredientes y el total de materiales base.'
+      : 'The Palworld recipe data is being prepared. Soon you will pick an item, enter a quantity, and see every ingredient level plus the total base materials.';
+  }
+}
+
 /* ---------- main render ---------- */
 
 function render() {
@@ -606,11 +931,26 @@ function render() {
   if (charRail) charRail.scrollTop = 0;
   if (foodlist) foodlist.scrollTop = 0;
 
+  const home = state.view === 'home';
+  const category = state.view === 'category';
+  const mistria = state.view === 'game' && state.game === 'mistria';
+  const palworld = state.view === 'game' && state.game === 'palworld';
+
+  const pageHome = $('#page-home');
+  const pageCategory = $('#page-category');
   const pageRecipes = $('#page-recipes');
   const pageGifts = $('#page-gifts');
-  pageRecipes.classList.toggle('hidden', state.page !== 'recipes');
-  pageGifts.classList.toggle('hidden', state.page !== 'gifts');
-  document.body.classList.toggle('gifts-mode', state.page === 'gifts');
+  const pagePalworld = $('#page-palworld-calculator');
+  if (pageHome) pageHome.classList.toggle('hidden', !home);
+  if (pageCategory) pageCategory.classList.toggle('hidden', !category);
+  pageRecipes.classList.toggle('hidden', !(mistria && state.page === 'recipes'));
+  pageGifts.classList.toggle('hidden', !(mistria && state.page === 'gifts'));
+  if (pagePalworld) pagePalworld.classList.toggle('hidden', !(palworld && state.page === 'calculator'));
+  document.body.classList.toggle('gifts-mode', mistria && state.page === 'gifts');
+
+  if (home) { renderHome(); return; }
+  if (category) { renderCategory(); return; }
+  if (palworld) { renderPalworld(); return; }
 
   if (state.page === 'gifts') {
     if (GIFTS) renderGiftsPage();
@@ -622,28 +962,97 @@ function render() {
   else renderRecipes();
   $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.mode === state.mode));
   $('#clear-search').classList.toggle('show', !!state.q);
-  $$('.rail-btn').forEach((b) => b.classList.toggle('active', b.dataset.page === state.page));
 }
 
 /* ---------- events ---------- */
+
+function go(gameId, toolId) {
+  if (!gameId) {
+    state.view = 'home';
+  } else {
+    const game = getGame(gameId);
+    state.view = 'game';
+    state.game = game.id;
+    state.page = getTool(game, toolId).id;
+    state.q = ''; state.ing = null; state.mode = 'recipes';
+    const search = $('#search');
+    if (search) search.value = '';
+  }
+  state.megaOpen = false;
+  writeHash();
+  setMega(false);
+  render();
+}
+
+function goCategory(id) {
+  if (!getCategory(id)) return;
+  state.view = 'category';
+  state.category = id;
+  state.megaOpen = false;
+  writeHash();
+  setMega(false);
+  render();
+}
 
 function bind() {
   $('#search').addEventListener('input', (e) => { state.q = e.target.value; render(); });
   $('#clear-search').addEventListener('click', () => { state.q = ''; $('#search').value = ''; render(); });
   $$('.tab').forEach((t) => t.addEventListener('click', () => { state.mode = t.dataset.mode; render(); }));
 
-  // page navigation (side rail)
-  $$('.rail-btn').forEach((b) => b.addEventListener('click', () => {
-    state.page = b.dataset.page;
+  // top bar: home, games mega menu, tool tabs
+  $('#tb-home').addEventListener('click', () => go(null));
+
+  $('#games-toggle').addEventListener('click', () => setMega(!state.megaOpen));
+
+  $('#games-search').addEventListener('input', (e) => {
+    state.gameQuery = e.target.value;
+    renderMega();
+  });
+
+  $('#mega').addEventListener('click', (e) => {
+    const game = e.target.closest('.mega-game');
+    if (game) { go(game.dataset.game); return; }
+    const cat = e.target.closest('.mega-cat');
+    if (cat) { goCategory(cat.dataset.category); return; }
+    if (e.target.closest('#mega-all')) go(null);
+  });
+
+  $('#tb-tools').addEventListener('click', (e) => {
+    const tb = e.target.closest('.tb-tool');
+    if (!tb) return;
+    state.page = tb.dataset.page;
     writeHash();
     if (state.page === 'recipes') {
       state.q = ''; $('#search').value = '';
     }
     render();
-  }));
+  });
+
+  // close the mega menu on outside click or Escape
+  document.addEventListener('click', (e) => {
+    if (!state.megaOpen) return;
+    if (e.target.closest('#mega') || e.target.closest('#games-toggle')) return;
+    setMega(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.megaOpen) setMega(false);
+  });
+
+  // home + category cards
+  document.addEventListener('click', (e) => {
+    const tool = e.target.closest('.gc-tool');
+    if (tool) { go(tool.dataset.game, tool.dataset.tool); return; }
+    const cat = e.target.closest('.home-cat-link');
+    if (cat) goCategory(cat.dataset.category);
+  });
 
   // browser back/forward
-  window.addEventListener('popstate', () => { readHash(); render(); });
+  window.addEventListener('popstate', () => {
+    state.megaOpen = false;
+    setMega(false);
+    readHash();
+    render();
+  });
 
   // language toggle
   $('#lang-toggle').addEventListener('click', () => {

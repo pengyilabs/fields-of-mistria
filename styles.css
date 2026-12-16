@@ -171,7 +171,7 @@ body {
 .tb-tool-btn[hidden] { display: none; }
 
 .tool-menu {
-  position: absolute; top: calc(100% + 8px); left: 0; z-index: 98;
+  position: absolute; top: calc(100% + 8px); left: auto; right: 0; z-index: 98;
   min-width: 230px; padding: 6px;
   background: var(--card); border: 1px solid var(--line); border-radius: 12px;
   box-shadow: 0 16px 30px -18px rgba(60,40,10,.35);

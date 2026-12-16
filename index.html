@@ -14,13 +14,19 @@
         <span class="tb-logo" aria-hidden="true">🎮</span>
       </button>
 
-      <button class="tb-games" id="games-toggle" aria-expanded="false" aria-controls="mega">
-        <span class="tb-games-icon" id="games-btn-icon" aria-hidden="true">▦</span>
-        <span id="games-btn-label">Games</span>
-        <span class="tb-caret" aria-hidden="true">▾</span>
-      </button>
-
-      <div class="tb-tools" id="tb-tools"></div>
+      <div class="tb-crumb" id="tb-crumb">
+        <button class="tb-games" id="games-toggle" aria-expanded="false" aria-controls="mega">
+          <span class="tb-games-icon" id="games-btn-icon" aria-hidden="true">▦</span>
+          <span id="games-btn-label">Games</span>
+          <span class="tb-caret" aria-hidden="true">▾</span>
+        </button>
+        <span class="tb-sep" id="crumb-sep" aria-hidden="true" hidden>›</span>
+        <button class="tb-tool-btn" id="tools-toggle" aria-expanded="false" aria-controls="tool-menu" hidden>
+          <span id="tool-btn-label">Tool</span>
+          <span class="tb-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="tool-menu" id="tool-menu" hidden></div>
+      </div>
       <div class="tb-spacer"></div>
       <button id="lang-toggle" class="tb-lang" title="English">EN</button>
 
@@ -36,22 +42,9 @@
       </div>
     </nav>
 
-    <header class="site-header">
-      <div class="header-inner">
-        <div class="brand">
-          <div class="brand-mark" id="brand-mark">🍲</div>
-          <div>
-            <h1 id="site-title">Campos de Mistria <span>Buscador de Recetas</span></h1>
-            <p class="tagline" id="site-tagline">Explora todas las recetas de cocina y descubre exactamente qué recetas usan cada ingrediente.</p>
-          </div>
-        </div>
-        <div class="header-right">
-          <div class="stats" id="stats"></div>
-        </div>
-      </div>
-    </header>
-
     <main class="main">
+      <h1 class="sr-only" id="page-h1">Game Tools</h1>
+      <div class="page-meta wrap" id="page-meta" hidden></div>
       <section id="page-home" class="page wrap">
         <div class="home-groups" id="home-groups"></div>
       </section>

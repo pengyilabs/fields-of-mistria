@@ -129,7 +129,7 @@ const state = {
   char: null,            // selected character for gifts page
   selItem: null,         // selected gift item
   gameQuery: '',         // mega menu search
-  megaOpen: false,
+  menu: null,            // null | 'games' | 'tools'
 };
 
 /* ---------- hash routing ---------- */
@@ -285,20 +285,36 @@ function renderTopbar() {
     if (label) label.textContent = activeGame ? pick(activeGame.name) : cat ? pick(cat.name) : pick(NAV.games);
     gbtn.title = label ? label.textContent : '';
     gbtn.classList.toggle('active', !!activeGame || !!cat);
-    gbtn.setAttribute('aria-expanded', state.megaOpen ? 'true' : 'false');
+    gbtn.setAttribute('aria-expanded', state.menu === 'games' ? 'true' : 'false');
   }
 
-  const tools = $('#tb-tools');
-  if (tools) {
-    tools.innerHTML = activeGame ? activeGame.tools.map((tool) => {
-      const name = tool.labelKey ? t(tool.labelKey) : pick(tool.title);
-      const active = tool.id === state.page;
-      return `<button class="tb-tool${active ? ' active' : ''}" data-page="${tool.id}" aria-pressed="${active}">
-        <span class="tb-tool-icon" aria-hidden="true">${tool.icon}</span>
-        <span class="tb-tool-label">${esc(name)}</span>
-      </button>`;
-    }).join('') : '';
+  const toolBtn = $('#tools-toggle');
+  const toolLabel = $('#tool-btn-label');
+  const sep = $('#crumb-sep');
+  if (toolBtn) {
+    const current = activeGame ? getTool(game, state.page) : null;
+    toolBtn.hidden = !current;
+    toolBtn.classList.toggle('active', state.menu === 'tools');
+    if (toolLabel) toolLabel.textContent = current ? (current.labelKey ? t(current.labelKey) : pick(current.title)) : '';
+    toolBtn.setAttribute('aria-expanded', state.menu === 'tools' ? 'true' : 'false');
   }
+  if (sep) sep.hidden = !activeGame;
+  renderToolMenu();
+}
+
+function renderToolMenu() {
+  const host = $('#tool-menu');
+  if (!host) return;
+  const game = getGame();
+  host.innerHTML = game.tools.map((tool) => {
+    const name = tool.labelKey ? t(tool.labelKey) : pick(tool.title);
+    const active = tool.id === state.page;
+    return `<button class="tool-opt${active ? ' active' : ''}" data-page="${tool.id}"${active ? ' aria-current="page"' : ''}>
+      <span class="tool-opt-icon" aria-hidden="true">${tool.icon}</span>
+      <span class="tool-opt-name">${esc(name)}</span>
+      ${active ? '<span class="tool-opt-check" aria-hidden="true">\u2713</span>' : ''}
+    </button>`;
+  }).join('');
 }
 
 function renderMega() {
@@ -345,21 +361,45 @@ function renderMega() {
   list.innerHTML = any ? html : `<p class="mega-empty">${esc(pick(NAV.noResults))}</p>`;
 }
 
-function setMega(open) {
-  state.megaOpen = open;
+function closeMenus() {
+  state.menu = null;
   const mega = $('#mega');
-  if (mega) mega.hidden = !open;
-  const gbtn = $('#games-toggle');
-  if (gbtn) gbtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  if (open) {
-    renderMega();
-    const search = $('#games-search');
-    if (search) { try { search.focus(); } catch (_) {} }
-  } else {
-    state.gameQuery = '';
-    const search = $('#games-search');
-    if (search) search.value = '';
-  }
+  if (mega) mega.hidden = true;
+  const tm = $('#tool-menu');
+  if (tm) tm.hidden = true;
+  const g = $('#games-toggle');
+  if (g) g.setAttribute('aria-expanded', 'false');
+  const tbtn = $('#tools-toggle');
+  if (tbtn) tbtn.setAttribute('aria-expanded', 'false');
+  state.gameQuery = '';
+  const search = $('#games-search');
+  if (search) search.value = '';
+}
+
+function openGames() {
+  const wasOpen = state.menu === 'games';
+  closeMenus();
+  if (wasOpen) return;
+  state.menu = 'games';
+  const mega = $('#mega');
+  if (mega) mega.hidden = false;
+  const g = $('#games-toggle');
+  if (g) g.setAttribute('aria-expanded', 'true');
+  renderMega();
+  const search = $('#games-search');
+  if (search) { try { search.focus(); } catch (_) {} }
+}
+
+function openTools() {
+  const wasOpen = state.menu === 'tools';
+  closeMenus();
+  if (wasOpen) return;
+  state.menu = 'tools';
+  const tm = $('#tool-menu');
+  if (tm) tm.hidden = false;
+  const tbtn = $('#tools-toggle');
+  if (tbtn) tbtn.setAttribute('aria-expanded', 'true');
+  renderToolMenu();
 }
 
 function renderStaticUI() {
@@ -372,28 +412,14 @@ function renderStaticUI() {
   const game = getGame();
   const tool = state.view === 'game' ? getTool(game, state.page) : null;
 
-  const st = $('#site-title');
-  if (st) {
-    if (home) st.textContent = pick(HOME.title);
-    else if (category) st.textContent = pick(category.name);
-    else st.innerHTML = `${esc(pick(game.name))} <span>${esc(pick(tool.title))}</span>`;
-  }
+  const pageTitle = home
+    ? pick(HOME.title)
+    : category
+      ? pick(category.name)
+      : `${pick(game.name)} \u203a ${pick(tool.title)}`;
 
-  const tag = $('#site-tagline');
-  if (tag) {
-    if (home) tag.textContent = pick(HOME.tagline);
-    else if (category) {
-      const n = gamesInCategory(category.id).length;
-      tag.textContent = `${n} ${pick(n === 1 ? NAV.gameOne : NAV.gameCount)}`;
-    }
-    else if (tool.taglineKey) tag.textContent = t(tool.taglineKey);
-    else tag.textContent = pick(tool.tagline) || pick(game.tagline);
-  }
-
-  const mark = $('#brand-mark');
-  if (mark) {
-    mark.textContent = home ? HOME.mark : category ? '\ud83d\uddc2' : game.mark;
-  }
+  const h1 = $('#page-h1');
+  if (h1) h1.textContent = pageTitle;
 
   const search = $('#search');
   if (search) search.placeholder = ui.search_placeholder || 'Search a recipe or ingredient\u2026';
@@ -444,39 +470,40 @@ function renderStaticUI() {
 }
 
 function renderStats() {
+  const host = $('#page-meta');
+  if (!host) return;
+  const bits = [];
+
   if (state.view === 'home') {
     const tools = GAMES.reduce((n, g) => n + g.tools.length, 0);
-    $('#stats').innerHTML =
-      `<div class="stat-chip"><b>${GAMES.length}</b><span>${esc(pick(HOME.labels.games))}</span></div>
-       <div class="stat-chip"><b>${tools}</b><span>${esc(pick(HOME.labels.tools))}</span></div>`;
-    return;
-  }
-  if (state.view === 'category') {
+    bits.push(`${GAMES.length} ${pick(HOME.labels.games)}`);
+    bits.push(`${tools} ${pick(HOME.labels.tools)}`);
+  } else if (state.view === 'category') {
     const n = gamesInCategory(state.category).length;
-    $('#stats').innerHTML =
-      `<div class="stat-chip"><b>${n}</b><span>${esc(pick(n === 1 ? NAV.gameOne : NAV.gameCount))}</span></div>`;
+    bits.push(`${n} ${pick(n === 1 ? NAV.gameOne : NAV.gameCount)}`);
+  } else if (state.game === 'mistria') {
+    const ui = TR[state.lang] && TR[state.lang].ui || {};
+    if (state.page === 'gifts' && GIFTS) {
+      const totalGifts = new Set();
+      Object.values(GIFTS.gifts).forEach((tiers) => Object.values(tiers).forEach((arr) => arr.forEach((n) => totalGifts.add(n))));
+      const rom = GIFTS.characters.filter((c) => c.romanceable).length;
+      bits.push(`${GIFTS.characters.length} ${ui.gifts_villagers || 'Villagers'}`);
+      bits.push(`${totalGifts.size} ${ui.gifts_tracked || 'Gifts'}`);
+      bits.push(`${rom} ${ui.gifts_romanceable || 'Romanceable'}`);
+    } else {
+      bits.push(`${DATA.length} ${ui.recipes || 'Recipes'}`);
+      bits.push(`${Object.keys(ING).length} ${ui.ingredients || 'Ingredients'}`);
+      bits.push(`${CATORDER.length} ${ui.categories || 'Categories'}`);
+    }
+  }
+
+  if (!bits.length) {
+    host.hidden = true;
+    host.textContent = '';
     return;
   }
-  if (state.game !== 'mistria') {
-    $('#stats').innerHTML = '';
-    return;
-  }
-  const ui = TR[state.lang] && TR[state.lang].ui || {};
-  if (state.page === 'gifts' && GIFTS) {
-    const totalIng = new Set();
-    Object.values(GIFTS.gifts).forEach((tiers) => Object.values(tiers).forEach((arr) => arr.forEach((n) => totalIng.add(n))));
-    const rom = GIFTS.characters.filter((c) => c.romanceable).length;
-    $('#stats').innerHTML =
-      `<div class="stat-chip"><b>${GIFTS.characters.length}</b><span>${ui.gifts_villagers || 'Villagers'}</span></div>
-       <div class="stat-chip"><b>${totalIng.size}</b><span>${ui.gifts_tracked || 'Gifts tracked'}</span></div>
-       <div class="stat-chip"><b>${rom}</b><span>${ui.gifts_romanceable || 'Romanceable'}</span></div>`;
-    return;
-  }
-  const totalIng = Object.keys(ING).length;
-  $('#stats').innerHTML =
-    `<div class="stat-chip"><b>${DATA.length}</b><span>${ui.recipes || 'Recipes'}</span></div>
-     <div class="stat-chip"><b>${totalIng}</b><span>${ui.ingredients || 'Ingredients'}</span></div>
-     <div class="stat-chip"><b>${CATORDER.length}</b><span>${ui.categories || 'Categories'}</span></div>`;
+  host.hidden = false;
+  host.textContent = bits.join('  \u00b7  ');
 }
 
 function renderBanner() {
@@ -978,9 +1005,8 @@ function go(gameId, toolId) {
     const search = $('#search');
     if (search) search.value = '';
   }
-  state.megaOpen = false;
+  closeMenus();
   writeHash();
-  setMega(false);
   render();
 }
 
@@ -988,9 +1014,8 @@ function goCategory(id) {
   if (!getCategory(id)) return;
   state.view = 'category';
   state.category = id;
-  state.megaOpen = false;
+  closeMenus();
   writeHash();
-  setMega(false);
   render();
 }
 
@@ -1002,7 +1027,8 @@ function bind() {
   // top bar: home, games mega menu, tool tabs
   $('#tb-home').addEventListener('click', () => go(null));
 
-  $('#games-toggle').addEventListener('click', () => setMega(!state.megaOpen));
+  $('#games-toggle').addEventListener('click', openGames);
+  $('#tools-toggle').addEventListener('click', openTools);
 
   $('#games-search').addEventListener('input', (e) => {
     state.gameQuery = e.target.value;
@@ -1017,25 +1043,27 @@ function bind() {
     if (e.target.closest('#mega-all')) go(null);
   });
 
-  $('#tb-tools').addEventListener('click', (e) => {
-    const tb = e.target.closest('.tb-tool');
-    if (!tb) return;
-    state.page = tb.dataset.page;
-    writeHash();
+  $('#tool-menu').addEventListener('click', (e) => {
+    const btn = e.target.closest('.tool-opt');
+    if (!btn) return;
+    state.page = btn.dataset.page;
     if (state.page === 'recipes') {
       state.q = ''; $('#search').value = '';
     }
+    closeMenus();
+    writeHash();
     render();
   });
 
-  // close the mega menu on outside click or Escape
+  // close menus on outside click or Escape
   document.addEventListener('click', (e) => {
-    if (!state.megaOpen) return;
-    if (e.target.closest('#mega') || e.target.closest('#games-toggle')) return;
-    setMega(false);
+    if (!state.menu) return;
+    if (e.target.closest('#mega') || e.target.closest('#tool-menu') ||
+        e.target.closest('#games-toggle') || e.target.closest('#tools-toggle')) return;
+    closeMenus();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.megaOpen) setMega(false);
+    if (e.key === 'Escape' && state.menu) closeMenus();
   });
 
   // home + category cards
@@ -1048,8 +1076,7 @@ function bind() {
 
   // browser back/forward
   window.addEventListener('popstate', () => {
-    state.megaOpen = false;
-    setMega(false);
+    closeMenus();
     readHash();
     render();
   });

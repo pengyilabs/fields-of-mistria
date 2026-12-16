@@ -284,11 +284,13 @@ function renderTopbar() {
 
   const toolBtn = $('#tools-toggle');
   const toolLabel = $('#tool-btn-label');
+  const toolIcon = $('#tool-btn-icon');
   const sep = $('#crumb-sep');
   if (toolBtn) {
     const current = activeGame ? getTool(game, state.page) : null;
     toolBtn.hidden = !current;
     toolBtn.classList.toggle('active', state.menu === 'tools');
+    if (toolIcon) toolIcon.textContent = current ? current.icon : '';
     if (toolLabel) toolLabel.textContent = current ? (current.labelKey ? t(current.labelKey) : pick(current.title)) : '';
     toolBtn.setAttribute('aria-expanded', state.menu === 'tools' ? 'true' : 'false');
   }

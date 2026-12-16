@@ -72,6 +72,7 @@ body {
 .tb-games:hover { border-color: var(--accent); }
 .tb-games.active { border-color: var(--accent); box-shadow: var(--shadow); }
 .tb-games-icon { font-size: 16px; line-height: 1; }
+#games-btn-label { font-family: Georgia, "Times New Roman", serif; font-size: 15px; font-weight: 600; letter-spacing: .1px; }
 .tb-caret { font-size: 10px; opacity: .65; }
 
 /* tool navigation lives in the breadcrumb dropdown */
@@ -169,6 +170,8 @@ body {
 .tb-tool-btn:hover { background: var(--card); border-color: var(--line); }
 .tb-tool-btn.active { background: var(--card); border-color: var(--accent); box-shadow: var(--shadow); }
 .tb-tool-btn[hidden] { display: none; }
+.tb-tool-icon { font-size: 15px; line-height: 1; }
+#tool-btn-label { font-family: Georgia, "Times New Roman", serif; font-size: 14px; font-style: italic; font-weight: 400; color: var(--accent-2); }
 
 .tb-tool-wrap { position: relative; display: flex; }
 .tool-menu {

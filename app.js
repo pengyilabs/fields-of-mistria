@@ -15,25 +15,87 @@ const GTIER = [
 
 /* ---------- game registry ----------
    Each game owns its tools and is reachable at #/<game>/<tool>.
-   Add a game here and it appears in the side rail automatically. */
+   Add a game here and it appears on the home page and in the side rail. */
 const GAMES = [
   {
     id: 'mistria',
-    icon: '\ud83c\udf38',
+    icon: '🌸',
+    mark: '🍲',
     defaultTool: 'recipes',
     name: { en: 'Fields of Mistria', es: 'Campos de Mistria' },
+    tagline: { en: 'Recipes, ingredients and gifts for Fields of Mistria.', es: 'Recetas, ingredientes y regalos de Campos de Mistria.' },
+    footer: {
+      en: 'Data sourced from the <a href="https://fieldsofmistria.wiki.gg/wiki/Characters" target="_blank" rel="noopener">Fields of Mistria wiki</a>. Unofficial fan tool.',
+      es: 'Datos obtenidos de la <a href="https://fieldsofmistria.wiki.gg/wiki/Characters" target="_blank" rel="noopener">wiki de Campos de Mistria</a>. Herramienta no oficial de fans.',
+    },
     tools: [
-      { id: 'recipes', icon: '\ud83c\udf72', labelKey: 'nav_recipe_finder', name: { en: 'Recipe Finder', es: 'Buscador de recetas' } },
-      { id: 'gifts', icon: '\ud83c\udf81', labelKey: 'nav_gifts', name: { en: 'Gifts', es: 'Regalos' } },
+      {
+        id: 'recipes', icon: '🍲', labelKey: 'nav_recipe_finder',
+        title: { en: 'Recipe Finder', es: 'Buscador de Recetas' },
+        taglineKey: 'tagline',
+      },
+      {
+        id: 'gifts', icon: '🎁', labelKey: 'nav_gifts',
+        title: { en: 'Gift Guide', es: 'Regalos de los Aldeanos' },
+        tagline: {
+          en: 'Discover what every villager loves, likes, and hates.',
+          es: 'Descubre qué regalos adoran, gustan y odian cada aldeano.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'palworld',
+    icon: '🐾',
+    mark: '🧮',
+    defaultTool: 'calculator',
+    name: { en: 'Palworld', es: 'Palworld' },
+    tagline: { en: 'Crafting and resource tools for Palworld.', es: 'Herramientas de fabricación y recursos para Palworld.' },
+    footer: {
+      en: 'Data sourced from the <a href="https://palworld.wiki.gg/" target="_blank" rel="noopener">Palworld Wiki</a> (CC BY-SA 4.0). Unofficial fan tool.',
+      es: 'Datos obtenidos de la <a href="https://palworld.wiki.gg/" target="_blank" rel="noopener">Palworld Wiki</a> (CC BY-SA 4.0). Herramienta no oficial de fans.',
+    },
+    tools: [
+      {
+        id: 'calculator', icon: '🧮',
+        title: { en: 'Crafting Calculator', es: 'Calculadora de fabricación' },
+        tagline: {
+          en: 'See every ingredient under an item, level by level.',
+          es: 'Consulta todos los ingredientes de un objeto, nivel por nivel.',
+        },
+      },
     ],
   },
 ];
+
+const HOME = {
+  mark: '🎮',
+  title: { en: 'Game Tools', es: 'Herramientas de juegos' },
+  tagline: { en: 'Tools and calculators for the games I play.', es: 'Herramientas y calculadoras para los juegos que juego.' },
+  footer: {
+    en: 'Unofficial fan tools. Not affiliated with the game developers.',
+    es: 'Herramientas no oficiales de fans. Sin relación con los desarrolladores de los juegos.',
+  },
+  labels: {
+    games: { en: 'Games', es: 'Juegos' },
+    tools: { en: 'Tools', es: 'Herramientas' },
+  },
+};
 
 function getGame(id) {
   return GAMES.find((g) => g.id === (id || state.game)) || GAMES[0];
 }
 
+function getTool(game, id) {
+  return game.tools.find((t) => t.id === id) || game.tools[0];
+}
+
+function pick(obj) {
+  return (obj && (obj[state.lang] || obj.en)) || '';
+}
+
 const state = {
+  view: 'home',          // 'home' | 'game'
   game: 'mistria',       // active game id
   page: 'recipes',       // active tool id within the game
   mode: 'recipes',       // recipes page internal: 'recipes' | 'ingredients'
@@ -48,22 +110,32 @@ const LEGACY_PAGES = ['recipes', 'gifts'];
 function readHash() {
   const parts = (location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
 
+  // empty hash → home
+  if (!parts.length) {
+    state.view = 'home';
+    return;
+  }
+
   // old links: #recipes / #gifts → #/mistria/recipes|gifts
   if (parts.length === 1 && LEGACY_PAGES.includes(parts[0])) {
+    state.view = 'game';
     state.game = 'mistria';
     state.page = parts[0];
     return;
   }
 
   const game = GAMES.find((g) => g.id === parts[0]);
-  if (!game) return;
+  if (!game) {
+    state.view = 'home';
+    return;
+  }
+  state.view = 'game';
   state.game = game.id;
-  const tool = game.tools.find((t) => t.id === parts[1]);
-  state.page = tool ? tool.id : game.defaultTool;
+  state.page = getTool(game, parts[1]).id;
 }
 
 function writeHash() {
-  const target = '#/' + state.game + '/' + state.page;
+  const target = state.view === 'home' ? '#/' : '#/' + state.game + '/' + state.page;
   if (location.hash !== target) history.replaceState(null, '', target);
 }
 
@@ -155,31 +227,38 @@ function matchedRecipes() {
 /* ---------- rendering ---------- */
 
 function renderNav() {
+  const home = state.view === 'home';
   const game = getGame();
-  const brand = $('#rail-brand');
+
+  const brand = $('#rail-home');
   if (brand) {
-    brand.textContent = game.icon;
-    brand.title = game.name[state.lang] || game.name.en;
+    brand.textContent = HOME.mark;
+    brand.title = pick(HOME.title);
+    brand.setAttribute('aria-label', pick(HOME.title));
+    brand.classList.toggle('active', home);
+    brand.setAttribute('aria-current', home ? 'page' : 'false');
   }
 
   const multiGame = GAMES.length > 1;
   const sw = $('#game-switch');
   if (sw) {
-    sw.innerHTML = multiGame ? GAMES.map((g) => {
-      const name = g.name[state.lang] || g.name.en;
-      return `<button class="game-btn${g.id === state.game ? ' active' : ''}" data-game="${g.id}" title="${esc(name)}" aria-label="${esc(name)}" aria-pressed="${g.id === state.game}">
+    sw.innerHTML = GAMES.map((g) => {
+      const name = pick(g.name);
+      const active = !home && g.id === state.game;
+      return `<button class="game-btn${active ? ' active' : ''}" data-game="${g.id}" title="${esc(name)}" aria-label="${esc(name)}" aria-pressed="${active}">
         <span aria-hidden="true">${g.icon}</span>
       </button>`;
-    }).join('') : '';
+    }).join('');
     sw.classList.toggle('hidden', !multiGame);
   }
+
   const sep = $('#rail-sep');
-  if (sep) sep.classList.toggle('hidden', !multiGame);
+  if (sep) sep.classList.toggle('hidden', !multiGame || home);
 
   const items = $('#rail-items');
   if (items) {
-    items.innerHTML = game.tools.map((tool) => {
-      const name = tool.labelKey ? t(tool.labelKey) : (tool.name[state.lang] || tool.name.en);
+    items.innerHTML = home ? '' : game.tools.map((tool) => {
+      const name = tool.labelKey ? t(tool.labelKey) : pick(tool.title);
       const active = tool.id === state.page;
       return `<button class="rail-btn${active ? ' active' : ''}" data-page="${tool.id}" title="${esc(name)}" aria-label="${esc(name)}" aria-pressed="${active}">
         <span class="rail-emoji" aria-hidden="true">${tool.icon}</span>
@@ -193,19 +272,25 @@ function renderStaticUI() {
   const ui = TR[lang] && TR[lang].ui || {};
   document.documentElement.lang = lang;
 
+  const home = state.view === 'home';
+  const game = getGame();
+  const tool = home ? null : getTool(game, state.page);
+
   const st = $('#site-title');
   if (st) {
-    st.innerHTML = state.page === 'gifts'
-      ? (lang === 'es' ? 'Campos de Mistria <span>Regalos de los Aldeanos</span>' : 'Fields of Mistria <span>Gift Guide</span>')
-      : (lang === 'es' ? 'Campos de Mistria <span>Buscador de Recetas</span>' : 'Fields of Mistria <span>Recipe Finder</span>');
+    if (home) st.textContent = pick(HOME.title);
+    else st.innerHTML = `${esc(pick(game.name))} <span>${esc(pick(tool.title))}</span>`;
   }
 
   const tag = $('#site-tagline');
   if (tag) {
-    tag.textContent = state.page === 'gifts'
-      ? (lang === 'es' ? 'Descubre qué regalos adoran, gustan y odian cada aldeano.' : 'Discover what every villager loves, likes, and hates.')
-      : (ui.tagline || 'Browse every cooking recipe and see exactly which recipes use any ingredient.');
+    if (home) tag.textContent = pick(HOME.tagline);
+    else if (tool.taglineKey) tag.textContent = t(tool.taglineKey);
+    else tag.textContent = pick(tool.tagline) || pick(game.tagline);
   }
+
+  const mark = $('#brand-mark');
+  if (mark) mark.textContent = home ? HOME.mark : game.mark;
 
   const search = $('#search');
   if (search) search.placeholder = ui.search_placeholder || 'Search a recipe or ingredient\u2026';
@@ -219,16 +304,9 @@ function renderStaticUI() {
   if (emptyMsg) emptyMsg.textContent = ui.no_recipes || 'No recipes found.';
 
   const footer = $('#footer-text');
-  if (footer) {
-    const wikiLabel = lang === 'es' ? 'wiki de Campos de Mistria' : 'Fields of Mistria wiki';
-    const dataLabel = lang === 'es' ? 'Datos obtenidos de la' : 'Data sourced from the';
-    const fanLabel = lang === 'es' ? 'Herramienta no oficial de fans.' : 'Unofficial fan tool.';
-    footer.innerHTML = `${dataLabel} <a href="https://fieldsofmistria.wiki.gg/wiki/Characters" target="_blank" rel="noopener">${wikiLabel}</a>. ${fanLabel}`;
-  }
+  if (footer) footer.innerHTML = home ? pick(HOME.footer) : pick(game.footer);
 
-  document.title = state.page === 'gifts'
-    ? (lang === 'es' ? 'Campos de Mistria \u2014 Regalos de los Aldeanos' : 'Fields of Mistria \u2014 Gift Guide')
-    : (lang === 'es' ? 'Campos de Mistria \u2014 Buscador de Recetas' : 'Fields of Mistria \u2014 Recipe Finder');
+  document.title = home ? pick(HOME.title) : `${pick(game.name)} \u2014 ${pick(tool.title)}`;
 
   const btn = $('#lang-toggle');
   if (btn) {
@@ -258,6 +336,17 @@ function renderStaticUI() {
 }
 
 function renderStats() {
+  if (state.view === 'home') {
+    const tools = GAMES.reduce((n, g) => n + g.tools.length, 0);
+    $('#stats').innerHTML =
+      `<div class="stat-chip"><b>${GAMES.length}</b><span>${esc(pick(HOME.labels.games))}</span></div>
+       <div class="stat-chip"><b>${tools}</b><span>${esc(pick(HOME.labels.tools))}</span></div>`;
+    return;
+  }
+  if (state.game !== 'mistria') {
+    $('#stats').innerHTML = '';
+    return;
+  }
   const ui = TR[state.lang] && TR[state.lang].ui || {};
   if (state.page === 'gifts' && GIFTS) {
     const totalIng = new Set();
@@ -655,6 +744,45 @@ function closeModal() {
   if (overlay) overlay.classList.remove('open');
 }
 
+/* ---------- home ---------- */
+
+function renderHome() {
+  const grid = $('#game-grid');
+  if (!grid) return;
+  grid.innerHTML = GAMES.map((game) => {
+    const tools = game.tools.map((tool) => {
+      const label = tool.labelKey ? t(tool.labelKey) : pick(tool.title);
+      return `<button class="gc-tool" data-game="${game.id}" data-tool="${tool.id}">
+        <span class="gc-tool-icon" aria-hidden="true">${tool.icon}</span>
+        <span>${esc(label)}</span>
+      </button>`;
+    }).join('');
+    return `<article class="game-card">
+      <div class="gc-head">
+        <span class="gc-icon" aria-hidden="true">${game.icon}</span>
+        <div class="gc-meta">
+          <h3>${esc(pick(game.name))}</h3>
+          <p class="gc-tag">${esc(pick(game.tagline))}</p>
+        </div>
+      </div>
+      <div class="gc-tools">${tools}</div>
+    </article>`;
+  }).join('');
+}
+
+/* ---------- palworld ---------- */
+
+function renderPalworld() {
+  const title = $('#palworld-title');
+  const note = $('#palworld-note');
+  if (title) title.textContent = state.lang === 'es' ? 'Próximamente' : 'Coming soon';
+  if (note) {
+    note.textContent = state.lang === 'es'
+      ? 'Estamos preparando los datos de recetas de Palworld. Pronto podrás elegir un objeto, indicar una cantidad y ver cada nivel de ingredientes y el total de materiales base.'
+      : 'The Palworld recipe data is being prepared. Soon you will pick an item, enter a quantity, and see every ingredient level plus the total base materials.';
+  }
+}
+
 /* ---------- main render ---------- */
 
 function render() {
@@ -671,11 +799,22 @@ function render() {
   if (charRail) charRail.scrollTop = 0;
   if (foodlist) foodlist.scrollTop = 0;
 
+  const home = state.view === 'home';
+  const mistria = !home && state.game === 'mistria';
+  const palworld = !home && state.game === 'palworld';
+
+  const pageHome = $('#page-home');
   const pageRecipes = $('#page-recipes');
   const pageGifts = $('#page-gifts');
-  pageRecipes.classList.toggle('hidden', state.page !== 'recipes');
-  pageGifts.classList.toggle('hidden', state.page !== 'gifts');
-  document.body.classList.toggle('gifts-mode', state.game === 'mistria' && state.page === 'gifts');
+  const pagePalworld = $('#page-palworld-calculator');
+  if (pageHome) pageHome.classList.toggle('hidden', !home);
+  pageRecipes.classList.toggle('hidden', !(mistria && state.page === 'recipes'));
+  pageGifts.classList.toggle('hidden', !(mistria && state.page === 'gifts'));
+  if (pagePalworld) pagePalworld.classList.toggle('hidden', !(palworld && state.page === 'calculator'));
+  document.body.classList.toggle('gifts-mode', mistria && state.page === 'gifts');
+
+  if (home) { renderHome(); return; }
+  if (palworld) { renderPalworld(); return; }
 
   if (state.page === 'gifts') {
     if (GIFTS) renderGiftsPage();
@@ -691,26 +830,33 @@ function render() {
 
 /* ---------- events ---------- */
 
+function go(gameId, toolId) {
+  if (!gameId) {
+    state.view = 'home';
+  } else {
+    const game = getGame(gameId);
+    state.view = 'game';
+    state.game = game.id;
+    state.page = getTool(game, toolId).id;
+    state.q = ''; state.ing = null; state.mode = 'recipes';
+    const search = $('#search');
+    if (search) search.value = '';
+  }
+  writeHash();
+  render();
+}
+
 function bind() {
   $('#search').addEventListener('input', (e) => { state.q = e.target.value; render(); });
   $('#clear-search').addEventListener('click', () => { state.q = ''; $('#search').value = ''; render(); });
   $$('.tab').forEach((t) => t.addEventListener('click', () => { state.mode = t.dataset.mode; render(); }));
 
-  // side rail: game switcher + tool navigation
+  // side rail: home, game switcher, tools
   $('#side-rail').addEventListener('click', (e) => {
+    if (e.target.closest('#rail-home')) { go(null); return; }
+
     const gb = e.target.closest('.game-btn');
-    if (gb) {
-      const game = getGame(gb.dataset.game);
-      if (game.id === state.game) return;
-      state.game = game.id;
-      state.page = game.defaultTool;
-      state.q = ''; state.ing = null; state.mode = 'recipes';
-      const search = $('#search');
-      if (search) search.value = '';
-      writeHash();
-      render();
-      return;
-    }
+    if (gb) { go(gb.dataset.game); return; }
 
     const tb = e.target.closest('.rail-btn');
     if (!tb) return;
@@ -720,6 +866,14 @@ function bind() {
       state.q = ''; $('#search').value = '';
     }
     render();
+  });
+
+  // home: game cards
+  const grid = $('#game-grid');
+  if (grid) grid.addEventListener('click', (e) => {
+    const tool = e.target.closest('.gc-tool');
+    if (!tool) return;
+    go(tool.dataset.game, tool.dataset.tool);
   });
 
   // browser back/forward

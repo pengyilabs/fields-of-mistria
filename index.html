@@ -9,7 +9,7 @@
 </head>
 <body>
   <nav class="side-rail" id="side-rail">
-    <div class="rail-brand" id="rail-brand" title="Campos de Mistria">🌸</div>
+    <button class="rail-brand" id="rail-home" title="All games" aria-label="All games">🎮</button>
     <div class="rail-mid">
       <div class="game-switch" id="game-switch"></div>
       <div class="rail-sep" id="rail-sep" aria-hidden="true"></div>
@@ -22,7 +22,7 @@
     <header class="site-header">
       <div class="header-inner">
         <div class="brand">
-          <div class="brand-mark">🍲</div>
+          <div class="brand-mark" id="brand-mark">🍲</div>
           <div>
             <h1 id="site-title">Campos de Mistria <span>Buscador de Recetas</span></h1>
             <p class="tagline" id="site-tagline">Explora todas las recetas de cocina y descubre exactamente qué recetas usan cada ingrediente.</p>
@@ -35,7 +35,11 @@
     </header>
 
     <main class="main">
-      <section id="page-recipes" class="page wrap">
+      <section id="page-home" class="page wrap">
+        <div class="game-grid" id="game-grid"></div>
+      </section>
+
+      <section id="page-recipes" class="page wrap hidden">
         <div class="toolbar">
           <div class="search-box">
             <span class="search-icon">⌕</span>
@@ -70,6 +74,13 @@
               <aside class="item-detail" id="item-detail"></aside>
             </div>
           </div>
+        </div>
+      </section>
+      <section id="page-palworld-calculator" class="page wrap hidden">
+        <div class="tool-empty">
+          <div class="te-icon" aria-hidden="true">🧮</div>
+          <h2 id="palworld-title">Coming soon</h2>
+          <p id="palworld-note">The Palworld recipe data is being prepared.</p>
         </div>
       </section>
     </main>

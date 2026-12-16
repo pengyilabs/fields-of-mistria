@@ -170,8 +170,9 @@ body {
 .tb-tool-btn.active { background: var(--card); border-color: var(--accent); box-shadow: var(--shadow); }
 .tb-tool-btn[hidden] { display: none; }
 
+.tb-tool-wrap { position: relative; display: flex; }
 .tool-menu {
-  position: absolute; top: calc(100% + 8px); left: auto; right: 0; z-index: 98;
+  position: absolute; top: calc(100% + 8px); left: 0; right: auto; z-index: 98;
   min-width: 230px; padding: 6px;
   background: var(--card); border: 1px solid var(--line); border-radius: 12px;
   box-shadow: 0 16px 30px -18px rgba(60,40,10,.35);
@@ -188,11 +189,6 @@ body {
 .tool-opt-icon { font-size: 16px; line-height: 1; }
 .tool-opt-check { margin-left: auto; color: var(--accent); font-size: 12px; }
 
-.page-meta {
-  flex: 0 0 auto; padding-top: 8px; padding-bottom: 2px;
-  color: var(--ink-soft); font-family: "Segoe UI", Arial, sans-serif;
-  font-size: 11.5px; letter-spacing: .02em;
-}
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;

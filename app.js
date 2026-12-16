@@ -81,8 +81,6 @@ const NAV = {
   noResults: { en: 'No games match.', es: 'Ningún juego coincide.' },
   allGames: { en: 'Browse all games', es: 'Ver todos los juegos' },
   viewAll: { en: 'View all', es: 'Ver todos' },
-  gameCount: { en: 'games', es: 'juegos' },
-  gameOne: { en: 'game', es: 'juego' },
 };
 
 const HOME = {
@@ -92,10 +90,6 @@ const HOME = {
   footer: {
     en: 'Unofficial fan tools. Not affiliated with the game developers.',
     es: 'Herramientas no oficiales de fans. Sin relación con los desarrolladores de los juegos.',
-  },
-  labels: {
-    games: { en: 'Games', es: 'Juegos' },
-    tools: { en: 'Tools', es: 'Herramientas' },
   },
 };
 
@@ -467,43 +461,6 @@ function renderStaticUI() {
   // top bar: brand, game switcher, tool tabs
   renderTopbar();
   renderMega();
-}
-
-function renderStats() {
-  const host = $('#page-meta');
-  if (!host) return;
-  const bits = [];
-
-  if (state.view === 'home') {
-    const tools = GAMES.reduce((n, g) => n + g.tools.length, 0);
-    bits.push(`${GAMES.length} ${pick(HOME.labels.games)}`);
-    bits.push(`${tools} ${pick(HOME.labels.tools)}`);
-  } else if (state.view === 'category') {
-    const n = gamesInCategory(state.category).length;
-    bits.push(`${n} ${pick(n === 1 ? NAV.gameOne : NAV.gameCount)}`);
-  } else if (state.game === 'mistria') {
-    const ui = TR[state.lang] && TR[state.lang].ui || {};
-    if (state.page === 'gifts' && GIFTS) {
-      const totalGifts = new Set();
-      Object.values(GIFTS.gifts).forEach((tiers) => Object.values(tiers).forEach((arr) => arr.forEach((n) => totalGifts.add(n))));
-      const rom = GIFTS.characters.filter((c) => c.romanceable).length;
-      bits.push(`${GIFTS.characters.length} ${ui.gifts_villagers || 'Villagers'}`);
-      bits.push(`${totalGifts.size} ${ui.gifts_tracked || 'Gifts'}`);
-      bits.push(`${rom} ${ui.gifts_romanceable || 'Romanceable'}`);
-    } else {
-      bits.push(`${DATA.length} ${ui.recipes || 'Recipes'}`);
-      bits.push(`${Object.keys(ING).length} ${ui.ingredients || 'Ingredients'}`);
-      bits.push(`${CATORDER.length} ${ui.categories || 'Categories'}`);
-    }
-  }
-
-  if (!bits.length) {
-    host.hidden = true;
-    host.textContent = '';
-    return;
-  }
-  host.hidden = false;
-  host.textContent = bits.join('  \u00b7  ');
 }
 
 function renderBanner() {
@@ -948,7 +905,6 @@ function render() {
   hideCharHoverCard();
   hideGiftHoverCard();
   renderStaticUI();
-  renderStats();
 
   // reset scroll positions when content changes
   const giftGroups = $('#gift-groups');

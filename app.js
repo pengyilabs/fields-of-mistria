@@ -13,8 +13,29 @@ const GTIER = [
   { key: 'hate', cls: 'hate' },
 ];
 
+/* ---------- game registry ----------
+   Each game owns its tools and is reachable at #/<game>/<tool>.
+   Add a game here and it appears in the side rail automatically. */
+const GAMES = [
+  {
+    id: 'mistria',
+    icon: '\ud83c\udf38',
+    defaultTool: 'recipes',
+    name: { en: 'Fields of Mistria', es: 'Campos de Mistria' },
+    tools: [
+      { id: 'recipes', icon: '\ud83c\udf72', labelKey: 'nav_recipe_finder', name: { en: 'Recipe Finder', es: 'Buscador de recetas' } },
+      { id: 'gifts', icon: '\ud83c\udf81', labelKey: 'nav_gifts', name: { en: 'Gifts', es: 'Regalos' } },
+    ],
+  },
+];
+
+function getGame(id) {
+  return GAMES.find((g) => g.id === (id || state.game)) || GAMES[0];
+}
+
 const state = {
-  page: 'recipes',       // 'recipes' | 'gifts'
+  game: 'mistria',       // active game id
+  page: 'recipes',       // active tool id within the game
   mode: 'recipes',       // recipes page internal: 'recipes' | 'ingredients'
   q: '', ing: null, lang: 'es', sort: 'default',
   char: null,            // selected character for gifts page
@@ -22,15 +43,27 @@ const state = {
 };
 
 /* ---------- hash routing ---------- */
-const VALID_PAGES = ['recipes', 'gifts'];
+const LEGACY_PAGES = ['recipes', 'gifts'];
 
 function readHash() {
-  const h = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
-  if (VALID_PAGES.includes(h)) state.page = h;
+  const parts = (location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+
+  // old links: #recipes / #gifts → #/mistria/recipes|gifts
+  if (parts.length === 1 && LEGACY_PAGES.includes(parts[0])) {
+    state.game = 'mistria';
+    state.page = parts[0];
+    return;
+  }
+
+  const game = GAMES.find((g) => g.id === parts[0]);
+  if (!game) return;
+  state.game = game.id;
+  const tool = game.tools.find((t) => t.id === parts[1]);
+  state.page = tool ? tool.id : game.defaultTool;
 }
 
 function writeHash() {
-  const target = '#' + state.page;
+  const target = '#/' + state.game + '/' + state.page;
   if (location.hash !== target) history.replaceState(null, '', target);
 }
 
@@ -121,6 +154,40 @@ function matchedRecipes() {
 
 /* ---------- rendering ---------- */
 
+function renderNav() {
+  const game = getGame();
+  const brand = $('#rail-brand');
+  if (brand) {
+    brand.textContent = game.icon;
+    brand.title = game.name[state.lang] || game.name.en;
+  }
+
+  const multiGame = GAMES.length > 1;
+  const sw = $('#game-switch');
+  if (sw) {
+    sw.innerHTML = multiGame ? GAMES.map((g) => {
+      const name = g.name[state.lang] || g.name.en;
+      return `<button class="game-btn${g.id === state.game ? ' active' : ''}" data-game="${g.id}" title="${esc(name)}" aria-label="${esc(name)}" aria-pressed="${g.id === state.game}">
+        <span aria-hidden="true">${g.icon}</span>
+      </button>`;
+    }).join('') : '';
+    sw.classList.toggle('hidden', !multiGame);
+  }
+  const sep = $('#rail-sep');
+  if (sep) sep.classList.toggle('hidden', !multiGame);
+
+  const items = $('#rail-items');
+  if (items) {
+    items.innerHTML = game.tools.map((tool) => {
+      const name = tool.labelKey ? t(tool.labelKey) : (tool.name[state.lang] || tool.name.en);
+      const active = tool.id === state.page;
+      return `<button class="rail-btn${active ? ' active' : ''}" data-page="${tool.id}" title="${esc(name)}" aria-label="${esc(name)}" aria-pressed="${active}">
+        <span class="rail-emoji" aria-hidden="true">${tool.icon}</span>
+      </button>`;
+    }).join('');
+  }
+}
+
 function renderStaticUI() {
   const lang = state.lang;
   const ui = TR[lang] && TR[lang].ui || {};
@@ -186,10 +253,8 @@ function renderStaticUI() {
     }
   }
 
-  // nav rail active state
-  $$('.rail-btn').forEach((b) => b.classList.toggle('active', b.dataset.page === state.page));
-  const railTitles = { recipes: t('nav_recipe_finder'), gifts: t('nav_gifts') };
-  $$('.rail-btn').forEach((b) => { if (railTitles[b.dataset.page]) b.title = railTitles[b.dataset.page]; });
+  // nav rail: game switcher + tools
+  renderNav();
 }
 
 function renderStats() {
@@ -610,7 +675,7 @@ function render() {
   const pageGifts = $('#page-gifts');
   pageRecipes.classList.toggle('hidden', state.page !== 'recipes');
   pageGifts.classList.toggle('hidden', state.page !== 'gifts');
-  document.body.classList.toggle('gifts-mode', state.page === 'gifts');
+  document.body.classList.toggle('gifts-mode', state.game === 'mistria' && state.page === 'gifts');
 
   if (state.page === 'gifts') {
     if (GIFTS) renderGiftsPage();
@@ -622,7 +687,6 @@ function render() {
   else renderRecipes();
   $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.mode === state.mode));
   $('#clear-search').classList.toggle('show', !!state.q);
-  $$('.rail-btn').forEach((b) => b.classList.toggle('active', b.dataset.page === state.page));
 }
 
 /* ---------- events ---------- */
@@ -632,15 +696,31 @@ function bind() {
   $('#clear-search').addEventListener('click', () => { state.q = ''; $('#search').value = ''; render(); });
   $$('.tab').forEach((t) => t.addEventListener('click', () => { state.mode = t.dataset.mode; render(); }));
 
-  // page navigation (side rail)
-  $$('.rail-btn').forEach((b) => b.addEventListener('click', () => {
-    state.page = b.dataset.page;
+  // side rail: game switcher + tool navigation
+  $('#side-rail').addEventListener('click', (e) => {
+    const gb = e.target.closest('.game-btn');
+    if (gb) {
+      const game = getGame(gb.dataset.game);
+      if (game.id === state.game) return;
+      state.game = game.id;
+      state.page = game.defaultTool;
+      state.q = ''; state.ing = null; state.mode = 'recipes';
+      const search = $('#search');
+      if (search) search.value = '';
+      writeHash();
+      render();
+      return;
+    }
+
+    const tb = e.target.closest('.rail-btn');
+    if (!tb) return;
+    state.page = tb.dataset.page;
     writeHash();
     if (state.page === 'recipes') {
       state.q = ''; $('#search').value = '';
     }
     render();
-  }));
+  });
 
   // browser back/forward
   window.addEventListener('popstate', () => { readHash(); render(); });

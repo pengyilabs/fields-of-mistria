@@ -930,6 +930,7 @@ const PW = {
   data: null, icons: {}, loading: false, error: null,
   q: '', id: null, qty: 1,
   have: {},               // item id -> how many the player already owns (session only)
+  collapsed: new Set(),   // row paths whose nested materials are folded away
 };
 
 // Thousands separators keep the long material counts readable.
@@ -1021,25 +1022,32 @@ function pwNode(id, need, depth, seen, stock) {
 }
 
 // One ingredient row, with its own ingredients nested underneath. `path` keeps
-// the rows addressable after a re-render so the focused "have" field survives.
+// the rows addressable after a re-render so focus and collapse state survive.
 function pwRowHTML(node, path) {
   const rec = pwRecipe(node.id);
   const name = pwName(node.id);
   const owned = Math.max(0, Math.floor(Number(PW.have[node.id]) || 0));
   const done = node.left === 0;
+  const hasKids = node.children.length > 0;
+  const open = hasKids && !PW.collapsed.has(path);
   const cls = 'pw-row' + (done ? ' is-done' : node.covered ? ' is-partial' : '');
   const label = rec
     ? `<button type="button" class="pw-open" data-id="${esc(node.id)}">${esc(name)}</button>`
     : `<span class="pw-row-label">${esc(name)}</span>`;
-  const cover = node.covered
-    ? `<span class="pw-cover" title="${esc(pwUi('pw_covered', 'Ya lo tienes'))}">✓ ${pwNum(node.covered)}</span>`
-    : '';
-  return `<li class="${cls}" style="--pw-depth:${path.split('.').length - 1}">
+  const toggle = hasKids
+    ? `<button type="button" class="pw-toggle" data-path="${path}" aria-expanded="${open}"
+        aria-label="${esc(pwUi('pw_toggle_sub', 'Mostrar u ocultar sus materiales'))}"
+        title="${esc(pwUi('pw_toggle_sub', 'Mostrar u ocultar sus materiales'))}">▸</button>`
+    : '<span class="pw-toggle is-empty" aria-hidden="true"></span>';
+  return `<li class="${cls}" data-depth="${path.split('.').length - 1}">
     <div class="pw-row-main">
       <span class="pw-row-name">
+        ${toggle}
+        <input type="checkbox" class="pw-check" data-id="${esc(node.id)}" data-left="${node.left}"
+          ${done ? 'checked' : ''}
+          aria-label="${esc(pwUi('pw_have_all', 'Ya tengo todo esto'))}: ${esc(name)}">
         ${pwIconHTML(node.id, 'pw-row-icon')}
         ${label}
-        ${cover}
       </span>
       <span class="pw-row-num pw-row-need">${pwNum(node.need)}</span>
       <label class="pw-have">
@@ -1048,10 +1056,12 @@ function pwRowHTML(node, path) {
           value="${owned || ''}" data-id="${esc(node.id)}" data-path="${path}"
           aria-label="${esc(pwUi('pw_have', 'Tienes'))}: ${esc(name)}">
       </label>
-      <span class="pw-row-num pw-row-left">${done ? '✓' : pwNum(node.left)}</span>
+      <span class="pw-row-num pw-row-left${done ? ' is-zero' : ''}">${done
+        ? `<span class="pw-done-mark" title="${esc(pwUi('pw_done', 'Completo'))}">✓</span>`
+        : pwNum(node.left)}</span>
     </div>
-    ${node.children.length
-      ? `<ul class="pw-rows pw-sub">${node.children.map((c, i) => pwRowHTML(c, path + '.' + i)).join('')}</ul>`
+    ${hasKids
+      ? `<ul class="pw-rows pw-sub"${open ? '' : ' hidden'}>${node.children.map((c, i) => pwRowHTML(c, path + '.' + i)).join('')}</ul>`
       : ''}
   </li>`;
 }
@@ -1110,13 +1120,13 @@ function pwDetailHTML() {
       </div>
     </header>
 
-    <p class="pw-help">${esc(pwUi('pw_have_help', 'Escribe lo que ya tienes en «Tienes» y la lista te muestra lo que falta.'))}</p>
+    <p class="pw-help">${esc(pwUi('pw_have_help', 'Las filas con línea a la izquierda son los materiales del ingrediente de arriba. Marca la casilla si ya tienes toda la fila, o escribe cuánto tienes: «Falta» baja solo.'))}</p>
 
     <div class="pw-cols" aria-hidden="true">
-      <span>${esc(pwUi('pw_col_item', 'Ingrediente'))}</span>
-      <span class="pw-row-num">${esc(pwUi('pw_need', 'Necesitas'))}</span>
-      <span class="pw-row-num">${esc(pwUi('pw_have', 'Tienes'))}</span>
-      <span class="pw-row-num">${esc(pwUi('pw_left', 'Falta'))}</span>
+      <span class="pw-col-name">${esc(pwUi('pw_col_item', 'Ingrediente'))}</span>
+      <span class="pw-row-num pw-col-need">${esc(pwUi('pw_need', 'Necesitas'))}</span>
+      <span class="pw-row-num pw-col-have">${esc(pwUi('pw_have', 'Tienes'))}</span>
+      <span class="pw-row-num pw-col-left">${esc(pwUi('pw_left', 'Falta'))}</span>
     </div>
 
     <ul class="pw-rows">${root.children.map((n, i) => pwRowHTML(n, String(i))).join('')}</ul>
@@ -1433,6 +1443,7 @@ function bind() {
       if (!btn) return;
       PW.id = btn.dataset.id;
       PW.qty = 1;
+      PW.collapsed.clear();
       renderPwList();
       renderPwDetail();
       // Start the new recipe at its header, both in the pane and on small screens.
@@ -1457,11 +1468,20 @@ function bind() {
         renderPwDetail();
         return;
       }
+      const fold = e.target.closest('.pw-toggle[data-path]');
+      if (fold) {
+        const key = fold.dataset.path;
+        if (PW.collapsed.has(key)) PW.collapsed.delete(key);
+        else PW.collapsed.add(key);
+        renderPwDetail();
+        return;
+      }
       // Opening a nested ingredient makes it the target, keeping the inventory.
       const open = e.target.closest('.pw-open[data-id]');
       if (open && pwRecipe(open.dataset.id)) {
         PW.id = open.dataset.id;
         PW.qty = 1;
+        PW.collapsed.clear();
         renderPwList();
         renderPwDetail();
         const card = $('#pw-detail');
@@ -1483,6 +1503,19 @@ function bind() {
       }
     });
     pwDetail.addEventListener('change', (e) => {
+      // The checkbox means "I already have this whole row"; ticking it tops up
+      // the stock for that item so the row closes and its materials drop away.
+      const check = e.target.closest('.pw-check');
+      if (check) {
+        if (check.checked) {
+          const owned = Math.max(0, Math.floor(Number(PW.have[check.dataset.id]) || 0));
+          PW.have[check.dataset.id] = owned + Math.max(0, Number(check.dataset.left) || 0);
+        } else {
+          delete PW.have[check.dataset.id];
+        }
+        renderPwDetail();
+        return;
+      }
       if (e.target.id === 'pw-qty') {
         const n = Number(e.target.value);
         PW.qty = Number.isFinite(n) ? Math.min(9999, Math.max(1, Math.floor(n))) : 1;

@@ -2,7 +2,7 @@
 //
 // The Palworld wiki (palworld.wiki.gg) sits behind a bot challenge that blocks
 // server-side scraping, so the data comes from dumps of the game's own tables:
-//   - recipes and item names: PalSphere's `palsphere-data` (game 1.0.5)
+//   - recipes and item names: PalSphere's `palsphere-data` (game 1.1)
 //   - build costs for structures: paldex's `palworld-assets` data tables
 // PalSphere's licence allows non-commercial use with attribution, which the
 // site footer provides.
@@ -12,6 +12,7 @@
 // Output shape (kept small because the browser loads it):
 //   items   { codename: [displayName, category, tier?] }
 //   recipes { productId: [productCount, [[materialId, count], ...]] }
+// Only one grade per display name is kept (the base recipe).
 
 const fs = require('fs');
 const path = require('path');
@@ -83,7 +84,9 @@ async function main() {
   const skipped = { blueprint: 0, unresolved: 0, currency: 0 };
 
   // Some tables use lower-case raw ids for the same materials.
-  const ALIASES = { stone: 'Stone', cement: 'Cement' };
+  const ALIASES = {
+    stone: 'Stone', cement: 'Cement', wood: 'Wood', cloth: 'Cloth', cloth2: 'Cloth2',
+  };
   const canonId = (id) => ALIASES[id] || id;
 
   for (const recipe of recipesDoc.recipes) {
@@ -164,6 +167,40 @@ async function main() {
     ids.forEach((id, i) => { items[id][2] = i + 1; });
   });
 
+  /* The game ships five grades (★1–★5) of the same weapon or armor: same name,
+     same icon, only the recipe cost changes. Keep a single entry per display
+     name (the base grade) so the calculator does not list the item five times. */
+  const gradeGroups = new Map();
+  for (const id of Object.keys(recipes)) {
+    const name = items[id][0];
+    if (!gradeGroups.has(name)) gradeGroups.set(name, []);
+    gradeGroups.get(name).push(id);
+  }
+  const dropped = new Map();
+  for (const ids of gradeGroups.values()) {
+    if (ids.length < 2) continue;
+    ids.sort((a, b) => (items[a][2] || 1) - (items[b][2] || 1) || a.localeCompare(b));
+    for (const id of ids.slice(1)) {
+      dropped.set(id, ids[0]);
+      delete items[id];
+      delete recipes[id];
+    }
+  }
+  // No table consumes a graded variant today, but repoint them if one ever does.
+  for (const id of Object.keys(recipes)) {
+    const merged = new Map();
+    for (const [matId, count] of recipes[id][1]) {
+      const target = dropped.get(matId) || matId;
+      merged.set(target, (merged.get(target) || 0) + count);
+    }
+    recipes[id][1] = [...merged.entries()];
+  }
+  for (const id of Object.keys(recipes)) {
+    for (const [matId] of recipes[id][1]) {
+      if (!items[matId]) throw new Error(`recipe ${id} references unknown material ${matId}`);
+    }
+  }
+
   const categoryOrder = [
     'material', 'ingredient', 'food', 'consumable', 'weapon', 'armor', 'accessory',
     'sphere', 'sphere_module', 'ammo', 'pal_gear', 'glider', 'enhancement', 'skill_fruit',
@@ -195,7 +232,8 @@ async function main() {
     `(${structureIds.length} structures) · ` +
     `${Object.keys(items).length} items (${names.size} names) · ` +
     `categories: ${categories.join(', ')} · skipped ${skipped.blueprint} blueprints, ` +
-    `${skipped.unresolved} unresolved, ${skipped.currency} currency`
+    `${skipped.unresolved} unresolved, ${skipped.currency} currency · ` +
+    `${dropped.size} graded duplicates merged`
   );
   console.log(`size: ${(fs.statSync(OUT).size / 1024).toFixed(0)} KB`);
 }

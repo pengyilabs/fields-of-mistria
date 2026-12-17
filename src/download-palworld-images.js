@@ -119,6 +119,7 @@ async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
 
   const icons = {};
+  const fresh = [];
   const queue = [...resolved.entries()];
   const workers = Array.from({ length: 8 }, async () => {
     while (queue.length) {
@@ -132,6 +133,7 @@ async function main() {
           const buf = Buffer.from(await res.arrayBuffer());
           if (buf.length < 100) throw new Error('empty body');
           fs.writeFileSync(file, buf);
+          fresh.push(id);
         }
         icons[id] = `/images/palworld/${id}.webp`;
       } catch (err) {
@@ -145,12 +147,14 @@ async function main() {
   Object.keys(icons).sort().forEach((id) => { ordered[id] = icons[id]; });
 
   // The textures are 256px; 96px is still crisp at the sizes used in the UI and
-  // cuts the payload by ~4/5. Skipped when ImageMagick is unavailable.
+  // cuts the payload by ~4/5. Only freshly downloaded files are converted, so
+  // re-running the script leaves the committed artwork byte-identical.
+  // Skipped when ImageMagick is unavailable.
   let shrunk = 0;
   try {
     const { execFileSync } = require('child_process');
     execFileSync('convert', ['-version'], { stdio: 'ignore' });
-    for (const id of Object.keys(ordered)) {
+    for (const id of fresh) {
       const file = path.join(OUT_DIR, `${id}.webp`);
       const before = fs.statSync(file).size;
       execFileSync('convert', [file, '-resize', '96x96', '+profile', '*', file], { stdio: 'ignore' });
@@ -162,11 +166,22 @@ async function main() {
 
   fs.writeFileSync(OUT_MAP, JSON.stringify(ordered, null, 0));
 
+  // Drop artwork for ids that left the dataset (merged grades, renames) so the
+  // folder only ships what the calculator can show.
+  let pruned = 0;
+  for (const file of fs.readdirSync(OUT_DIR)) {
+    if (!file.endsWith('.webp')) continue;
+    if (ordered[file.slice(0, -5)]) continue;
+    fs.unlinkSync(path.join(OUT_DIR, file));
+    pruned += 1;
+  }
+
   const missing = ids.filter((id) => !icons[id]);
   const bytes = Object.values(ordered).reduce((sum, rel) => sum + fs.statSync(path.join(ROOT, rel)).size, 0);
   console.log(
     `palworld-icons.json: ${Object.keys(ordered).length}/${ids.length} items with icons · ` +
-    `${(bytes / 1048576).toFixed(1)} MB · ${missing.length} keep the emoji fallback`
+    `${(bytes / 1048576).toFixed(1)} MB · ${missing.length} keep the emoji fallback · ` +
+    `${pruned} stale files removed`
   );
   if (missing.length) console.log('without icon:', missing.slice(0, 20).join(', '));
 }

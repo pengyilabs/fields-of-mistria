@@ -331,8 +331,8 @@ const PW_ICONS = {
   structure: '🏠', key: '🗝️', pal_egg: '🥚', blueprint: '📜',
 };
 
-function tPwCat(id) {
-  return (tr[LANG] && tr[LANG].pwcats && tr[LANG].pwcats[id]) || id;
+function pwNum(n) {
+  return Number(n || 0).toLocaleString(LANG === 'en' ? 'en-US' : 'es-ES');
 }
 
 function pwName(id) {
@@ -343,16 +343,6 @@ function pwName(id) {
 function pwCat(id) {
   const it = pw.items[id];
   return it ? it[1] : 'material';
-}
-
-function pwTier(id) {
-  const it = pw.items[id];
-  return (it && it[2]) || 1;
-}
-
-function pwTierBadge(id) {
-  const tier = pwTier(id);
-  return tier > 1 ? `<span class="pw-tier">★${tier}</span>` : '';
 }
 
 function pwIcon(id) {
@@ -371,78 +361,63 @@ function pwRecipe(id) {
   return pw.recipes[id] || null;
 }
 
-function pwNode(id, qty, depth, seen, expand) {
+// Stock is empty in the prerendered page, so every row starts at "have 0".
+function pwNode(id, need, depth, seen, stock) {
+  const owned = Math.max(0, Math.floor(Number(stock[id]) || 0));
+  const covered = Math.min(owned, need);
+  if (covered) stock[id] = owned - covered;
+  const left = need - covered;
+  const node = { id, need, covered, left, children: [] };
   const rec = pwRecipe(id);
-  const node = { id, qty, children: [] };
-  if (!rec || !expand || depth >= 8 || seen.has(id)) return node;
-  const crafts = Math.ceil(qty / (rec[0] || 1));
+  if (!rec || left <= 0 || depth >= 8 || seen.has(id)) return node;
+  const crafts = Math.ceil(left / (rec[0] || 1));
   const guard = new Set(seen);
   guard.add(id);
-  node.children = rec[1].map(([mid, q]) => pwNode(mid, q * crafts, depth + 1, guard, expand));
+  node.children = rec[1].map(([mid, q]) => pwNode(mid, q * crafts, depth + 1, guard, stock));
   return node;
 }
 
-function pwCollectBase(node, out) {
-  if (node.children.length) node.children.forEach((child) => pwCollectBase(child, out));
-  else out.set(node.id, (out.get(node.id) || 0) + node.qty);
-  return out;
-}
-
-function pwMatRow(id, qty) {
-  const inner = `${pwIconHTML(id, 'pw-mat-icon')}
-    <span class="pw-mat-name">${esc(pwName(id))}${pwTierBadge(id)}</span>
-    <b class="pw-mat-qty">×${qty}</b>`;
-  if (pwRecipe(id)) {
-    return `<li><button type="button" class="pw-mat is-craftable" data-id="${esc(id)}">${inner}
-      <span class="pw-mat-more" aria-hidden="true">›</span></button></li>`;
-  }
-  return `<li><span class="pw-mat">${inner}</span></li>`;
-}
-
-function pwMatList(rows) {
-  return `<ul class="pw-mats">${rows.map((row) => pwMatRow(row.id, row.qty)).join('')}</ul>`;
-}
-
-function pwTreeHTML(nodes) {
-  if (!nodes.length) return '';
-  return `<ul class="pw-tree">${nodes.map((n) => `<li class="pw-node">
-      <div class="pw-node-row">
-        ${pwIconHTML(n.id, 'pw-node-icon')}
-        <span class="pw-node-name">${esc(pwName(n.id))}${pwTierBadge(n.id)}</span>
-        <b class="pw-node-qty">×${n.qty}</b>
-      </div>
-      ${pwTreeHTML(n.children)}
-    </li>`).join('')}</ul>`;
-}
-
-function pwCatsHTML() {
-  const cats = pw.categories.filter((c) => Object.keys(pw.recipes).some((id) => pwCat(id) === c));
-  const all = `<button type="button" class="pw-cat active" data-cat="all">${esc(t('pw_all'))}</button>`;
-  return all + cats.map((c) => (
-    `<button type="button" class="pw-cat" data-cat="${esc(c)}">
-      <span aria-hidden="true">${PW_ICONS[c] || '•'}</span>${esc(tPwCat(c))}
-    </button>`
-  )).join('');
+function pwRowHTML(node, path) {
+  const rec = pwRecipe(node.id);
+  const name = pwName(node.id);
+  const done = node.left === 0;
+  const cls = 'pw-row' + (done ? ' is-done' : node.covered ? ' is-partial' : '');
+  const label = rec
+    ? `<button type="button" class="pw-open" data-id="${esc(node.id)}">${esc(name)}</button>`
+    : `<span class="pw-row-label">${esc(name)}</span>`;
+  const cover = node.covered
+    ? `<span class="pw-cover" title="${esc(t('pw_covered'))}">✓ ${pwNum(node.covered)}</span>`
+    : '';
+  return `<li class="${cls}" style="--pw-depth:${path.split('.').length - 1}">
+    <div class="pw-row-main">
+      <span class="pw-row-name">
+        ${pwIconHTML(node.id, 'pw-row-icon')}
+        ${label}
+        ${cover}
+      </span>
+      <span class="pw-row-num pw-row-need">${pwNum(node.need)}</span>
+      <label class="pw-have">
+        <span class="sr-only">${esc(t('pw_have'))}</span>
+        <input type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0"
+          value="" data-id="${esc(node.id)}" data-path="${path}"
+          aria-label="${esc(t('pw_have'))}: ${esc(name)}">
+      </label>
+      <span class="pw-row-num pw-row-left">${done ? '✓' : pwNum(node.left)}</span>
+    </div>
+    ${node.children.length
+      ? `<ul class="pw-rows pw-sub">${node.children.map((c, i) => pwRowHTML(c, path + '.' + i)).join('')}</ul>`
+      : ''}
+  </li>`;
 }
 
 function pwListHTML() {
   const ids = Object.keys(pw.recipes)
-    .sort((a, b) => pwName(a).localeCompare(pwName(b)) || pwTier(a) - pwTier(b));
-  const groups = new Map();
-  ids.forEach((id) => {
-    const cat = pwCat(id);
-    if (!groups.has(cat)) groups.set(cat, []);
-    groups.get(cat).push(id);
-  });
-  return pw.categories.filter((c) => groups.has(c)).map((cat) => `
-    <section class="pw-group">
-      <h3 class="pw-group-name">${esc(tPwCat(cat))}</h3>
-      ${groups.get(cat).map((id) => `
-        <button type="button" class="pw-item" data-id="${esc(id)}">
-          ${pwIconHTML(id, 'pw-item-icon')}
-          <span class="pw-item-name">${esc(pwName(id))}${pwTierBadge(id)}</span>
-        </button>`).join('')}
-    </section>`).join('');
+    .sort((a, b) => pwName(a).localeCompare(pwName(b), LANG));
+  return ids.map((id) => `
+    <button type="button" class="pw-item" data-id="${esc(id)}">
+      ${pwIconHTML(id, 'pw-item-icon')}
+      <span class="pw-item-name">${esc(pwName(id))}</span>
+    </button>`).join('');
 }
 
 function pwDetailHTML(id) {
@@ -455,51 +430,42 @@ function pwDetailHTML(id) {
     </div>`;
   }
   const qty = 1;
-  const crafts = Math.ceil(qty / (rec[0] || 1));
-  const direct = rec[1].map(([mid, q]) => ({ id: mid, qty: q * crafts }));
-  const root = pwNode(id, qty, 0, new Set(), true);
-  const base = [...pwCollectBase(root, new Map()).entries()]
-    .map(([mid, q]) => ({ id: mid, qty: q }))
-    .sort((a, b) => b.qty - a.qty || pwName(a.id).localeCompare(pwName(b.id)));
-
+  const root = pwNode(id, qty, 0, new Set(), {});
   const yieldLine = rec[0] > 1 ? `<span class="pw-yield">×${rec[0]} ${esc(t('pw_yield'))}</span>` : '';
 
   return `<article class="pw-card">
-    <header class="pw-target">
-      ${pwIconHTML(id, 'pw-target-icon')}
-      <div class="pw-target-meta">
-        <h3>${esc(pwName(id))}${pwTierBadge(id)}</h3>
-        <p class="pw-target-cat">${esc(tPwCat(pwCat(id)))} ${yieldLine}</p>
+    <header class="pw-head">
+      <div class="pw-head-name">
+        ${pwIconHTML(id, 'pw-target-icon')}
+        <div class="pw-head-titles">
+          <h3>${esc(pwName(id))}</h3>
+          ${yieldLine}
+        </div>
+      </div>
+      <div class="pw-head-qty">
+        <label class="pw-qty-label" for="pw-qty">${esc(t('pw_qty'))}</label>
+        <div class="pw-qty">
+          <button type="button" class="pw-step" data-step="-1" aria-label="−">−</button>
+          <input id="pw-qty" type="number" inputmode="numeric" min="1" max="9999" value="${qty}">
+          <button type="button" class="pw-step" data-step="1" aria-label="+">+</button>
+        </div>
       </div>
     </header>
 
-    <div class="pw-controls">
-      <label class="pw-qty-label" for="pw-qty">${esc(t('pw_qty'))}</label>
-      <div class="pw-qty">
-        <button type="button" class="pw-step" data-step="-1" aria-label="−">−</button>
-        <input id="pw-qty" type="number" inputmode="numeric" min="1" max="9999" value="${qty}">
-        <button type="button" class="pw-step" data-step="1" aria-label="+">+</button>
-      </div>
-      <label class="pw-toggle">
-        <input type="checkbox" id="pw-expand" checked>
-        <span>${esc(t('pw_expand'))}</span>
-      </label>
+    <p class="pw-help">${esc(t('pw_have_help'))}</p>
+
+    <div class="pw-cols" aria-hidden="true">
+      <span>${esc(t('pw_col_item'))}</span>
+      <span class="pw-row-num">${esc(t('pw_need'))}</span>
+      <span class="pw-row-num">${esc(t('pw_have'))}</span>
+      <span class="pw-row-num">${esc(t('pw_left'))}</span>
     </div>
 
-    <section class="pw-block">
-      <h4>${esc(t('pw_direct'))}</h4>
-      ${pwMatList(direct)}
-    </section>
+    <ul class="pw-rows">${root.children.map((n, i) => pwRowHTML(n, String(i))).join('')}</ul>
 
-    <section class="pw-block">
-      <h4>${esc(t('pw_tree'))}</h4>
-      ${pwTreeHTML(root.children)}
-    </section>
-
-    <section class="pw-block pw-base">
-      <h4>${esc(t('pw_base'))}</h4>
-      ${pwMatList(base)}
-    </section>
+    <footer class="pw-foot">
+      <button type="button" class="pw-reset" id="pw-reset" disabled>${esc(t('pw_clear_have'))}</button>
+    </footer>
   </article>`;
 }
 
@@ -684,7 +650,6 @@ function pageFor(route) {
     html = subtag(html, 'item-detail', selected ? giftDetailHTML(selected) : '');
   } else if (route.kind === 'tool' && route.game.id === 'palworld' && route.tool.id === 'calculator') {
     html = showSection(html, 'page-palworld-calculator');
-    html = subtag(html, 'pw-cats', pwCatsHTML());
     html = subtag(html, 'pw-list', pwListHTML());
     html = subtag(html, 'pw-detail', pwDetailHTML(defaultPwItem()));
     html = subtag(html, 'pw-howto', pwHowtoHTML());

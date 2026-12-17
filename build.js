@@ -453,8 +453,8 @@ function pwDetailHTML(id) {
         <label class="pw-qty-label" for="pw-qty">${esc(t('pw_qty'))}</label>
         <div class="pw-qty">
           <button type="button" class="pw-step" data-step="-1" aria-label="−">−</button>
-          <input id="pw-qty" type="number" inputmode="numeric" min="1" max="9999" value="${qty}">
           <button type="button" class="pw-step" data-step="1" aria-label="+">+</button>
+          <input id="pw-qty" type="number" inputmode="numeric" min="1" max="9999" value="${qty}">
         </div>
       </div>
     </header>

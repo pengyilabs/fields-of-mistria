@@ -1117,8 +1117,8 @@ function pwDetailHTML() {
         <label class="pw-qty-label" for="pw-qty">${esc(pwUi('pw_qty', 'Cantidad'))}</label>
         <div class="pw-qty">
           <button type="button" class="pw-step" data-step="-1" aria-label="−">−</button>
-          <input id="pw-qty" type="number" inputmode="numeric" min="1" max="9999" value="${PW.qty}">
           <button type="button" class="pw-step" data-step="1" aria-label="+">+</button>
+          <input id="pw-qty" type="number" inputmode="numeric" min="1" max="9999" value="${PW.qty}">
         </div>
       </div>
     </header>

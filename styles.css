@@ -697,7 +697,7 @@ body {
 }
 .pw-item:hover { background: var(--bg-soft); }
 .pw-item.active { background: #eef4ec; border-color: var(--accent-2); color: #2f5a3c; font-weight: 600; }
-.pw-item-icon { flex: 0 0 auto; width: 18px; text-align: center; font-size: 14px; }
+.pw-item-icon { flex: 0 0 auto; width: 22px; height: 22px; display: grid; place-items: center; font-size: 14px; }
 .pw-item-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pw-tier {
   margin-left: 5px; color: var(--accent); white-space: nowrap;
@@ -757,7 +757,12 @@ body {
 }
 button.pw-mat { cursor: pointer; transition: background .12s, border-color .12s; }
 button.pw-mat:hover { background: #f6ead2; border-color: var(--accent); }
-.pw-mat-icon { flex: 0 0 auto; width: 18px; text-align: center; }
+.pw-mat-icon { flex: 0 0 auto; width: 20px; height: 20px; display: grid; place-items: center; font-size: 13px; }
+.pw-item-icon img, .pw-mat-icon img, .pw-node-icon img, .pw-target-icon img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+}
+.pw-target-icon img { width: 38px; height: 38px; }
+.pw-emoji { line-height: 1; }
 .pw-mat-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pw-mat-qty { color: var(--accent-2); font-weight: 700; }
 .pw-mat-more { color: var(--ink-soft); font-size: 15px; }
@@ -768,7 +773,7 @@ button.pw-mat:hover { background: #f6ead2; border-color: var(--accent); }
   display: flex; align-items: center; gap: 8px; padding: 5px 0;
   font-family: "Segoe UI", Arial, sans-serif; font-size: 13px;
 }
-.pw-node-icon { flex: 0 0 auto; width: 16px; text-align: center; font-size: 12px; }
+.pw-node-icon { flex: 0 0 auto; width: 18px; height: 18px; display: grid; place-items: center; font-size: 11px; }
 .pw-node-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pw-node-qty { color: var(--ink-soft); font-weight: 700; }
 

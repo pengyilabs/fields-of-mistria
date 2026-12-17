@@ -12,6 +12,7 @@ const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.json'), 'utf8'));
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data.json'), 'utf8'));
 const gifts = JSON.parse(fs.readFileSync(path.join(ROOT, 'gifts-data.json'), 'utf8'));
 const pw = JSON.parse(fs.readFileSync(path.join(ROOT, 'palworld-data.json'), 'utf8'));
+const pwIcons = JSON.parse(fs.readFileSync(path.join(ROOT, 'palworld-icons.json'), 'utf8'));
 const tr = JSON.parse(fs.readFileSync(path.join(ROOT, 'translations.json'), 'utf8'));
 const template = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
@@ -358,6 +359,14 @@ function pwIcon(id) {
   return PW_ICONS[pwCat(id)] || '•';
 }
 
+function pwIconHTML(id, wrapperClass) {
+  const src = pwIcons[id];
+  const inner = src
+    ? `<img src="${esc(assetUrl(src))}" alt="" loading="lazy" decoding="async">`
+    : `<span class="pw-emoji">${pwIcon(id)}</span>`;
+  return `<span class="${wrapperClass}" aria-hidden="true">${inner}</span>`;
+}
+
 function pwRecipe(id) {
   return pw.recipes[id] || null;
 }
@@ -380,7 +389,7 @@ function pwCollectBase(node, out) {
 }
 
 function pwMatRow(id, qty) {
-  const inner = `<span class="pw-mat-icon" aria-hidden="true">${pwIcon(id)}</span>
+  const inner = `${pwIconHTML(id, 'pw-mat-icon')}
     <span class="pw-mat-name">${esc(pwName(id))}${pwTierBadge(id)}</span>
     <b class="pw-mat-qty">×${qty}</b>`;
   if (pwRecipe(id)) {
@@ -398,7 +407,7 @@ function pwTreeHTML(nodes) {
   if (!nodes.length) return '';
   return `<ul class="pw-tree">${nodes.map((n) => `<li class="pw-node">
       <div class="pw-node-row">
-        <span class="pw-node-icon" aria-hidden="true">${pwIcon(n.id)}</span>
+        ${pwIconHTML(n.id, 'pw-node-icon')}
         <span class="pw-node-name">${esc(pwName(n.id))}${pwTierBadge(n.id)}</span>
         <b class="pw-node-qty">×${n.qty}</b>
       </div>
@@ -430,7 +439,7 @@ function pwListHTML() {
       <h3 class="pw-group-name">${esc(tPwCat(cat))}</h3>
       ${groups.get(cat).map((id) => `
         <button type="button" class="pw-item" data-id="${esc(id)}">
-          <span class="pw-item-icon" aria-hidden="true">${pwIcon(id)}</span>
+          ${pwIconHTML(id, 'pw-item-icon')}
           <span class="pw-item-name">${esc(pwName(id))}${pwTierBadge(id)}</span>
         </button>`).join('')}
     </section>`).join('');
@@ -457,7 +466,7 @@ function pwDetailHTML(id) {
 
   return `<article class="pw-card">
     <header class="pw-target">
-      <span class="pw-target-icon" aria-hidden="true">${pwIcon(id)}</span>
+      ${pwIconHTML(id, 'pw-target-icon')}
       <div class="pw-target-meta">
         <h3>${esc(pwName(id))}${pwTierBadge(id)}</h3>
         <p class="pw-target-cat">${esc(tPwCat(pwCat(id)))} ${yieldLine}</p>
@@ -753,6 +762,7 @@ for (const file of ['app.js', 'styles.css', 'translations.json', 'site.json']) {
 fs.writeFileSync(path.join(DIST, 'data.json'), JSON.stringify(normalizeAssets(data)));
 fs.writeFileSync(path.join(DIST, 'gifts-data.json'), JSON.stringify(normalizeAssets(gifts)));
 fs.writeFileSync(path.join(DIST, 'palworld-data.json'), JSON.stringify(pw));
+fs.writeFileSync(path.join(DIST, 'palworld-icons.json'), JSON.stringify(pwIcons));
 if (fs.existsSync(path.join(ROOT, 'og.png'))) {
   fs.copyFileSync(path.join(ROOT, 'og.png'), path.join(DIST, 'og.png'));
 } else {

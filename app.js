@@ -927,7 +927,7 @@ const PW_ICONS = {
 };
 
 const PW = {
-  data: null, loading: false, error: null,
+  data: null, icons: {}, loading: false, error: null,
   q: '', cat: 'all', id: null, qty: 1, expand: true,
 };
 
@@ -938,6 +938,15 @@ function tPwCat(id) {
 
 function pwIcon(id) {
   return PW_ICONS[pwCat(id)] || '•';
+}
+
+// Item artwork when we have it, category emoji otherwise.
+function pwIconHTML(id, wrapperClass) {
+  const src = PW.icons[id];
+  const inner = src
+    ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`
+    : `<span class="pw-emoji">${pwIcon(id)}</span>`;
+  return `<span class="${wrapperClass}" aria-hidden="true">${inner}</span>`;
 }
 
 function pwName(id) {
@@ -972,13 +981,16 @@ function pwUi(key, fallback) {
 function loadPalworld() {
   if (PW.data || PW.loading) return;
   PW.loading = true;
-  fetch('/palworld-data.json')
-    .then((res) => {
+  Promise.all([
+    fetch('/palworld-data.json').then((res) => {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
-    })
-    .then((data) => {
+    }),
+    fetch('/palworld-icons.json').then((res) => (res.ok ? res.json() : {})).catch(() => ({})),
+  ])
+    .then(([data, icons]) => {
       PW.data = data;
+      PW.icons = icons || {};
       PW.loading = false;
       if (state.view === 'game' && state.game === 'palworld') renderPalworld();
     })
@@ -1018,7 +1030,7 @@ function pwCollectBase(node, out) {
 }
 
 function pwMatRow(id, qty) {
-  const inner = `<span class="pw-mat-icon" aria-hidden="true">${pwIcon(id)}</span>
+  const inner = `${pwIconHTML(id, 'pw-mat-icon')}
     <span class="pw-mat-name">${esc(pwName(id))}${pwTierBadge(id)}</span>
     <b class="pw-mat-qty">×${qty}</b>`;
   if (pwRecipe(id)) {
@@ -1036,7 +1048,7 @@ function pwTreeHTML(nodes) {
   if (!nodes.length) return '';
   return `<ul class="pw-tree">${nodes.map((n) => `<li class="pw-node">
       <div class="pw-node-row">
-        <span class="pw-node-icon" aria-hidden="true">${pwIcon(n.id)}</span>
+        ${pwIconHTML(n.id, 'pw-node-icon')}
         <span class="pw-node-name">${esc(pwName(n.id))}${pwTierBadge(n.id)}</span>
         <b class="pw-node-qty">×${n.qty}</b>
       </div>
@@ -1075,7 +1087,7 @@ function pwListHTML() {
       <h3 class="pw-group-name">${esc(tPwCat(cat))}</h3>
       ${groups.get(cat).map((id) => `
         <button type="button" class="pw-item${id === PW.id ? ' active' : ''}" data-id="${esc(id)}"${id === PW.id ? ' aria-current="true"' : ''}>
-          <span class="pw-item-icon" aria-hidden="true">${pwIcon(id)}</span>
+          ${pwIconHTML(id, 'pw-item-icon')}
           <span class="pw-item-name">${esc(pwName(id))}${pwTierBadge(id)}</span>
         </button>`).join('')}
     </section>`).join('');
@@ -1108,7 +1120,7 @@ function pwDetailHTML() {
 
   return `<article class="pw-card">
     <header class="pw-target">
-      <span class="pw-target-icon" aria-hidden="true">${pwIcon(id)}</span>
+      ${pwIconHTML(id, 'pw-target-icon')}
       <div class="pw-target-meta">
         <h3>${esc(pwName(id))}${pwTierBadge(id)}</h3>
         <p class="pw-target-cat">${esc(tPwCat(pwCat(id)))} ${yieldLine}</p>

@@ -79,18 +79,17 @@
         "es": "Herramientas de fabricación y recursos para Palworld."
       },
       "footer": {
-        "en": "Data sourced from the <a href=\"https://palworld.wiki.gg/\" target=\"_blank\" rel=\"noopener\">Palworld Wiki</a> (CC BY-SA 4.0). Unofficial fan tool.",
-        "es": "Datos obtenidos de la <a href=\"https://palworld.wiki.gg/\" target=\"_blank\" rel=\"noopener\">Palworld Wiki</a> (CC BY-SA 4.0). Herramienta no oficial de fans."
+        "en": "Recipe and build data from Palworld's game tables, via <a href=\"https://palsphere.app\" target=\"_blank\" rel=\"noopener\">PalSphere</a> and <a href=\"https://github.com/blaynem/paldex\" target=\"_blank\" rel=\"noopener\">paldex</a> (game 1.0.5). Palworld is a trademark of Pocketpair, Inc. Unofficial fan tool.",
+        "es": "Datos de recetas y construcción de las tablas del juego de Palworld, vía <a href=\"https://palsphere.app\" target=\"_blank\" rel=\"noopener\">PalSphere</a> y <a href=\"https://github.com/blaynem/paldex\" target=\"_blank\" rel=\"noopener\">paldex</a> (versión 1.0.5). Palworld es una marca de Pocketpair, Inc. Herramienta no oficial de fans."
       },
       "tools": [
         {
           "id": "calculator",
           "icon": "🧮",
-          "status": "soon",
           "title": { "en": "Crafting Calculator", "es": "Calculadora de fabricación" },
           "tagline": {
-            "en": "See every ingredient under an item, level by level.",
-            "es": "Consulta todos los ingredientes de un objeto, nivel por nivel."
+            "en": "Enter any craftable item — weapons, armor, spheres or structures — and see every ingredient level, down to the base materials.",
+            "es": "Elige cualquier objeto fabricable — armas, armaduras, esferas o estructuras — y consulta cada nivel de ingredientes hasta los materiales base."
           }
         }
       ]

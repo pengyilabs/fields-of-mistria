@@ -11,6 +11,7 @@ const DIST = path.join(ROOT, 'dist');
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.json'), 'utf8'));
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data.json'), 'utf8'));
 const gifts = JSON.parse(fs.readFileSync(path.join(ROOT, 'gifts-data.json'), 'utf8'));
+const pw = JSON.parse(fs.readFileSync(path.join(ROOT, 'palworld-data.json'), 'utf8'));
 const tr = JSON.parse(fs.readFileSync(path.join(ROOT, 'translations.json'), 'utf8'));
 const template = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
@@ -320,6 +321,198 @@ function giftDetailHTML(itemName) {
     ${ingredientsHTML}`;
 }
 
+/* ---------- palworld calculator ---------- */
+
+const PW_ICONS = {
+  material: '⛏', ingredient: '🌿', food: '🍖', consumable: '🧪', weapon: '⚔️',
+  armor: '🛡️', accessory: '💍', sphere: '🔮', sphere_module: '⚙️', ammo: '🎯',
+  pal_gear: '🔧', glider: '🪂', enhancement: '✨', skill_fruit: '🍎',
+  structure: '🏠', key: '🗝️', pal_egg: '🥚', blueprint: '📜',
+};
+
+function tPwCat(id) {
+  return (tr[LANG] && tr[LANG].pwcats && tr[LANG].pwcats[id]) || id;
+}
+
+function pwName(id) {
+  const it = pw.items[id];
+  return it ? it[0] : String(id);
+}
+
+function pwCat(id) {
+  const it = pw.items[id];
+  return it ? it[1] : 'material';
+}
+
+function pwTier(id) {
+  const it = pw.items[id];
+  return (it && it[2]) || 1;
+}
+
+function pwTierBadge(id) {
+  const tier = pwTier(id);
+  return tier > 1 ? `<span class="pw-tier">★${tier}</span>` : '';
+}
+
+function pwIcon(id) {
+  return PW_ICONS[pwCat(id)] || '•';
+}
+
+function pwRecipe(id) {
+  return pw.recipes[id] || null;
+}
+
+function pwNode(id, qty, depth, seen, expand) {
+  const rec = pwRecipe(id);
+  const node = { id, qty, children: [] };
+  if (!rec || !expand || depth >= 8 || seen.has(id)) return node;
+  const crafts = Math.ceil(qty / (rec[0] || 1));
+  const guard = new Set(seen);
+  guard.add(id);
+  node.children = rec[1].map(([mid, q]) => pwNode(mid, q * crafts, depth + 1, guard, expand));
+  return node;
+}
+
+function pwCollectBase(node, out) {
+  if (node.children.length) node.children.forEach((child) => pwCollectBase(child, out));
+  else out.set(node.id, (out.get(node.id) || 0) + node.qty);
+  return out;
+}
+
+function pwMatRow(id, qty) {
+  const inner = `<span class="pw-mat-icon" aria-hidden="true">${pwIcon(id)}</span>
+    <span class="pw-mat-name">${esc(pwName(id))}${pwTierBadge(id)}</span>
+    <b class="pw-mat-qty">×${qty}</b>`;
+  if (pwRecipe(id)) {
+    return `<li><button type="button" class="pw-mat is-craftable" data-id="${esc(id)}">${inner}
+      <span class="pw-mat-more" aria-hidden="true">›</span></button></li>`;
+  }
+  return `<li><span class="pw-mat">${inner}</span></li>`;
+}
+
+function pwMatList(rows) {
+  return `<ul class="pw-mats">${rows.map((row) => pwMatRow(row.id, row.qty)).join('')}</ul>`;
+}
+
+function pwTreeHTML(nodes) {
+  if (!nodes.length) return '';
+  return `<ul class="pw-tree">${nodes.map((n) => `<li class="pw-node">
+      <div class="pw-node-row">
+        <span class="pw-node-icon" aria-hidden="true">${pwIcon(n.id)}</span>
+        <span class="pw-node-name">${esc(pwName(n.id))}${pwTierBadge(n.id)}</span>
+        <b class="pw-node-qty">×${n.qty}</b>
+      </div>
+      ${pwTreeHTML(n.children)}
+    </li>`).join('')}</ul>`;
+}
+
+function pwCatsHTML() {
+  const cats = pw.categories.filter((c) => Object.keys(pw.recipes).some((id) => pwCat(id) === c));
+  const all = `<button type="button" class="pw-cat active" data-cat="all">${esc(t('pw_all'))}</button>`;
+  return all + cats.map((c) => (
+    `<button type="button" class="pw-cat" data-cat="${esc(c)}">
+      <span aria-hidden="true">${PW_ICONS[c] || '•'}</span>${esc(tPwCat(c))}
+    </button>`
+  )).join('');
+}
+
+function pwListHTML() {
+  const ids = Object.keys(pw.recipes)
+    .sort((a, b) => pwName(a).localeCompare(pwName(b)) || pwTier(a) - pwTier(b));
+  const groups = new Map();
+  ids.forEach((id) => {
+    const cat = pwCat(id);
+    if (!groups.has(cat)) groups.set(cat, []);
+    groups.get(cat).push(id);
+  });
+  return pw.categories.filter((c) => groups.has(c)).map((cat) => `
+    <section class="pw-group">
+      <h3 class="pw-group-name">${esc(tPwCat(cat))}</h3>
+      ${groups.get(cat).map((id) => `
+        <button type="button" class="pw-item" data-id="${esc(id)}">
+          <span class="pw-item-icon" aria-hidden="true">${pwIcon(id)}</span>
+          <span class="pw-item-name">${esc(pwName(id))}${pwTierBadge(id)}</span>
+        </button>`).join('')}
+    </section>`).join('');
+}
+
+function pwDetailHTML(id) {
+  const rec = pwRecipe(id);
+  if (!rec) {
+    return `<div class="pw-empty">
+      <div class="pw-empty-icon" aria-hidden="true">🧮</div>
+      <h3>${esc(t('pw_hint_title'))}</h3>
+      <p>${esc(t('pw_hint'))}</p>
+    </div>`;
+  }
+  const qty = 1;
+  const crafts = Math.ceil(qty / (rec[0] || 1));
+  const direct = rec[1].map(([mid, q]) => ({ id: mid, qty: q * crafts }));
+  const root = pwNode(id, qty, 0, new Set(), true);
+  const base = [...pwCollectBase(root, new Map()).entries()]
+    .map(([mid, q]) => ({ id: mid, qty: q }))
+    .sort((a, b) => b.qty - a.qty || pwName(a.id).localeCompare(pwName(b.id)));
+
+  const yieldLine = rec[0] > 1 ? `<span class="pw-yield">×${rec[0]} ${esc(t('pw_yield'))}</span>` : '';
+
+  return `<article class="pw-card">
+    <header class="pw-target">
+      <span class="pw-target-icon" aria-hidden="true">${pwIcon(id)}</span>
+      <div class="pw-target-meta">
+        <h3>${esc(pwName(id))}${pwTierBadge(id)}</h3>
+        <p class="pw-target-cat">${esc(tPwCat(pwCat(id)))} ${yieldLine}</p>
+      </div>
+    </header>
+
+    <div class="pw-controls">
+      <label class="pw-qty-label" for="pw-qty">${esc(t('pw_qty'))}</label>
+      <div class="pw-qty">
+        <button type="button" class="pw-step" data-step="-1" aria-label="−">−</button>
+        <input id="pw-qty" type="number" inputmode="numeric" min="1" max="9999" value="${qty}">
+        <button type="button" class="pw-step" data-step="1" aria-label="+">+</button>
+      </div>
+      <label class="pw-toggle">
+        <input type="checkbox" id="pw-expand" checked>
+        <span>${esc(t('pw_expand'))}</span>
+      </label>
+    </div>
+
+    <section class="pw-block">
+      <h4>${esc(t('pw_direct'))}</h4>
+      ${pwMatList(direct)}
+    </section>
+
+    <section class="pw-block">
+      <h4>${esc(t('pw_tree'))}</h4>
+      ${pwTreeHTML(root.children)}
+    </section>
+
+    <section class="pw-block pw-base">
+      <h4>${esc(t('pw_base'))}</h4>
+      ${pwMatList(base)}
+    </section>
+  </article>`;
+}
+
+function pwHowtoHTML() {
+  const step = (n, title, text) => `<li>
+    <span class="pw-step-num" aria-hidden="true">${n}</span>
+    <div><h4>${esc(title)}</h4><p>${esc(text)}</p></div>
+  </li>`;
+  return `<h3>${esc(t('pw_howto_title'))}</h3>
+    <ol class="pw-steps">
+      ${step(1, t('pw_howto_1_t'), t('pw_howto_1_p'))}
+      ${step(2, t('pw_howto_2_t'), t('pw_howto_2_p'))}
+      ${step(3, t('pw_howto_3_t'), t('pw_howto_3_p'))}
+    </ol>
+    <p class="pw-note">${esc(t('pw_note'))}</p>`;
+}
+
+function defaultPwItem() {
+  if (pw.recipes.PalSphere) return 'PalSphere';
+  return Object.keys(pw.recipes).sort((a, b) => pwName(a).localeCompare(pwName(b)))[0] || null;
+}
+
 /* ---------- routes ---------- */
 
 const routes = [];
@@ -480,6 +673,12 @@ function pageFor(route) {
     html = subtag(html, 'char-head', charHeadHTML(char));
     html = subtag(html, 'gift-groups', giftGroupsHTML(char.name, selected));
     html = subtag(html, 'item-detail', selected ? giftDetailHTML(selected) : '');
+  } else if (route.kind === 'tool' && route.game.id === 'palworld' && route.tool.id === 'calculator') {
+    html = showSection(html, 'page-palworld-calculator');
+    html = subtag(html, 'pw-cats', pwCatsHTML());
+    html = subtag(html, 'pw-list', pwListHTML());
+    html = subtag(html, 'pw-detail', pwDetailHTML(defaultPwItem()));
+    html = subtag(html, 'pw-howto', pwHowtoHTML());
   } else if (route.kind === 'tool') {
     // placeholder tool pages keep their static "coming soon" panel
     html = showSection(html, `page-${route.game.id}-${route.tool.id}`);
@@ -553,6 +752,7 @@ for (const file of ['app.js', 'styles.css', 'translations.json', 'site.json']) {
 }
 fs.writeFileSync(path.join(DIST, 'data.json'), JSON.stringify(normalizeAssets(data)));
 fs.writeFileSync(path.join(DIST, 'gifts-data.json'), JSON.stringify(normalizeAssets(gifts)));
+fs.writeFileSync(path.join(DIST, 'palworld-data.json'), JSON.stringify(pw));
 if (fs.existsSync(path.join(ROOT, 'og.png'))) {
   fs.copyFileSync(path.join(ROOT, 'og.png'), path.join(DIST, 'og.png'));
 } else {

@@ -79,8 +79,8 @@
         "es": "Herramientas de fabricación y recursos para Palworld."
       },
       "footer": {
-        "en": "Recipe and build data from Palworld's game tables, via <a href=\"https://palsphere.app\" target=\"_blank\" rel=\"noopener\">PalSphere</a> and <a href=\"https://github.com/blaynem/paldex\" target=\"_blank\" rel=\"noopener\">paldex</a> (game 1.0.5). Palworld is a trademark of Pocketpair, Inc. Unofficial fan tool.",
-        "es": "Datos de recetas y construcción de las tablas del juego de Palworld, vía <a href=\"https://palsphere.app\" target=\"_blank\" rel=\"noopener\">PalSphere</a> y <a href=\"https://github.com/blaynem/paldex\" target=\"_blank\" rel=\"noopener\">paldex</a> (versión 1.0.5). Palworld es una marca de Pocketpair, Inc. Herramienta no oficial de fans."
+        "en": "Recipe and build data from Palworld's game tables, via <a href=\"https://palsphere.app\" target=\"_blank\" rel=\"noopener\">PalSphere</a>, <a href=\"https://github.com/blaynem/paldex\" target=\"_blank\" rel=\"noopener\">paldex</a> and <a href=\"https://paldb.cc\" target=\"_blank\" rel=\"noopener\">paldb</a> (game 1.0.5). Palworld is a trademark of Pocketpair, Inc. Unofficial fan tool.",
+        "es": "Datos de recetas y construcción de las tablas del juego de Palworld, vía <a href=\"https://palsphere.app\" target=\"_blank\" rel=\"noopener\">PalSphere</a>, <a href=\"https://github.com/blaynem/paldex\" target=\"_blank\" rel=\"noopener\">paldex</a> y <a href=\"https://paldb.cc\" target=\"_blank\" rel=\"noopener\">paldb</a> (versión 1.0.5). Palworld es una marca de Pocketpair, Inc. Herramienta no oficial de fans."
       },
       "tools": [
         {

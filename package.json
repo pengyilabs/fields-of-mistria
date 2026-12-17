@@ -10,6 +10,7 @@
     "gifts": "node src/build-gifts.js",
     "gifts:images": "node src/download-gift-images.js",
     "palworld": "node src/build-palworld.js",
+    "palworld:images": "node src/download-palworld-images.js",
     "build": "npm run scrape && npm run images",
     "build:dist": "node build.js",
     "serve": "node serve.js"

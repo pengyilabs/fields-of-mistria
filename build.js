@@ -466,6 +466,8 @@ function pwDetailHTML(id) {
     <footer class="pw-foot">
       <button type="button" class="pw-reset" id="pw-reset" disabled>${esc(t('pw_clear_have'))}</button>
     </footer>
+
+    <p class="pw-credit">${pick((GAMES.find((g) => g.id === 'palworld') || GAMES[0]).footer)}</p>
   </article>`;
 }
 

@@ -1120,6 +1120,8 @@ function pwDetailHTML() {
     <footer class="pw-foot">
       <button type="button" class="pw-reset" id="pw-reset"${Object.keys(stock).length ? '' : ' disabled'}>${esc(pwUi('pw_clear_have', 'Vaciar inventario'))}</button>
     </footer>
+
+    <p class="pw-credit">${pick(getGame().footer)}</p>
   </article>`;
 }
 

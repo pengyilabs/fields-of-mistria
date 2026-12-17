@@ -57,6 +57,7 @@ body {
   width: 40px; height: 40px; display: grid; place-items: center;
   border: 1px solid transparent; border-radius: 11px; background: transparent;
   font-size: 21px; line-height: 1; cursor: pointer; padding: 0;
+  text-decoration: none;
   transition: background .15s, border-color .15s;
 }
 .tb-brand:hover { background: var(--card); border-color: var(--line); }
@@ -106,16 +107,16 @@ body {
 .mega-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 24px; margin-top: 16px; }
 .mega-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 2px 8px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
 .mega-group-name { font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
-.mega-cat { background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent-2); font-family: "Segoe UI", Arial, sans-serif; font-size: 11.5px; font-weight: 600; }
+.mega-cat { background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent-2); font-family: "Segoe UI", Arial, sans-serif; font-size: 11.5px; font-weight: 600; text-decoration: none; }
 .mega-cat:hover { text-decoration: underline; }
-.mega-game { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; margin: 0 -8px; border: 1px solid transparent; border-radius: 10px; background: transparent; cursor: pointer; text-align: left; }
+.mega-game { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; margin: 0 -8px; border: 1px solid transparent; border-radius: 10px; background: transparent; cursor: pointer; text-align: left; text-decoration: none; }
 .mega-game:hover, .mega-game:focus-visible { background: var(--bg-soft); border-color: var(--line); outline: none; }
 .mg-icon { font-size: 22px; line-height: 1; flex: 0 0 auto; }
 .mg-meta { display: flex; flex-direction: column; min-width: 0; }
 .mg-name { color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; font-weight: 600; }
 .mg-tools { color: var(--ink-soft); font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mega-empty { grid-column: 1 / -1; margin: 8px 0 0; color: var(--ink-soft); font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; }
-.mega-all { display: block; margin-top: 16px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent-2); font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; font-weight: 600; }
+.mega-all { display: block; margin-top: 16px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent-2); font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; font-weight: 600; text-decoration: none; }
 .mega-all:hover { text-decoration: underline; }
 
 /* ================= HOME ================= */
@@ -124,7 +125,7 @@ body {
 .home-group:first-child { margin-top: 8px; }
 .home-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .home-cat { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
-.home-cat-link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent-2); font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; font-weight: 600; }
+.home-cat-link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent-2); font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; font-weight: 600; text-decoration: none; }
 .home-cat-link:hover { text-decoration: underline; }
 
 .game-grid {
@@ -145,6 +146,7 @@ body {
   padding: 10px 12px; border-radius: 11px; border: 1px solid var(--line);
   background: var(--bg-soft); color: var(--ink); cursor: pointer;
   font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; font-weight: 600;
+  text-decoration: none;
   transition: background .15s, border-color .15s, transform .1s;
 }
 .gc-tool:hover { background: var(--card); border-color: var(--accent); transform: translateY(-1px); }
@@ -184,7 +186,7 @@ body {
 .tool-opt {
   display: flex; align-items: center; gap: 10px; width: 100%;
   padding: 8px 10px; border: 0; border-radius: 8px; background: transparent;
-  color: var(--ink); cursor: pointer; text-align: left;
+  color: var(--ink); cursor: pointer; text-align: left; text-decoration: none;
   font-family: "Segoe UI", Arial, sans-serif; font-size: 13.5px;
 }
 .tool-opt:hover { background: var(--bg-soft); }

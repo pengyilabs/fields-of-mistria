@@ -705,9 +705,11 @@ body {
   body.pw-mode .pw-credit { display: block; }
 }
 /* Name and quantity share the header row; ingredients follow underneath. */
+/* The amount needed sits over the "Necesitas" column: one axis for both. */
 .pw-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-  padding-bottom: 12px; border-bottom: 1px solid var(--line);
+  display: grid; grid-template-columns: minmax(0, 1fr) 76px 88px 76px;
+  gap: 8px; align-items: center;
+  padding: 0 10px 12px; border-bottom: 1px solid var(--line);
 }
 .pw-head-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .pw-head-titles { min-width: 0; }
@@ -720,7 +722,10 @@ body {
   display: inline-block; margin-top: 2px; color: var(--accent-2);
   font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; font-weight: 600;
 }
-.pw-head-qty { display: flex; align-items: center; gap: 8px; }
+.pw-head-qty {
+  grid-column: 2; justify-self: end;
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+}
 .pw-qty-label {
   color: var(--ink-soft); font-family: "Segoe UI", Arial, sans-serif;
   font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
@@ -749,7 +754,7 @@ body {
   gap: 8px; align-items: center;
 }
 .pw-cols {
-  padding: 0 11px 8px; color: var(--ink-soft);
+  padding: 0 10px 8px; color: var(--ink-soft);
   font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5px; font-weight: 700;
   letter-spacing: .07em; text-transform: uppercase;
 }
@@ -782,7 +787,8 @@ body {
 .pw-branch.is-open > .pw-sub { visibility: visible; transition-delay: 0s; }
 
 .pw-row.is-done > .pw-row-main { background: #eef5ec; }
-.pw-row.is-partial > .pw-row-main { background: #fdf6ea; }
+.pw-row.is-short > .pw-row-main { background: #fcf3ef; }
+.pw-row.is-short .pw-row-left { color: #b04a2f; }
 
 .pw-row-name {
   display: flex; align-items: center; gap: 7px; min-width: 0;
@@ -867,6 +873,7 @@ body {
   .pw-search-sticky { position: static; padding: 12px 14px 8px; }
   .pw-list { max-height: 42vh; overflow-y: auto; padding: 0 10px 12px; }
   .pw-detail { overflow: visible; padding: 14px 14px 28px; }
+  .pw-head { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 0 0 12px; }
   .pw-head-qty { width: 100%; justify-content: space-between; }
   .pw-cols { display: none; }
   .pw-row-main { grid-template-columns: minmax(0, 1fr) 46px 60px 46px; gap: 6px; padding: 6px 4px; }

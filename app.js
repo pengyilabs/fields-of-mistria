@@ -1087,7 +1087,7 @@ function pwDetailHTML() {
     ? `<span class="pw-yield">×${rec[0]} ${esc(pwUi('pw_yield', 'por fabricación'))}</span>`
     : '';
 
-  return `<article class="pw-card">
+  return `<article class="pw-recipe">
     <header class="pw-head">
       <div class="pw-head-name">
         ${pwIconHTML(id, 'pw-target-icon')}
@@ -1134,11 +1134,7 @@ function renderPwDetail() {
 }
 
 function renderPalworld() {
-  const heading = $('#pw-heading');
-  const lead = $('#pw-lead');
   const search = $('#pw-search');
-  if (heading) heading.textContent = pwUi('pw_title', 'Crafting Calculator');
-  if (lead) lead.textContent = pwUi('pw_lead', 'Pick an item, set how many you want, and follow every ingredient down to the base materials.');
   if (search) {
     search.placeholder = pwUi('pw_search', 'Search a craftable item…');
     search.setAttribute('aria-label', pwUi('pw_search', 'Search a craftable item…'));
@@ -1433,9 +1429,11 @@ function bind() {
       PW.qty = 1;
       renderPwList();
       renderPwDetail();
-      if (window.innerWidth <= 900) {
-        const card = $('#pw-detail');
-        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Start the new recipe at its header, both in the pane and on small screens.
+      const card = $('#pw-detail');
+      if (card) {
+        card.scrollTop = 0;
+        if (window.innerWidth <= 900) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
   }
@@ -1461,7 +1459,7 @@ function bind() {
         renderPwList();
         renderPwDetail();
         const card = $('#pw-detail');
-        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (card) card.scrollTop = 0;
       }
     });
     // "Have" fields update on every keystroke; the tree is re-rendered and focus

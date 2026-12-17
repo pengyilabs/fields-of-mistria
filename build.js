@@ -403,7 +403,7 @@ function pwRowHTML(node, path) {
       <span class="pw-row-num pw-row-need">${pwNum(node.need)}</span>
       <label class="pw-have">
         <span class="sr-only">${esc(t('pw_have'))}</span>
-        <input type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0"
+        <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0"
           value="" data-id="${esc(node.id)}" data-path="${path}"
           aria-label="${esc(t('pw_have'))}: ${esc(name)}">
       </label>

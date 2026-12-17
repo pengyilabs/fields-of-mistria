@@ -930,7 +930,7 @@ const PW = {
   data: null, icons: {}, loading: false, error: null,
   q: '', id: null, qty: 1,
   have: {},               // item id -> how many the player already owns (session only)
-  collapsed: new Set(),   // row paths whose nested materials are folded away
+  folded: new Map(),      // row path -> expanded?, overriding the default depth
 };
 
 // Thousands separators keep the long material counts readable.
@@ -1024,22 +1024,21 @@ function pwNode(id, need, depth, seen, stock) {
 // One ingredient row, with its own ingredients nested underneath. `path` keeps
 // the rows addressable after a re-render so focus and collapse state survive.
 function pwRowHTML(node, path) {
-  const rec = pwRecipe(node.id);
   const name = pwName(node.id);
   const owned = Math.max(0, Math.floor(Number(PW.have[node.id]) || 0));
   const done = node.left === 0;
+  const depth = path.split('.').length - 1;
   const hasKids = node.children.length > 0;
-  const open = hasKids && !PW.collapsed.has(path);
-  const cls = 'pw-row' + (done ? ' is-done' : node.covered ? ' is-partial' : '');
-  const label = rec
-    ? `<button type="button" class="pw-open" data-id="${esc(node.id)}">${esc(name)}</button>`
-    : `<span class="pw-row-label">${esc(name)}</span>`;
+  // Direct materials start open; anything deeper waits for a click.
+  const open = hasKids && (PW.folded.has(path) ? PW.folded.get(path) : depth === 0);
+  const cls = 'pw-row' + (hasKids ? ' has-kids' : '')
+    + (done ? ' is-done' : node.covered ? ' is-partial' : '');
   const toggle = hasKids
-    ? `<button type="button" class="pw-toggle" data-path="${path}" aria-expanded="${open}"
+    ? `<button type="button" class="pw-toggle" aria-expanded="${open}"
         aria-label="${esc(pwUi('pw_toggle_sub', 'Mostrar u ocultar sus materiales'))}"
         title="${esc(pwUi('pw_toggle_sub', 'Mostrar u ocultar sus materiales'))}">▸</button>`
     : '<span class="pw-toggle is-empty" aria-hidden="true"></span>';
-  return `<li class="${cls}" style="--depth:${path.split('.').length - 1}">
+  return `<li class="${cls}" style="--depth:${depth}">
     <div class="pw-row-main">
       <span class="pw-row-name">
         ${toggle}
@@ -1047,7 +1046,7 @@ function pwRowHTML(node, path) {
           ${done ? 'checked' : ''}
           aria-label="${esc(pwUi('pw_have_all', 'Ya tengo todo esto'))}: ${esc(name)}">
         ${pwIconHTML(node.id, 'pw-row-icon')}
-        ${label}
+        <span class="pw-row-label">${esc(name)}</span>
       </span>
       <span class="pw-row-num pw-row-need">${pwNum(node.need)}</span>
       <label class="pw-have">
@@ -1061,7 +1060,9 @@ function pwRowHTML(node, path) {
         : pwNum(node.left)}</span>
     </div>
     ${hasKids
-      ? `<ul class="pw-rows pw-sub"${open ? '' : ' hidden'}>${node.children.map((c, i) => pwRowHTML(c, path + '.' + i)).join('')}</ul>`
+      ? `<div class="pw-branch${open ? ' is-open' : ''}" data-path="${path}">
+          <ul class="pw-rows pw-sub">${node.children.map((c, i) => pwRowHTML(c, path + '.' + i)).join('')}</ul>
+        </div>`
       : ''}
   </li>`;
 }
@@ -1120,7 +1121,7 @@ function pwDetailHTML() {
       </div>
     </header>
 
-    <p class="pw-help">${esc(pwUi('pw_have_help', 'Las filas sangradas son los materiales del ingrediente de arriba. Marca la casilla si ya tienes toda la fila, o escribe cuánto tienes: «Falta» baja solo.'))}</p>
+    <p class="pw-help">${esc(pwUi('pw_have_help', 'Las filas sangradas son los materiales del ingrediente de arriba. Marca la casilla si ya tienes toda la fila, o escribe cuánto tienes: «Falta» baja solo. Pulsa una fila para ver u ocultar sus materiales.'))}</p>
 
     <div class="pw-cols" aria-hidden="true">
       <span class="pw-col-name">${esc(pwUi('pw_col_item', 'Ingrediente'))}</span>
@@ -1443,7 +1444,7 @@ function bind() {
       if (!btn) return;
       PW.id = btn.dataset.id;
       PW.qty = 1;
-      PW.collapsed.clear();
+      PW.folded.clear();
       renderPwList();
       renderPwDetail();
       // Start the new recipe at its header, both in the pane and on small screens.
@@ -1468,24 +1469,16 @@ function bind() {
         renderPwDetail();
         return;
       }
-      const fold = e.target.closest('.pw-toggle[data-path]');
-      if (fold) {
-        const key = fold.dataset.path;
-        if (PW.collapsed.has(key)) PW.collapsed.delete(key);
-        else PW.collapsed.add(key);
-        renderPwDetail();
-        return;
-      }
-      // Opening a nested ingredient makes it the target, keeping the inventory.
-      const open = e.target.closest('.pw-open[data-id]');
-      if (open && pwRecipe(open.dataset.id)) {
-        PW.id = open.dataset.id;
-        PW.qty = 1;
-        PW.collapsed.clear();
-        renderPwList();
-        renderPwDetail();
-        const card = $('#pw-detail');
-        if (card) card.scrollTop = 0;
+      // Clicking a row folds its materials, except on the tick and the amount field.
+      const row = e.target.closest('.pw-row');
+      if (row && !e.target.closest('.pw-have, .pw-check')) {
+        const branch = row.querySelector(':scope > .pw-branch');
+        if (branch) {
+          const openNow = branch.classList.toggle('is-open');
+          PW.folded.set(branch.dataset.path, openNow);
+          const toggle = row.querySelector(':scope > .pw-row-main .pw-toggle');
+          if (toggle) toggle.setAttribute('aria-expanded', String(openNow));
+        }
       }
     });
     // "Have" fields update on every keystroke; the tree is re-rendered and focus

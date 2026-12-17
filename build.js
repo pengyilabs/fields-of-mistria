@@ -422,6 +422,10 @@ function pageFor(route) {
   const isTool = route.kind === 'tool';
   const game = route.game || GAMES[0];
 
+  // brand link (site name comes from site.json)
+  html = html.replace(/(<a class="tb-brand"[^>]*?)title="[^"]*" aria-label="[^"]*"/,
+    `$1title="${esc(SITE_NAME)}" aria-label="${esc(SITE_NAME)}"`);
+
   // breadcrumb + page heading
   html = replaceOnce(html, '<span id="games-btn-label">Games</span>',
     `<span id="games-btn-label">${esc(crumbLabel(route))}</span>`, 'games label');

@@ -1,11 +1,10 @@
 {
   "site": {
-    "name": { "en": "Game Tools", "es": "Herramientas de juegos" },
-    "name": { "en": "Game Tools", "es": "Herramientas de juegos" },
-    "title": { "en": "Game Tools", "es": "Herramientas de juegos" },
+    "name": { "en": "Pengyi Labs", "es": "Pengyi Labs" },
+    "title": { "en": "Pengyi Labs", "es": "Pengyi Labs" },
     "seoTitle": {
-      "en": "Game Tools — recipes, gifts and calculators",
-      "es": "Herramientas de juegos — recetas, regalos y calculadoras"
+      "en": "Pengyi Labs — recipes, gifts and calculators",
+      "es": "Pengyi Labs — recetas, regalos y calculadoras"
     },
     "mark": "🎮",
     "tagline": {
@@ -17,7 +16,7 @@
       "es": "Herramientas no oficiales de fans. Sin relación con los desarrolladores de los juegos."
     },
     "lang": "es",
-    "fallbackUrl": "https://fields-of-mistria-recipes.netlify.app",
+    "fallbackUrl": "https://pengyi-labs.netlify.app",
     "ogImage": "/og.png"
   },
   "nav": {

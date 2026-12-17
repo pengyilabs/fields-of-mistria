@@ -382,19 +382,23 @@ function pwRowHTML(node, path) {
   const rec = pwRecipe(node.id);
   const name = pwName(node.id);
   const done = node.left === 0;
+  const hasKids = node.children.length > 0;
   const cls = 'pw-row' + (done ? ' is-done' : node.covered ? ' is-partial' : '');
   const label = rec
     ? `<button type="button" class="pw-open" data-id="${esc(node.id)}">${esc(name)}</button>`
     : `<span class="pw-row-label">${esc(name)}</span>`;
-  const cover = node.covered
-    ? `<span class="pw-cover" title="${esc(t('pw_covered'))}">✓ ${pwNum(node.covered)}</span>`
-    : '';
-  return `<li class="${cls}" style="--pw-depth:${path.split('.').length - 1}">
+  const toggle = hasKids
+    ? `<button type="button" class="pw-toggle" data-path="${path}" aria-expanded="true"
+        aria-label="${esc(t('pw_toggle_sub'))}" title="${esc(t('pw_toggle_sub'))}">▸</button>`
+    : '<span class="pw-toggle is-empty" aria-hidden="true"></span>';
+  return `<li class="${cls}" data-depth="${path.split('.').length - 1}">
     <div class="pw-row-main">
       <span class="pw-row-name">
+        ${toggle}
+        <input type="checkbox" class="pw-check" data-id="${esc(node.id)}" data-left="${node.left}"
+          aria-label="${esc(t('pw_have_all'))}: ${esc(name)}">
         ${pwIconHTML(node.id, 'pw-row-icon')}
         ${label}
-        ${cover}
       </span>
       <span class="pw-row-num pw-row-need">${pwNum(node.need)}</span>
       <label class="pw-have">
@@ -403,9 +407,11 @@ function pwRowHTML(node, path) {
           value="" data-id="${esc(node.id)}" data-path="${path}"
           aria-label="${esc(t('pw_have'))}: ${esc(name)}">
       </label>
-      <span class="pw-row-num pw-row-left">${done ? '✓' : pwNum(node.left)}</span>
+      <span class="pw-row-num pw-row-left${done ? ' is-zero' : ''}">${done
+        ? `<span class="pw-done-mark" title="${esc(t('pw_done'))}">✓</span>`
+        : pwNum(node.left)}</span>
     </div>
-    ${node.children.length
+    ${hasKids
       ? `<ul class="pw-rows pw-sub">${node.children.map((c, i) => pwRowHTML(c, path + '.' + i)).join('')}</ul>`
       : ''}
   </li>`;
@@ -456,10 +462,10 @@ function pwDetailHTML(id) {
     <p class="pw-help">${esc(t('pw_have_help'))}</p>
 
     <div class="pw-cols" aria-hidden="true">
-      <span>${esc(t('pw_col_item'))}</span>
-      <span class="pw-row-num">${esc(t('pw_need'))}</span>
-      <span class="pw-row-num">${esc(t('pw_have'))}</span>
-      <span class="pw-row-num">${esc(t('pw_left'))}</span>
+      <span class="pw-col-name">${esc(t('pw_col_item'))}</span>
+      <span class="pw-row-num pw-col-need">${esc(t('pw_need'))}</span>
+      <span class="pw-row-num pw-col-have">${esc(t('pw_have'))}</span>
+      <span class="pw-row-num pw-col-left">${esc(t('pw_left'))}</span>
     </div>
 
     <ul class="pw-rows">${root.children.map((n, i) => pwRowHTML(n, String(i))).join('')}</ul>

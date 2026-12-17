@@ -767,9 +767,19 @@ body {
 .pw-row + .pw-row > .pw-row-main { margin-top: 1px; }
 
 /* Nested materials: the name steps in, the numeric columns stay aligned. */
-.pw-sub { margin: 0 0 8px; padding: 0; border: 0; background: none; }
-.pw-sub .pw-row-label, .pw-sub .pw-open { color: #6d5e4c; font-size: 12.5px; }
+.pw-sub { margin: 0; padding: 0; border: 0; background: none; }
+.pw-sub .pw-row-label { color: #6d5e4c; font-size: 12.5px; }
 .pw-sub .pw-row-icon { width: 17px; height: 17px; opacity: .85; }
+
+/* A row with materials folds when clicked anywhere but its tick or amount. */
+.pw-row.has-kids > .pw-row-main { cursor: pointer; }
+.pw-branch { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .2s ease; }
+.pw-branch.is-open { grid-template-rows: 1fr; }
+.pw-branch > .pw-sub {
+  min-height: 0; overflow: hidden;
+  visibility: hidden; transition: visibility 0s .2s;
+}
+.pw-branch.is-open > .pw-sub { visibility: visible; transition-delay: 0s; }
 
 .pw-row.is-done > .pw-row-main { background: #eef5ec; }
 .pw-row.is-partial > .pw-row-main { background: #fdf6ea; }
@@ -793,13 +803,11 @@ body {
 .pw-check { flex: 0 0 auto; width: 16px; height: 16px; margin: 0; cursor: pointer; accent-color: var(--accent-2); }
 
 .pw-row-icon { flex: 0 0 auto; width: 20px; height: 20px; display: grid; place-items: center; font-size: 13px; }
-.pw-row-label, .pw-open {
+.pw-row-label {
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-family: Georgia, serif; font-size: 13.5px; color: var(--ink);
 }
-.pw-open { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
-.pw-open:hover { color: var(--accent); text-decoration: underline; }
-.pw-row.is-done .pw-row-label, .pw-row.is-done .pw-open { color: #4a6b52; }
+.pw-row.is-done .pw-row-label { color: #4a6b52; }
 
 /* Numbers: "need" is quiet reference, "left" is the amount that still matters. */
 .pw-row-num { text-align: right; font-variant-numeric: tabular-nums; }

@@ -379,26 +379,25 @@ function pwNode(id, need, depth, seen, stock) {
 }
 
 function pwRowHTML(node, path) {
-  const rec = pwRecipe(node.id);
   const name = pwName(node.id);
   const done = node.left === 0;
+  const depth = path.split('.').length - 1;
   const hasKids = node.children.length > 0;
-  const cls = 'pw-row' + (done ? ' is-done' : node.covered ? ' is-partial' : '');
-  const label = rec
-    ? `<button type="button" class="pw-open" data-id="${esc(node.id)}">${esc(name)}</button>`
-    : `<span class="pw-row-label">${esc(name)}</span>`;
+  const open = hasKids && depth === 0;
+  const cls = 'pw-row' + (hasKids ? ' has-kids' : '')
+    + (done ? ' is-done' : node.covered ? ' is-partial' : '');
   const toggle = hasKids
-    ? `<button type="button" class="pw-toggle" data-path="${path}" aria-expanded="true"
+    ? `<button type="button" class="pw-toggle" aria-expanded="${open}"
         aria-label="${esc(t('pw_toggle_sub'))}" title="${esc(t('pw_toggle_sub'))}">▸</button>`
     : '<span class="pw-toggle is-empty" aria-hidden="true"></span>';
-  return `<li class="${cls}" style="--depth:${path.split('.').length - 1}">
+  return `<li class="${cls}" style="--depth:${depth}">
     <div class="pw-row-main">
       <span class="pw-row-name">
         ${toggle}
         <input type="checkbox" class="pw-check" data-id="${esc(node.id)}" data-left="${node.left}"
           aria-label="${esc(t('pw_have_all'))}: ${esc(name)}">
         ${pwIconHTML(node.id, 'pw-row-icon')}
-        ${label}
+        <span class="pw-row-label">${esc(name)}</span>
       </span>
       <span class="pw-row-num pw-row-need">${pwNum(node.need)}</span>
       <label class="pw-have">
@@ -412,7 +411,9 @@ function pwRowHTML(node, path) {
         : pwNum(node.left)}</span>
     </div>
     ${hasKids
-      ? `<ul class="pw-rows pw-sub">${node.children.map((c, i) => pwRowHTML(c, path + '.' + i)).join('')}</ul>`
+      ? `<div class="pw-branch${open ? ' is-open' : ''}" data-path="${path}">
+          <ul class="pw-rows pw-sub">${node.children.map((c, i) => pwRowHTML(c, path + '.' + i)).join('')}</ul>
+        </div>`
       : ''}
   </li>`;
 }

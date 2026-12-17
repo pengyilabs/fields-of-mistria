@@ -3,16 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Campos de Mistria — Buscador de Recetas</title>
+  <title>Herramientas de juegos — recetas, regalos y calculadoras</title>
+  <meta name="description" content="Recetas, ingredientes y regalos de Campos de Mistria.">
+  <link rel="canonical" href="/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Herramientas de juegos">
+  <meta property="og:title" content="Herramientas de juegos — recetas, regalos y calculadoras">
+  <meta property="og:description" content="Recetas, ingredientes y regalos de Campos de Mistria.">
+  <meta property="og:url" content="/">
+  <meta property="og:image" content="/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Herramientas de juegos — recetas, regalos y calculadoras">
+  <meta name="twitter:description" content="Recetas, ingredientes y regalos de Campos de Mistria.">
+  <meta name="twitter:image" content="/og.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <div class="app-shell">
     <nav class="topbar" id="topbar">
-      <button class="tb-brand" id="tb-home" title="All games" aria-label="All games">
+      <a class="tb-brand" id="tb-home" href="/" title="All games" aria-label="All games">
         <span class="tb-logo" aria-hidden="true">🎮</span>
-      </button>
+      </a>
 
       <div class="tb-crumb" id="tb-crumb">
         <button class="tb-games" id="games-toggle" aria-expanded="false" aria-controls="mega">
@@ -40,7 +54,7 @@
             <input id="games-search" type="search" placeholder="Search games…" autocomplete="off" aria-label="Search games">
           </div>
           <div class="mega-list" id="mega-list"></div>
-          <button class="mega-all" id="mega-all">Browse all games →</button>
+          <a class="mega-all" id="mega-all" href="/games/">Browse all games →</a>
         </div>
       </div>
     </nav>
@@ -49,6 +63,10 @@
       <h1 class="sr-only" id="page-h1">Game Tools</h1>
       <section id="page-home" class="page wrap">
         <div class="home-groups" id="home-groups"></div>
+      </section>
+
+      <section id="page-games" class="page wrap hidden">
+        <div id="games-grid"></div>
       </section>
 
       <section id="page-category" class="page wrap hidden">
@@ -95,8 +113,8 @@
       <section id="page-palworld-calculator" class="page wrap hidden">
         <div class="tool-empty">
           <div class="te-icon" aria-hidden="true">🧮</div>
-          <h2 id="palworld-title">Coming soon</h2>
-          <p id="palworld-note">The Palworld recipe data is being prepared.</p>
+          <h2 id="palworld-title">Próximamente</h2>
+          <p id="palworld-note">Estamos preparando los datos de recetas de Palworld. Pronto podrás elegir un objeto, indicar una cantidad y ver cada nivel de ingredientes y el total de materiales base.</p>
         </div>
       </section>
     </main>
@@ -115,11 +133,11 @@
   <!-- mobile gift detail modal -->
   <div class="gift-modal-overlay" id="gift-modal-overlay">
     <div class="gift-modal" id="gift-modal">
-      <button class="gift-modal-close" id="gift-modal-close" aria-label="Close">\u00d7</button>
+      <button class="gift-modal-close" id="gift-modal-close" aria-label="Close">×</button>
       <div class="gift-modal-body" id="gift-modal-body"></div>
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="/app.js"></script>
 </body>
-</html
+</html>

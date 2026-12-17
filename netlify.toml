@@ -1,0 +1,30 @@
+[build]
+  command = "npm run build:dist"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Hashed-free static assets: images can be cached hard, HTML should not.
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Old hash links still resolve to the right files; this keeps unknown paths on
+# the branded 404 page instead of exposing a directory listing.
+[[redirects]]
+  from = "/index.html"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/games/index.html"
+  to = "/games/"
+  status = 301

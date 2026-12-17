@@ -1,0 +1,100 @@
+{
+  "site": {
+    "name": { "en": "Game Tools", "es": "Herramientas de juegos" },
+    "name": { "en": "Game Tools", "es": "Herramientas de juegos" },
+    "title": { "en": "Game Tools", "es": "Herramientas de juegos" },
+    "seoTitle": {
+      "en": "Game Tools — recipes, gifts and calculators",
+      "es": "Herramientas de juegos — recetas, regalos y calculadoras"
+    },
+    "mark": "🎮",
+    "tagline": {
+      "en": "Tools and calculators for the games I play.",
+      "es": "Herramientas y calculadoras para los juegos que juego."
+    },
+    "footer": {
+      "en": "Unofficial fan tools. Not affiliated with the game developers.",
+      "es": "Herramientas no oficiales de fans. Sin relación con los desarrolladores de los juegos."
+    },
+    "lang": "es",
+    "fallbackUrl": "https://fields-of-mistria-recipes.netlify.app",
+    "ogImage": "/og.png"
+  },
+  "nav": {
+    "games": { "en": "Games", "es": "Juegos" },
+    "directory": { "en": "All games", "es": "Todos los juegos" },
+    "search": { "en": "Search games…", "es": "Buscar juegos…" },
+    "noResults": { "en": "No games match.", "es": "Ningún juego coincide." },
+    "allGames": { "en": "Browse all games", "es": "Ver todos los juegos" },
+    "viewAll": { "en": "View all", "es": "Ver todos" }
+  },
+  "categories": [
+    { "id": "farm-life", "name": { "en": "Farming & life sims", "es": "Granjas y simulación de vida" } },
+    { "id": "survival-crafting", "name": { "en": "Survival & crafting", "es": "Supervivencia y fabricación" } }
+  ],
+  "games": [
+    {
+      "id": "mistria",
+      "category": "farm-life",
+      "icon": "🌸",
+      "mark": "🍲",
+      "defaultTool": "recipes",
+      "name": { "en": "Fields of Mistria", "es": "Campos de Mistria" },
+      "tagline": {
+        "en": "Recipes, ingredients and gifts for Fields of Mistria.",
+        "es": "Recetas, ingredientes y regalos de Campos de Mistria."
+      },
+      "footer": {
+        "en": "Data sourced from the <a href=\"https://fieldsofmistria.wiki.gg/wiki/Characters\" target=\"_blank\" rel=\"noopener\">Fields of Mistria wiki</a>. Unofficial fan tool.",
+        "es": "Datos obtenidos de la <a href=\"https://fieldsofmistria.wiki.gg/wiki/Characters\" target=\"_blank\" rel=\"noopener\">wiki de Campos de Mistria</a>. Herramienta no oficial de fans."
+      },
+      "tools": [
+        {
+          "id": "recipes",
+          "icon": "🍲",
+          "labelKey": "nav_recipe_finder",
+          "title": { "en": "Recipe Finder", "es": "Buscador de Recetas" },
+          "taglineKey": "tagline"
+        },
+        {
+          "id": "gifts",
+          "icon": "🎁",
+          "labelKey": "nav_gifts",
+          "title": { "en": "Gift Guide", "es": "Regalos de los Aldeanos" },
+          "tagline": {
+            "en": "Discover what every villager loves, likes, and hates.",
+            "es": "Descubre qué regalos adoran, gustan y odian cada aldeano."
+          }
+        }
+      ]
+    },
+    {
+      "id": "palworld",
+      "category": "survival-crafting",
+      "icon": "🐾",
+      "mark": "🧮",
+      "defaultTool": "calculator",
+      "name": { "en": "Palworld", "es": "Palworld" },
+      "tagline": {
+        "en": "Crafting and resource tools for Palworld.",
+        "es": "Herramientas de fabricación y recursos para Palworld."
+      },
+      "footer": {
+        "en": "Data sourced from the <a href=\"https://palworld.wiki.gg/\" target=\"_blank\" rel=\"noopener\">Palworld Wiki</a> (CC BY-SA 4.0). Unofficial fan tool.",
+        "es": "Datos obtenidos de la <a href=\"https://palworld.wiki.gg/\" target=\"_blank\" rel=\"noopener\">Palworld Wiki</a> (CC BY-SA 4.0). Herramienta no oficial de fans."
+      },
+      "tools": [
+        {
+          "id": "calculator",
+          "icon": "🧮",
+          "status": "soon",
+          "title": { "en": "Crafting Calculator", "es": "Calculadora de fabricación" },
+          "tagline": {
+            "en": "See every ingredient under an item, level by level.",
+            "es": "Consulta todos los ingredientes de un objeto, nivel por nivel."
+          }
+        }
+      ]
+    }
+  ]
+}

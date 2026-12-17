@@ -13,85 +13,15 @@ const GTIER = [
   { key: 'hate', cls: 'hate' },
 ];
 
-/* ---------- game registry ----------
-   Each game owns its tools and is reachable at #/<game>/<tool>.
-   Add a game here and it appears on the home page and in the games menu. */
-const GAMES = [
-  {
-    id: 'mistria',
-    category: 'farm-life',
-    icon: '🌸',
-    mark: '🍲',
-    defaultTool: 'recipes',
-    name: { en: 'Fields of Mistria', es: 'Campos de Mistria' },
-    tagline: { en: 'Recipes, ingredients and gifts for Fields of Mistria.', es: 'Recetas, ingredientes y regalos de Campos de Mistria.' },
-    footer: {
-      en: 'Data sourced from the <a href="https://fieldsofmistria.wiki.gg/wiki/Characters" target="_blank" rel="noopener">Fields of Mistria wiki</a>. Unofficial fan tool.',
-      es: 'Datos obtenidos de la <a href="https://fieldsofmistria.wiki.gg/wiki/Characters" target="_blank" rel="noopener">wiki de Campos de Mistria</a>. Herramienta no oficial de fans.',
-    },
-    tools: [
-      {
-        id: 'recipes', icon: '🍲', labelKey: 'nav_recipe_finder',
-        title: { en: 'Recipe Finder', es: 'Buscador de Recetas' },
-        taglineKey: 'tagline',
-      },
-      {
-        id: 'gifts', icon: '🎁', labelKey: 'nav_gifts',
-        title: { en: 'Gift Guide', es: 'Regalos de los Aldeanos' },
-        tagline: {
-          en: 'Discover what every villager loves, likes, and hates.',
-          es: 'Descubre qué regalos adoran, gustan y odian cada aldeano.',
-        },
-      },
-    ],
-  },
-  {
-    id: 'palworld',
-    category: 'survival-crafting',
-    icon: '🐾',
-    mark: '🧮',
-    defaultTool: 'calculator',
-    name: { en: 'Palworld', es: 'Palworld' },
-    tagline: { en: 'Crafting and resource tools for Palworld.', es: 'Herramientas de fabricación y recursos para Palworld.' },
-    footer: {
-      en: 'Data sourced from the <a href="https://palworld.wiki.gg/" target="_blank" rel="noopener">Palworld Wiki</a> (CC BY-SA 4.0). Unofficial fan tool.',
-      es: 'Datos obtenidos de la <a href="https://palworld.wiki.gg/" target="_blank" rel="noopener">Palworld Wiki</a> (CC BY-SA 4.0). Herramienta no oficial de fans.',
-    },
-    tools: [
-      {
-        id: 'calculator', icon: '🧮',
-        title: { en: 'Crafting Calculator', es: 'Calculadora de fabricación' },
-        tagline: {
-          en: 'See every ingredient under an item, level by level.',
-          es: 'Consulta todos los ingredientes de un objeto, nivel por nivel.',
-        },
-      },
-    ],
-  },
-];
-
-const CATEGORIES = [
-  { id: 'farm-life', name: { en: 'Farming & life sims', es: 'Granjas y simulación de vida' } },
-  { id: 'survival-crafting', name: { en: 'Survival & crafting', es: 'Supervivencia y fabricación' } },
-];
-
-const NAV = {
-  games: { en: 'Games', es: 'Juegos' },
-  search: { en: 'Search games\u2026', es: 'Buscar juegos\u2026' },
-  noResults: { en: 'No games match.', es: 'Ningún juego coincide.' },
-  allGames: { en: 'Browse all games', es: 'Ver todos los juegos' },
-  viewAll: { en: 'View all', es: 'Ver todos' },
-};
-
-const HOME = {
-  mark: '🎮',
-  title: { en: 'Game Tools', es: 'Herramientas de juegos' },
-  tagline: { en: 'Tools and calculators for the games I play.', es: 'Herramientas y calculadoras para los juegos que juego.' },
-  footer: {
-    en: 'Unofficial fan tools. Not affiliated with the game developers.',
-    es: 'Herramientas no oficiales de fans. Sin relación con los desarrolladores de los juegos.',
-  },
-};
+/* ---------- site registry ----------
+   Loaded from site.json so the browser and the build step (build.js) share a
+   single source of truth. Add a game there and it appears on the home page,
+   in the games menu, and gets its own prerendered page. */
+let SITE = null;
+let GAMES = [];
+let CATEGORIES = [];
+let NAV = {};
+let HOME = {};
 
 function getGame(id) {
   return GAMES.find((g) => g.id === (id || state.game)) || GAMES[0];
@@ -114,7 +44,7 @@ function pick(obj) {
 }
 
 const state = {
-  view: 'home',          // 'home' | 'category' | 'game'
+  view: 'home',          // 'home' | 'directory' | 'category' | 'game'
   category: null,        // active category id
   game: 'mistria',       // active game id
   page: 'recipes',       // active tool id within the game
@@ -126,50 +56,140 @@ const state = {
   menu: null,            // null | 'games' | 'tools'
 };
 
-/* ---------- hash routing ---------- */
+/* ---------- routing ----------
+   Real paths: /, /games/, /games/category/<id>/, /games/<game>/<tool>/.
+   Each one exists as a prerendered file (see build.js), so links, social
+   previews and crawlers work without JavaScript. */
 const LEGACY_PAGES = ['recipes', 'gifts'];
 
-function readHash() {
-  const parts = (location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
-
-  // empty hash → home
-  if (!parts.length) {
-    state.view = 'home';
-    return;
-  }
-
-  // #/category/<id>
-  if (parts.length === 2 && parts[0] === 'category' && getCategory(parts[1])) {
-    state.view = 'category';
-    state.category = parts[1];
-    return;
-  }
-
-  // old links: #recipes / #gifts → #/mistria/recipes|gifts
-  if (parts.length === 1 && LEGACY_PAGES.includes(parts[0])) {
-    state.view = 'game';
-    state.game = 'mistria';
-    state.page = parts[0];
-    return;
-  }
-
-  const game = GAMES.find((g) => g.id === parts[0]);
-  if (!game) {
-    state.view = 'home';
-    return;
-  }
-  state.view = 'game';
-  state.game = game.id;
-  state.page = getTool(game, parts[1]).id;
+function routePath() {
+  if (state.view === 'home') return '/';
+  if (state.view === 'directory') return '/games/';
+  if (state.view === 'category') return '/games/category/' + state.category + '/';
+  return '/games/' + state.game + '/' + state.page + '/';
 }
 
-function writeHash() {
-  const target = state.view === 'home'
-    ? '#/'
-    : state.view === 'category'
-      ? '#/category/' + state.category
-      : '#/' + state.game + '/' + state.page;
-  if (location.hash !== target) history.replaceState(null, '', target);
+function readLocation() {
+  const parts = location.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+  state.view = 'home';
+
+  if (!parts.length || parts[0] !== 'games') return;
+  if (parts.length === 1) {
+    state.view = 'directory';
+    return;
+  }
+
+  if (parts.length === 3 && parts[1] === 'category' && getCategory(parts[2])) {
+    state.view = 'category';
+    state.category = parts[2];
+    return;
+  }
+
+  const game = GAMES.find((g) => g.id === parts[1]);
+  if (!game) return;
+  state.view = 'game';
+  state.game = game.id;
+  state.page = getTool(game, parts[2]).id;
+}
+
+function writeRoute(push) {
+  const target = routePath();
+  if (location.pathname === target) return;
+  history[push ? 'pushState' : 'replaceState'](null, '', target + location.search);
+}
+
+// Old links used hashes (#recipes, #/mistria/gifts). Send them to the real path.
+function migrateLegacyHash() {
+  const raw = (location.hash || '').replace(/^#\/?/, '');
+  if (!raw) return;
+  const parts = raw.split('/').filter(Boolean);
+  let target = '';
+  if (parts.length === 1 && LEGACY_PAGES.includes(parts[0])) {
+    target = '/games/mistria/' + parts[0] + '/';
+  } else if (parts[0] === 'category' && getCategory(parts[1])) {
+    target = '/games/category/' + parts[1] + '/';
+  } else if (GAMES.some((g) => g.id === parts[0])) {
+    const game = getGame(parts[0]);
+    target = '/games/' + game.id + '/' + getTool(game, parts[1]).id + '/';
+  }
+  if (target) history.replaceState(null, '', target + location.search);
+}
+
+/* ---------- head metadata ----------
+   Keeps title, description, canonical and social tags in sync with the current
+   route, so client-side navigation matches what the prerendered page ships. */
+function isIndexable() {
+  if (state.view === 'category') return gamesInCategory(state.category).length >= 3;
+  if (state.view === 'game') return getTool(getGame(), state.page).status !== 'soon';
+  return true;
+}
+
+function pageMeta() {
+  if (state.view === 'home') {
+    return { title: pick(HOME.seoTitle) || pick(HOME.title), description: pick(HOME.tagline) };
+  }
+  if (state.view === 'directory') {
+    return { title: `${pick(NAV.directory)} — ${pick(HOME.title)}`, description: pick(HOME.tagline) };
+  }
+  if (state.view === 'category') {
+    const cat = getCategory(state.category);
+    const names = gamesInCategory(cat.id).map((g) => pick(g.name)).join(', ');
+    return { title: `${pick(cat.name)} — ${pick(HOME.title)}`, description: `${pick(HOME.tagline)} ${names}.` };
+  }
+  const game = getGame();
+  const tool = getTool(game, state.page);
+  const tagline = tool.taglineKey ? t(tool.taglineKey) : pick(tool.tagline);
+  return { title: `${pick(tool.title)} — ${pick(game.name)}`, description: tagline };
+}
+
+function upsertMeta(key, value, isProperty) {
+  if (!value) return;
+  let el = document.head.querySelector(`meta[${isProperty ? 'property' : 'name'}="${key}"]`);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(isProperty ? 'property' : 'name', key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', value);
+}
+
+function updateHead() {
+  const meta = pageMeta();
+  const url = location.origin + routePath();
+  const image = location.origin + ((SITE && SITE.ogImage) || '/og.png');
+
+  document.title = meta.title;
+  upsertMeta('description', meta.description);
+  upsertMeta('og:type', 'website', true);
+  upsertMeta('og:site_name', pick(HOME.name), true);
+  upsertMeta('og:title', meta.title, true);
+  upsertMeta('og:description', meta.description, true);
+  upsertMeta('og:url', url, true);
+  upsertMeta('og:image', image, true);
+  upsertMeta('twitter:card', 'summary_large_image');
+  upsertMeta('twitter:title', meta.title);
+  upsertMeta('twitter:description', meta.description);
+  upsertMeta('twitter:image', image);
+
+  let canonical = document.head.querySelector('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement('link');
+    canonical.setAttribute('rel', 'canonical');
+    document.head.appendChild(canonical);
+  }
+  canonical.setAttribute('href', url);
+
+  let robots = document.head.querySelector('meta[name="robots"]');
+  if (isIndexable()) {
+    if (robots) robots.remove();
+  } else {
+    if (!robots) {
+      robots = document.createElement('meta');
+      robots.setAttribute('name', 'robots');
+      document.head.appendChild(robots);
+    }
+    robots.setAttribute('content', 'noindex, follow');
+  }
 }
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -305,11 +325,11 @@ function renderToolMenu() {
   host.innerHTML = game.tools.map((tool) => {
     const name = tool.labelKey ? t(tool.labelKey) : pick(tool.title);
     const active = tool.id === state.page;
-    return `<button class="tool-opt${active ? ' active' : ''}" data-page="${tool.id}"${active ? ' aria-current="page"' : ''}>
+    return `<a class="tool-opt${active ? ' active' : ''}" href="/games/${esc(game.id)}/${esc(tool.id)}/" data-page="${esc(tool.id)}"${active ? ' aria-current="page"' : ''}>
       <span class="tool-opt-icon" aria-hidden="true">${tool.icon}</span>
       <span class="tool-opt-name">${esc(name)}</span>
       ${active ? '<span class="tool-opt-check" aria-hidden="true">\u2713</span>' : ''}
-    </button>`;
+    </a>`;
   }).join('');
 }
 
@@ -339,17 +359,17 @@ function renderMega() {
     html += `<section class="mega-group">
       <div class="mega-group-head">
         <span class="mega-group-name">${esc(pick(cat.name))}</span>
-        <button class="mega-cat" data-category="${cat.id}">${esc(pick(NAV.viewAll))}</button>
+        <a class="mega-cat" href="/games/category/${esc(cat.id)}/" data-category="${esc(cat.id)}">${esc(pick(NAV.viewAll))}</a>
       </div>
       ${games.map((g) => {
         const tools = g.tools.map((tool) => (tool.labelKey ? t(tool.labelKey) : pick(tool.title))).join(' \u00b7 ');
-        return `<button class="mega-game" data-game="${g.id}">
+        return `<a class="mega-game" href="/games/${esc(g.id)}/${esc(getTool(g).id)}/" data-game="${esc(g.id)}">
           <span class="mg-icon" aria-hidden="true">${g.icon}</span>
           <span class="mg-meta">
             <span class="mg-name">${esc(pick(g.name))}</span>
             <span class="mg-tools">${esc(tools)}</span>
           </span>
-        </button>`;
+        </a>`;
       }).join('')}
     </section>`;
   });
@@ -404,15 +424,18 @@ function renderStaticUI() {
   document.documentElement.lang = lang;
 
   const home = state.view === 'home';
+  const directory = state.view === 'directory';
   const category = state.view === 'category' ? getCategory(state.category) : null;
   const game = getGame();
   const tool = state.view === 'game' ? getTool(game, state.page) : null;
 
   const pageTitle = home
     ? pick(HOME.title)
-    : category
-      ? pick(category.name)
-      : `${pick(game.name)} \u203a ${pick(tool.title)}`;
+    : directory
+      ? pick(NAV.directory)
+      : category
+        ? pick(category.name)
+        : `${pick(game.name)} \u203a ${pick(tool.title)}`;
 
   const h1 = $('#page-h1');
   if (h1) h1.textContent = pageTitle;
@@ -429,13 +452,9 @@ function renderStaticUI() {
   if (emptyMsg) emptyMsg.textContent = ui.no_recipes || 'No recipes found.';
 
   const footer = $('#footer-text');
-  if (footer) footer.innerHTML = (home || category) ? pick(HOME.footer) : pick(game.footer);
+  if (footer) footer.innerHTML = (home || directory || category) ? pick(HOME.footer) : pick(game.footer);
 
-  document.title = home
-    ? pick(HOME.title)
-    : category
-      ? `${pick(category.name)} \u2014 ${pick(HOME.title)}`
-      : `${pick(game.name)} \u2014 ${pick(tool.title)}`;
+  updateHead();
 
   const btn = $('#lang-toggle');
   if (btn) {
@@ -849,10 +868,10 @@ function closeModal() {
 function gameCardHTML(game) {
   const tools = game.tools.map((tool) => {
     const label = tool.labelKey ? t(tool.labelKey) : pick(tool.title);
-    return `<button class="gc-tool" data-game="${game.id}" data-tool="${tool.id}">
+    return `<a class="gc-tool" href="/games/${esc(game.id)}/${esc(tool.id)}/" data-game="${esc(game.id)}" data-tool="${esc(tool.id)}">
       <span class="gc-tool-icon" aria-hidden="true">${tool.icon}</span>
       <span>${esc(label)}</span>
-    </button>`;
+    </a>`;
   }).join('');
   return `<article class="game-card">
     <div class="gc-head">
@@ -875,7 +894,7 @@ function renderHome() {
     return `<section class="home-group">
       <div class="home-group-head">
         <h2 class="home-cat">${esc(pick(cat.name))}</h2>
-        <button class="home-cat-link" data-category="${cat.id}">${esc(pick(NAV.viewAll))} \u2192</button>
+        <a class="home-cat-link" href="/games/category/${esc(cat.id)}/" data-category="${esc(cat.id)}">${esc(pick(NAV.viewAll))} \u2192</a>
       </div>
       <div class="game-grid">${games.map(gameCardHTML).join('')}</div>
     </section>`;
@@ -886,6 +905,12 @@ function renderCategory() {
   const host = $('#category-games');
   if (!host) return;
   host.innerHTML = gamesInCategory(state.category).map(gameCardHTML).join('');
+}
+
+function renderDirectory() {
+  const host = $('#games-grid');
+  if (!host) return;
+  host.innerHTML = `<div class="game-grid">${GAMES.map(gameCardHTML).join('')}</div>`;
 }
 
 /* ---------- palworld ---------- */
@@ -917,16 +942,19 @@ function render() {
   if (foodlist) foodlist.scrollTop = 0;
 
   const home = state.view === 'home';
+  const directory = state.view === 'directory';
   const category = state.view === 'category';
   const mistria = state.view === 'game' && state.game === 'mistria';
   const palworld = state.view === 'game' && state.game === 'palworld';
 
   const pageHome = $('#page-home');
+  const pageGames = $('#page-games');
   const pageCategory = $('#page-category');
   const pageRecipes = $('#page-recipes');
   const pageGifts = $('#page-gifts');
   const pagePalworld = $('#page-palworld-calculator');
   if (pageHome) pageHome.classList.toggle('hidden', !home);
+  if (pageGames) pageGames.classList.toggle('hidden', !directory);
   if (pageCategory) pageCategory.classList.toggle('hidden', !category);
   pageRecipes.classList.toggle('hidden', !(mistria && state.page === 'recipes'));
   pageGifts.classList.toggle('hidden', !(mistria && state.page === 'gifts'));
@@ -934,6 +962,7 @@ function render() {
   document.body.classList.toggle('gifts-mode', mistria && state.page === 'gifts');
 
   if (home) { renderHome(); return; }
+  if (directory) { renderDirectory(); return; }
   if (category) { renderCategory(); return; }
   if (palworld) { renderPalworld(); return; }
 
@@ -964,7 +993,7 @@ function go(gameId, toolId) {
     if (search) search.value = '';
   }
   closeMenus();
-  writeHash();
+  writeRoute(true);
   render();
 }
 
@@ -973,8 +1002,20 @@ function goCategory(id) {
   state.view = 'category';
   state.category = id;
   closeMenus();
-  writeHash();
+  writeRoute(true);
   render();
+}
+
+function goDirectory() {
+  state.view = 'directory';
+  closeMenus();
+  writeRoute(true);
+  render();
+}
+
+// Let modified clicks (new tab, new window, download) use the real href.
+function plainClick(e) {
+  return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 }
 
 function bind() {
@@ -983,7 +1024,11 @@ function bind() {
   $$('.tab').forEach((t) => t.addEventListener('click', () => { state.mode = t.dataset.mode; render(); }));
 
   // top bar: home, games mega menu, tool tabs
-  $('#tb-home').addEventListener('click', () => go(null));
+  $('#tb-home').addEventListener('click', (e) => {
+    if (!plainClick(e)) return;
+    e.preventDefault();
+    go(null);
+  });
 
   $('#games-toggle').addEventListener('click', openGames);
   $('#tools-toggle').addEventListener('click', openTools);
@@ -994,22 +1039,24 @@ function bind() {
   });
 
   $('#mega').addEventListener('click', (e) => {
+    if (!plainClick(e)) return;
     const game = e.target.closest('.mega-game');
-    if (game) { go(game.dataset.game); return; }
+    if (game) { e.preventDefault(); go(game.dataset.game); return; }
     const cat = e.target.closest('.mega-cat');
-    if (cat) { goCategory(cat.dataset.category); return; }
-    if (e.target.closest('#mega-all')) go(null);
+    if (cat) { e.preventDefault(); goCategory(cat.dataset.category); return; }
+    if (e.target.closest('#mega-all')) { e.preventDefault(); goDirectory(); }
   });
 
   $('#tool-menu').addEventListener('click', (e) => {
     const btn = e.target.closest('.tool-opt');
-    if (!btn) return;
+    if (!btn || !plainClick(e)) return;
+    e.preventDefault();
     state.page = btn.dataset.page;
     if (state.page === 'recipes') {
       state.q = ''; $('#search').value = '';
     }
     closeMenus();
-    writeHash();
+    writeRoute(true);
     render();
   });
 
@@ -1024,18 +1071,19 @@ function bind() {
     if (e.key === 'Escape' && state.menu) closeMenus();
   });
 
-  // home + category cards
+  // home + category + directory cards
   document.addEventListener('click', (e) => {
+    if (!plainClick(e)) return;
     const tool = e.target.closest('.gc-tool');
-    if (tool) { go(tool.dataset.game, tool.dataset.tool); return; }
+    if (tool) { e.preventDefault(); go(tool.dataset.game, tool.dataset.tool); return; }
     const cat = e.target.closest('.home-cat-link');
-    if (cat) goCategory(cat.dataset.category);
+    if (cat) { e.preventDefault(); goCategory(cat.dataset.category); }
   });
 
   // browser back/forward
   window.addEventListener('popstate', () => {
     closeMenus();
-    readHash();
+    readLocation();
     render();
   });
 
@@ -1125,11 +1173,21 @@ function bind() {
 }
 
 (async () => {
-  const [dataRes, trRes, giftsRes] = await Promise.all([
-    fetch('data.json'),
-    fetch('translations.json'),
-    fetch('gifts-data.json')
+  const [siteRes, dataRes, trRes, giftsRes] = await Promise.all([
+    fetch('/site.json'),
+    fetch('/data.json'),
+    fetch('/translations.json'),
+    fetch('/gifts-data.json')
   ]);
+  const site = await siteRes.json();
+  SITE = site.site;
+  HOME = site.site;
+  GAMES = site.games;
+  CATEGORIES = site.categories;
+  NAV = site.nav;
+  state.lang = SITE.lang || 'es';
+  state.game = GAMES[0].id;
+
   DATA = await dataRes.json();
   TR = await trRes.json();
   GIFTS = await giftsRes.json();
@@ -1142,8 +1200,9 @@ function bind() {
     if (savedSort === 'alpha' || savedSort === 'default') state.sort = savedSort;
   } catch (_) {}
 
-  // read URL hash for page routing
-  readHash();
+  // turn old #hash links into real paths, then read the current URL
+  migrateLegacyHash();
+  readLocation();
 
   buildIndex();
   // build recipe name lookup for gift detail panel
@@ -1152,7 +1211,7 @@ function bind() {
   ensureCharSelected();
   bind();
   render();
-  writeHash();
+  writeRoute(false);
 })().catch((err) => {
   const fl = $('#foodlist');
   if (fl) fl.innerHTML = `<div class="empty">Could not load recipe data: ${esc(err.message)}</div>`;

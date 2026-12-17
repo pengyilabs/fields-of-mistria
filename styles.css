@@ -742,7 +742,7 @@ body {
 }
 
 /* One grid for the column labels and every row, so the numbers stay aligned at
-   any depth; depth is shown by the indented panels, not by shifting the cells. */
+   any depth; depth is shown by indentation, not by shifting the cells. */
 .pw-cols, .pw-row-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 76px 88px 76px;
@@ -757,34 +757,33 @@ body {
 .pw-cols .pw-col-name { padding-left: 69px; }
 .pw-cols .pw-row-num { text-align: right; }
 
+/* Hierarchy comes from space and type weight — no rules, boxes or stripes. */
 .pw-rows { list-style: none; margin: 0; padding: 0; }
 .pw-row-main {
-  padding: 6px 10px; border: 1px solid transparent; border-radius: 9px;
+  padding: 7px 10px; border-radius: 8px;
   font-family: "Segoe UI", Arial, sans-serif; font-size: 13px;
 }
-/* Zebra rows keep the eye on one line across the full width. */
-.pw-rows > .pw-row:nth-child(even) > .pw-row-main { background: rgba(90, 70, 45, .045); }
-.pw-row + .pw-row > .pw-row-main { margin-top: 2px; }
+.pw-row-main:hover { background: rgba(90, 70, 45, .035); }
+.pw-row + .pw-row > .pw-row-main { margin-top: 1px; }
 
-/* Nested materials sit in an indented panel with a rail, so the level is obvious. */
-.pw-sub {
-  margin: 3px 0 8px 6px; padding: 4px 0 4px 12px;
-  border-left: 3px solid #c6b395; background: rgba(255, 255, 255, .55);
-  border-radius: 0 10px 10px 0;
-}
-.pw-sub .pw-sub { background: rgba(255, 255, 255, .68); border-left-color: #b8a482; }
-.pw-sub .pw-row-name { font-size: 12.5px; }
+/* Nested materials: the name steps in, the numeric columns stay aligned. */
+.pw-sub { margin: 0 0 8px; padding: 0; border: 0; background: none; }
+.pw-sub .pw-row-label, .pw-sub .pw-open { color: #6d5e4c; font-size: 12.5px; }
+.pw-sub .pw-row-icon { width: 17px; height: 17px; opacity: .85; }
 
-.pw-row.is-done > .pw-row-main { background: #eef5ec; border-color: #d5e5cf; }
+.pw-row.is-done > .pw-row-main { background: #eef5ec; }
 .pw-row.is-partial > .pw-row-main { background: #fdf6ea; }
 
-.pw-row-name { display: flex; align-items: center; gap: 7px; min-width: 0; padding-left: 2px; }
+.pw-row-name {
+  display: flex; align-items: center; gap: 7px; min-width: 0;
+  padding-left: calc(var(--depth, 0) * 22px + 2px);
+}
 
 /* Fold control for a row that has its own materials. */
 .pw-toggle {
   flex: 0 0 auto; width: 18px; height: 18px; display: grid; place-items: center;
   border: 0; background: none; padding: 0; cursor: pointer; border-radius: 50%;
-  color: #8b7a61; font-size: 13px; line-height: 1; transition: transform .15s ease, background .15s ease;
+  color: #7c6a52; font-size: 14px; line-height: 1; transition: transform .15s ease, background .15s ease;
 }
 .pw-toggle[aria-expanded="true"] { transform: rotate(90deg); }
 .pw-toggle:hover { color: var(--accent); background: rgba(90, 70, 45, .08); }
@@ -863,6 +862,7 @@ body {
   .pw-head-qty { width: 100%; justify-content: space-between; }
   .pw-cols { display: none; }
   .pw-row-main { grid-template-columns: minmax(0, 1fr) 46px 60px 46px; gap: 6px; padding: 6px 4px; }
+  .pw-row-name { padding-left: calc(var(--depth, 0) * 14px + 2px); }
 }
 
 @media (max-width: 480px) {

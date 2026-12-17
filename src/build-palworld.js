@@ -19,13 +19,63 @@ const path = require('path');
 
 const RAW = 'https://raw.githubusercontent.com/palsphere/palsphere-data/main/data';
 const PALDEX = 'https://raw.githubusercontent.com/blaynem/paldex/main/data-provider/palworld-assets';
+const PALDB = 'https://paldb.cc';
 const OUT = path.join(__dirname, '..', 'palworld-data.json');
+
+/* paldex's ES text tables only contain "es_Text" placeholders, so Spanish item
+   names come from paldb's /es/ listings. A few build objects are missing there
+   (or carry a broken English name upstream); those are spelled out here. */
+const EN_OVERRIDES = {
+  Strawhouse1: 'Straw House',
+};
+const ES_OVERRIDES = {
+  FarmBlockV2_Grade01: 'Plantación',
+  Strawhouse1: 'Casa de paja',
+  DefenseGatlingGun: 'Ametralladora Gatling montada',
+  PlayerBed: 'Cama',
+  ShippingItemBox: 'Caja de envío',
+  WeaponChest: 'Cofre de armas',
+  SphereFactory_White_01: 'Fábrica de esferas superior Ⅰ',
+  SphereFactory_White_02: 'Fábrica de esferas superior Ⅱ',
+  SphereFactory_White_03: 'Fábrica de esferas superior Ⅲ',
+  WeaponFactry: 'Fábrica de armas',
+  Well: 'Pozo',
+  WoodCrusher: 'Trituradora de madera',
+  ToolBoxV2: 'Caja de herramientas',
+  Gunpowder2: 'Pólvora',
+  PalSphere: 'Esfera Pal',
+  Trap_MovingPanel: 'Paneles móviles',
+  Decal_PalSticker_PinkCat: 'Pegatina de Tuppanyan',
+  Rug_Wood: 'Alfombra de piel',
+};
 
 async function getJSON(url) {
   const res = await fetch(url, { headers: { 'User-Agent': 'pengyilabs-build' } });
   if (!res.ok) throw new Error(`${url} -> HTTP ${res.status}`);
   return res.json();
 }
+
+async function getText(url) {
+  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; pengyilabs-build)' } });
+  if (!res.ok) throw new Error(`${url} -> HTTP ${res.status}`);
+  return res.text();
+}
+
+// paldb listing rows: one per item, with the localized name.
+function paldbRows(html) {
+  const re = /<a data-hover="[^"]*" href="([^"]+)"><img[^>]*src="https:\/\/cdn\.paldb\.cc\/image\/([^"]+)\.webp"[^>]*><\/a><\/div><div class="flex-grow-1 mx-2"><a class="itemname"[^>]*>([^<]+)<\/a>/g;
+  const rows = [];
+  let m;
+  while ((m = re.exec(html))) {
+    rows.push({
+      slug: m[1],
+      name: m[3].replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim(),
+    });
+  }
+  return rows;
+}
+
+const nameKey = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 function humanize(id) {
   return String(id)
@@ -210,6 +260,35 @@ async function main() {
   const categories = categoryOrder.filter((c) => present.has(c))
     .concat([...present].filter((c) => !categoryOrder.includes(c)).sort());
 
+  /* ---------- Spanish names ---------- */
+  Object.entries(EN_OVERRIDES).forEach(([id, name]) => {
+    if (items[id]) items[id][0] = name;
+  });
+
+  const [enItemsPage, enStructuresPage, esItemsPage, esStructuresPage] = await Promise.all([
+    getText(`${PALDB}/en/Items`),
+    getText(`${PALDB}/en/Structures`),
+    getText(`${PALDB}/es/Items`),
+    getText(`${PALDB}/es/Structures`),
+  ]);
+  const esBySlug = new Map(
+    paldbRows(esItemsPage).concat(paldbRows(esStructuresPage)).map((row) => [row.slug, row.name])
+  );
+  const esByName = new Map();
+  for (const row of paldbRows(enItemsPage).concat(paldbRows(enStructuresPage))) {
+    const es = esBySlug.get(row.slug);
+    if (!es || /^(es_Text|en Text)$/i.test(es)) continue;
+    if (!esByName.has(nameKey(row.name))) esByName.set(nameKey(row.name), es);
+  }
+
+  const namesEs = {};
+  const untranslated = [];
+  for (const id of Object.keys(items)) {
+    const es = ES_OVERRIDES[id] || esByName.get(nameKey(items[id][0]));
+    if (es) namesEs[id] = es;
+    else untranslated.push(id);
+  }
+
   const data = {
     game: 'Palworld',
     gameVersion: recipesDoc.gameVersion || itemsDoc.gameVersion || 'unknown',
@@ -221,6 +300,7 @@ async function main() {
     },
     categories,
     items,
+    namesEs,
     recipes,
   };
 
@@ -235,6 +315,8 @@ async function main() {
     `${skipped.unresolved} unresolved, ${skipped.currency} currency · ` +
     `${dropped.size} graded duplicates merged`
   );
+  console.log(`Spanish names: ${Object.keys(namesEs).length}/${Object.keys(items).length}` +
+    (untranslated.length ? ` · missing: ${untranslated.join(', ')}` : ''));
   console.log(`size: ${(fs.statSync(OUT).size / 1024).toFixed(0)} KB`);
 }
 

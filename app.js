@@ -950,9 +950,12 @@ function pwIconHTML(id, wrapperClass) {
   return `<span class="${wrapperClass}" aria-hidden="true">${inner}</span>`;
 }
 
-function pwName(id) {
-  const it = PW.data && PW.data.items[id];
-  return it ? it[0] : String(id);
+function pwName(id, lang) {
+  const data = PW.data;
+  const it = data && data.items[id];
+  if (!it) return String(id);
+  // Spanish names come from the game's ES strings; English is the canonical name.
+  return ((lang || state.lang) === 'es' && data.namesEs && data.namesEs[id]) || it[0];
 }
 
 function pwCat(id) {
@@ -1056,7 +1059,8 @@ function pwRowHTML(node, path) {
 function pwListHTML() {
   const q = PW.q.trim().toLowerCase();
   const ids = Object.keys(PW.data.recipes)
-    .filter((id) => !q || pwName(id).toLowerCase().includes(q))
+    // Match both languages, so "shotgun" works in Spanish and "escopeta" in English.
+    .filter((id) => !q || pwName(id, 'es').toLowerCase().includes(q) || pwName(id, 'en').toLowerCase().includes(q))
     .sort((a, b) => pwName(a).localeCompare(pwName(b), state.lang));
   if (!ids.length) return `<p class="pw-none">${esc(pwUi('pw_empty', 'Ningún objeto coincide.'))}</p>`;
   return ids.map((id) => `

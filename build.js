@@ -433,7 +433,7 @@ function pwDetailHTML(id) {
   const root = pwNode(id, qty, 0, new Set(), {});
   const yieldLine = rec[0] > 1 ? `<span class="pw-yield">×${rec[0]} ${esc(t('pw_yield'))}</span>` : '';
 
-  return `<article class="pw-card">
+  return `<article class="pw-recipe">
     <header class="pw-head">
       <div class="pw-head-name">
         ${pwIconHTML(id, 'pw-target-icon')}

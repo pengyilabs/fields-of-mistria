@@ -113,21 +113,18 @@
       <section id="page-palworld-calculator" class="page wrap hidden">
         <div class="pw-intro">
           <h2 class="pw-h2" id="pw-heading">Calculadora de fabricación</h2>
-          <p class="pw-lead" id="pw-lead">Elige un objeto, indica cuántos quieres fabricar y sigue cada ingrediente hasta los materiales base.</p>
+          <p class="pw-lead" id="pw-lead">Elige un objeto, indica cuántos quieres fabricar y anota lo que ya tienes para ver lo que falta.</p>
         </div>
-
-        <div class="toolbar pw-toolbar">
-          <div class="search-box">
-            <span class="search-icon" aria-hidden="true">⌕</span>
-            <input id="pw-search" type="search" placeholder="Busca un objeto fabricable…" autocomplete="off" aria-label="Buscar un objeto fabricable">
-            <button id="pw-clear" class="clear-btn" type="button" aria-label="Limpiar">×</button>
-          </div>
-        </div>
-
-        <div class="pw-cats" id="pw-cats"></div>
 
         <div class="pw-layout">
-          <aside class="pw-list" id="pw-list"></aside>
+          <aside class="pw-side">
+            <div class="search-box pw-search-box">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="pw-search" type="search" placeholder="Busca un objeto fabricable…" autocomplete="off" aria-label="Buscar un objeto fabricable">
+              <button id="pw-clear" class="clear-btn" type="button" aria-label="Limpiar">×</button>
+            </div>
+            <div class="pw-list" id="pw-list"></div>
+          </aside>
           <div class="pw-detail" id="pw-detail"></div>
         </div>
 

@@ -1039,7 +1039,7 @@ function pwRowHTML(node, path) {
         aria-label="${esc(pwUi('pw_toggle_sub', 'Mostrar u ocultar sus materiales'))}"
         title="${esc(pwUi('pw_toggle_sub', 'Mostrar u ocultar sus materiales'))}">▸</button>`
     : '<span class="pw-toggle is-empty" aria-hidden="true"></span>';
-  return `<li class="${cls}" data-depth="${path.split('.').length - 1}">
+  return `<li class="${cls}" style="--depth:${path.split('.').length - 1}">
     <div class="pw-row-main">
       <span class="pw-row-name">
         ${toggle}
@@ -1120,7 +1120,7 @@ function pwDetailHTML() {
       </div>
     </header>
 
-    <p class="pw-help">${esc(pwUi('pw_have_help', 'Las filas con línea a la izquierda son los materiales del ingrediente de arriba. Marca la casilla si ya tienes toda la fila, o escribe cuánto tienes: «Falta» baja solo.'))}</p>
+    <p class="pw-help">${esc(pwUi('pw_have_help', 'Las filas sangradas son los materiales del ingrediente de arriba. Marca la casilla si ya tienes toda la fila, o escribe cuánto tienes: «Falta» baja solo.'))}</p>
 
     <div class="pw-cols" aria-hidden="true">
       <span class="pw-col-name">${esc(pwUi('pw_col_item', 'Ingrediente'))}</span>

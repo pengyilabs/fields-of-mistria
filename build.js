@@ -391,7 +391,7 @@ function pwRowHTML(node, path) {
     ? `<button type="button" class="pw-toggle" data-path="${path}" aria-expanded="true"
         aria-label="${esc(t('pw_toggle_sub'))}" title="${esc(t('pw_toggle_sub'))}">▸</button>`
     : '<span class="pw-toggle is-empty" aria-hidden="true"></span>';
-  return `<li class="${cls}" data-depth="${path.split('.').length - 1}">
+  return `<li class="${cls}" style="--depth:${path.split('.').length - 1}">
     <div class="pw-row-main">
       <span class="pw-row-name">
         ${toggle}

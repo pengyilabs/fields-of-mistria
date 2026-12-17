@@ -1123,20 +1123,6 @@ function pwDetailHTML() {
   </article>`;
 }
 
-function pwHowtoHTML() {
-  const step = (n, title, text) => `<li>
-    <span class="pw-step-num" aria-hidden="true">${n}</span>
-    <div><h4>${esc(title)}</h4><p>${esc(text)}</p></div>
-  </li>`;
-  return `<h3>${esc(pwUi('pw_howto_title', 'Cómo usar la calculadora'))}</h3>
-    <ol class="pw-steps">
-      ${step(1, pwUi('pw_howto_1_t', 'Elige el objeto'), pwUi('pw_howto_1_p', 'Búscalo en la lista de la izquierda y aparecerá su receta completa.'))}
-      ${step(2, pwUi('pw_howto_2_t', 'Indica la cantidad'), pwUi('pw_howto_2_p', 'Escribe cuántas unidades quieres fabricar; cada ingrediente se multiplica solo.'))}
-      ${step(3, pwUi('pw_howto_3_t', 'Apunta lo que ya tienes'), pwUi('pw_howto_3_p', 'Rellena «Tienes» en cualquier ingrediente, también en los anidados, y verás lo que falta.'))}
-    </ol>
-    <p class="pw-note">${esc(pwUi('pw_note', 'Las cantidades se redondean por tanda: si una receta produce 2 y necesitas 3, se cuentan dos tandas.'))}</p>`;
-}
-
 function renderPwList() {
   const host = $('#pw-list');
   if (host) host.innerHTML = pwListHTML();
@@ -1157,8 +1143,6 @@ function renderPalworld() {
     search.placeholder = pwUi('pw_search', 'Search a craftable item…');
     search.setAttribute('aria-label', pwUi('pw_search', 'Search a craftable item…'));
   }
-  const howto = $('#pw-howto');
-  if (howto) howto.innerHTML = pwHowtoHTML();
 
   if (PW.error) {
     const host = $('#pw-detail');
@@ -1215,6 +1199,7 @@ function render() {
   pageGifts.classList.toggle('hidden', !(mistria && state.page === 'gifts'));
   if (pagePalworld) pagePalworld.classList.toggle('hidden', !(palworld && state.page === 'calculator'));
   document.body.classList.toggle('gifts-mode', mistria && state.page === 'gifts');
+  document.body.classList.toggle('pw-mode', palworld && state.page === 'calculator');
 
   if (home) { renderHome(); return; }
   if (directory) { renderDirectory(); return; }

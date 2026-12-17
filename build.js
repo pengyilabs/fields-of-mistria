@@ -469,20 +469,6 @@ function pwDetailHTML(id) {
   </article>`;
 }
 
-function pwHowtoHTML() {
-  const step = (n, title, text) => `<li>
-    <span class="pw-step-num" aria-hidden="true">${n}</span>
-    <div><h4>${esc(title)}</h4><p>${esc(text)}</p></div>
-  </li>`;
-  return `<h3>${esc(t('pw_howto_title'))}</h3>
-    <ol class="pw-steps">
-      ${step(1, t('pw_howto_1_t'), t('pw_howto_1_p'))}
-      ${step(2, t('pw_howto_2_t'), t('pw_howto_2_p'))}
-      ${step(3, t('pw_howto_3_t'), t('pw_howto_3_p'))}
-    </ol>
-    <p class="pw-note">${esc(t('pw_note'))}</p>`;
-}
-
 function defaultPwItem() {
   if (pw.recipes.PalSphere) return 'PalSphere';
   return Object.keys(pw.recipes).sort((a, b) => pwName(a).localeCompare(pwName(b)))[0] || null;
@@ -649,10 +635,10 @@ function pageFor(route) {
     html = subtag(html, 'gift-groups', giftGroupsHTML(char.name, selected));
     html = subtag(html, 'item-detail', selected ? giftDetailHTML(selected) : '');
   } else if (route.kind === 'tool' && route.game.id === 'palworld' && route.tool.id === 'calculator') {
+    html = html.replace('<body>', '<body class="pw-mode">');
     html = showSection(html, 'page-palworld-calculator');
     html = subtag(html, 'pw-list', pwListHTML());
     html = subtag(html, 'pw-detail', pwDetailHTML(defaultPwItem()));
-    html = subtag(html, 'pw-howto', pwHowtoHTML());
   } else if (route.kind === 'tool') {
     // placeholder tool pages keep their static "coming soon" panel
     html = showSection(html, `page-${route.game.id}-${route.tool.id}`);

@@ -337,7 +337,8 @@ function pwNum(n) {
 
 function pwName(id) {
   const it = pw.items[id];
-  return it ? it[0] : String(id);
+  if (!it) return String(id);
+  return (LANG === 'es' && pw.namesEs && pw.namesEs[id]) || it[0];
 }
 
 function pwCat(id) {

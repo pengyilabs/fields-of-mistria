@@ -707,11 +707,11 @@ body {
 /* Name and quantity share the header row; ingredients follow underneath. */
 /* The amount needed sits over the "Necesitas" column: one axis for both. */
 .pw-head {
-  display: grid; grid-template-columns: minmax(0, 1fr) 76px 88px 76px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 132px 88px 76px;
   gap: 8px; align-items: center;
   padding: 0 10px 12px; border-bottom: 1px solid var(--line);
 }
-.pw-head-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pw-head-name { display: flex; align-items: center; gap: 12px; min-width: 0; padding-right: 96px; }
 .pw-head-titles { min-width: 0; }
 .pw-head-titles h3 { margin: 0; font-size: 19px; line-height: 1.25; }
 .pw-target-icon {
@@ -750,7 +750,7 @@ body {
    any depth; depth is shown by indentation, not by shifting the cells. */
 .pw-cols, .pw-row-main {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 76px 88px 76px;
+  grid-template-columns: minmax(0, 1fr) 132px 88px 76px;
   gap: 8px; align-items: center;
 }
 .pw-cols {
@@ -874,6 +874,7 @@ body {
   .pw-list { max-height: 42vh; overflow-y: auto; padding: 0 10px 12px; }
   .pw-detail { overflow: visible; padding: 14px 14px 28px; }
   .pw-head { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 0 0 12px; }
+  .pw-head-name { padding-right: 0; }
   .pw-head-qty { width: 100%; justify-content: space-between; }
   .pw-cols { display: none; }
   .pw-row-main { grid-template-columns: minmax(0, 1fr) 46px 60px 46px; gap: 6px; padding: 6px 4px; }

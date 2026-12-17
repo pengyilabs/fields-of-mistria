@@ -1031,8 +1031,10 @@ function pwRowHTML(node, path) {
   const hasKids = node.children.length > 0;
   // Direct materials start open; anything deeper waits for a click.
   const open = hasKids && (PW.folded.has(path) ? PW.folded.get(path) : depth === 0);
+  // Rows are only tinted once the requested amount is no longer the default 1.
+  const custom = PW.qty !== 1;
   const cls = 'pw-row' + (hasKids ? ' has-kids' : '')
-    + (done ? ' is-done' : node.covered ? ' is-partial' : '');
+    + (custom ? (done ? ' is-done' : ' is-short') : '');
   const toggle = hasKids
     ? `<button type="button" class="pw-toggle" aria-expanded="${open}"
         aria-label="${esc(pwUi('pw_toggle_sub', 'Mostrar u ocultar sus materiales'))}"

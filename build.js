@@ -384,8 +384,7 @@ function pwRowHTML(node, path) {
   const depth = path.split('.').length - 1;
   const hasKids = node.children.length > 0;
   const open = hasKids && depth === 0;
-  const cls = 'pw-row' + (hasKids ? ' has-kids' : '')
-    + (done ? ' is-done' : node.covered ? ' is-partial' : '');
+  const cls = 'pw-row' + (hasKids ? ' has-kids' : '');
   const toggle = hasKids
     ? `<button type="button" class="pw-toggle" aria-expanded="${open}"
         aria-label="${esc(t('pw_toggle_sub'))}" title="${esc(t('pw_toggle_sub'))}">▸</button>`

@@ -913,17 +913,300 @@ function renderDirectory() {
   host.innerHTML = `<div class="game-grid">${GAMES.map(gameCardHTML).join('')}</div>`;
 }
 
-/* ---------- palworld ---------- */
+/* ---------- palworld calculator ----------
+   Data lives in /palworld-data.json (built by src/build-palworld.js) and is
+   fetched only when someone opens this tool, so other pages stay light.
+   items:   codename -> [name, category, tier]
+   recipes: product  -> [productCount, [[material, count], ...]] */
+
+const PW_ICONS = {
+  material: '⛏', ingredient: '🌿', food: '🍖', consumable: '🧪', weapon: '⚔️',
+  armor: '🛡️', accessory: '💍', sphere: '🔮', sphere_module: '⚙️', ammo: '🎯',
+  pal_gear: '🔧', glider: '🪂', enhancement: '✨', skill_fruit: '🍎',
+  structure: '🏠', key: '🗝️', pal_egg: '🥚', blueprint: '📜',
+};
+
+const PW = {
+  data: null, loading: false, error: null,
+  q: '', cat: 'all', id: null, qty: 1, expand: true,
+};
+
+function tPwCat(id) {
+  const cats = TR[state.lang] && TR[state.lang].pwcats;
+  return (cats && cats[id]) || id;
+}
+
+function pwIcon(id) {
+  return PW_ICONS[pwCat(id)] || '•';
+}
+
+function pwName(id) {
+  const it = PW.data && PW.data.items[id];
+  return it ? it[0] : String(id);
+}
+
+function pwCat(id) {
+  const it = PW.data && PW.data.items[id];
+  return it ? it[1] : 'material';
+}
+
+function pwTier(id) {
+  const it = PW.data && PW.data.items[id];
+  return (it && it[2]) || 1;
+}
+
+function pwTierBadge(id) {
+  const tier = pwTier(id);
+  return tier > 1 ? `<span class="pw-tier">★${tier}</span>` : '';
+}
+
+function pwRecipe(id) {
+  return (PW.data && PW.data.recipes[id]) || null;
+}
+
+function pwUi(key, fallback) {
+  const ui = (TR[state.lang] && TR[state.lang].ui) || {};
+  return ui[key] || fallback;
+}
+
+function loadPalworld() {
+  if (PW.data || PW.loading) return;
+  PW.loading = true;
+  fetch('/palworld-data.json')
+    .then((res) => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then((data) => {
+      PW.data = data;
+      PW.loading = false;
+      if (state.view === 'game' && state.game === 'palworld') renderPalworld();
+    })
+    .catch((err) => {
+      PW.error = err;
+      PW.loading = false;
+      if (state.view === 'game' && state.game === 'palworld') renderPalworld();
+    });
+}
+
+function defaultPwItem() {
+  if (!PW.data) return null;
+  if (PW.data.recipes.PalSphere) return 'PalSphere';
+  return Object.keys(PW.data.recipes).sort((a, b) => pwName(a).localeCompare(pwName(b)))[0] || null;
+}
+
+// Expand a target into a tree of ingredient levels. Amounts round up per
+// craft, matching what the game actually consumes.
+function pwNode(id, qty, depth, seen) {
+  const rec = pwRecipe(id);
+  const node = { id, qty, children: [] };
+  if (!rec || !PW.expand || depth >= 8 || seen.has(id)) return node;
+  const crafts = Math.ceil(qty / (rec[0] || 1));
+  const guard = new Set(seen);
+  guard.add(id);
+  node.children = rec[1].map(([mid, q]) => pwNode(mid, q * crafts, depth + 1, guard));
+  return node;
+}
+
+function pwCollectBase(node, out) {
+  if (node.children.length) {
+    node.children.forEach((child) => pwCollectBase(child, out));
+  } else {
+    out.set(node.id, (out.get(node.id) || 0) + node.qty);
+  }
+  return out;
+}
+
+function pwMatRow(id, qty) {
+  const inner = `<span class="pw-mat-icon" aria-hidden="true">${pwIcon(id)}</span>
+    <span class="pw-mat-name">${esc(pwName(id))}${pwTierBadge(id)}</span>
+    <b class="pw-mat-qty">×${qty}</b>`;
+  if (pwRecipe(id)) {
+    return `<li><button type="button" class="pw-mat is-craftable" data-id="${esc(id)}">${inner}
+      <span class="pw-mat-more" aria-hidden="true">›</span></button></li>`;
+  }
+  return `<li><span class="pw-mat">${inner}</span></li>`;
+}
+
+function pwMatList(rows) {
+  return `<ul class="pw-mats">${rows.map((row) => pwMatRow(row.id, row.qty)).join('')}</ul>`;
+}
+
+function pwTreeHTML(nodes) {
+  if (!nodes.length) return '';
+  return `<ul class="pw-tree">${nodes.map((n) => `<li class="pw-node">
+      <div class="pw-node-row">
+        <span class="pw-node-icon" aria-hidden="true">${pwIcon(n.id)}</span>
+        <span class="pw-node-name">${esc(pwName(n.id))}${pwTierBadge(n.id)}</span>
+        <b class="pw-node-qty">×${n.qty}</b>
+      </div>
+      ${pwTreeHTML(n.children)}
+    </li>`).join('')}</ul>`;
+}
+
+function pwCatsHTML() {
+  const cats = PW.data.categories.filter((c) => Object.keys(PW.data.recipes).some((id) => pwCat(id) === c));
+  const all = `<button type="button" class="pw-cat${PW.cat === 'all' ? ' active' : ''}" data-cat="all">${esc(pwUi('pw_all', 'All'))}</button>`;
+  return all + cats.map((c) => (
+    `<button type="button" class="pw-cat${PW.cat === c ? ' active' : ''}" data-cat="${esc(c)}">
+      <span aria-hidden="true">${PW_ICONS[c] || '•'}</span>${esc(tPwCat(c))}
+    </button>`
+  )).join('');
+}
+
+function pwListHTML() {
+  const q = PW.q.trim().toLowerCase();
+  const ids = Object.keys(PW.data.recipes).filter((id) => {
+    if (PW.cat !== 'all' && pwCat(id) !== PW.cat) return false;
+    return !q || pwName(id).toLowerCase().includes(q);
+  });
+  if (!ids.length) return `<p class="pw-none">${esc(pwUi('pw_empty', 'No items match.'))}</p>`;
+
+  ids.sort((a, b) => pwName(a).localeCompare(pwName(b)) || pwTier(a) - pwTier(b));
+  const groups = new Map();
+  ids.forEach((id) => {
+    const cat = pwCat(id);
+    if (!groups.has(cat)) groups.set(cat, []);
+    groups.get(cat).push(id);
+  });
+
+  return PW.data.categories.filter((c) => groups.has(c)).map((cat) => `
+    <section class="pw-group">
+      <h3 class="pw-group-name">${esc(tPwCat(cat))}</h3>
+      ${groups.get(cat).map((id) => `
+        <button type="button" class="pw-item${id === PW.id ? ' active' : ''}" data-id="${esc(id)}"${id === PW.id ? ' aria-current="true"' : ''}>
+          <span class="pw-item-icon" aria-hidden="true">${pwIcon(id)}</span>
+          <span class="pw-item-name">${esc(pwName(id))}${pwTierBadge(id)}</span>
+        </button>`).join('')}
+    </section>`).join('');
+}
+
+function pwDetailHTML() {
+  const id = PW.id;
+  const rec = pwRecipe(id);
+  if (!rec) {
+    return `<div class="pw-empty">
+      <div class="pw-empty-icon" aria-hidden="true">🧮</div>
+      <h3>${esc(pwUi('pw_hint_title', 'Pick an item'))}</h3>
+      <p>${esc(pwUi('pw_hint', 'Search or browse the list to see every ingredient.'))}</p>
+    </div>`;
+  }
+
+  const qty = PW.qty;
+  const crafts = Math.ceil(qty / (rec[0] || 1));
+  const direct = rec[1].map(([mid, q]) => ({ id: mid, qty: q * crafts }));
+  const root = pwNode(id, qty, 0, new Set());
+  // With the breakdown off, the base list is just the direct ingredients.
+  const baseTotals = PW.expand ? pwCollectBase(root, new Map()) : new Map(direct.map((row) => [row.id, row.qty]));
+  const base = [...baseTotals.entries()]
+    .map(([mid, q]) => ({ id: mid, qty: q }))
+    .sort((a, b) => b.qty - a.qty || pwName(a.id).localeCompare(pwName(b.id)));
+
+  const yieldLine = rec[0] > 1
+    ? `<span class="pw-yield">×${rec[0]} ${esc(pwUi('pw_yield', 'per craft'))}</span>`
+    : '';
+
+  return `<article class="pw-card">
+    <header class="pw-target">
+      <span class="pw-target-icon" aria-hidden="true">${pwIcon(id)}</span>
+      <div class="pw-target-meta">
+        <h3>${esc(pwName(id))}${pwTierBadge(id)}</h3>
+        <p class="pw-target-cat">${esc(tPwCat(pwCat(id)))} ${yieldLine}</p>
+      </div>
+    </header>
+
+    <div class="pw-controls">
+      <label class="pw-qty-label" for="pw-qty">${esc(pwUi('pw_qty', 'Quantity'))}</label>
+      <div class="pw-qty">
+        <button type="button" class="pw-step" data-step="-1" aria-label="−">−</button>
+        <input id="pw-qty" type="number" inputmode="numeric" min="1" max="9999" value="${qty}">
+        <button type="button" class="pw-step" data-step="1" aria-label="+">+</button>
+      </div>
+      <label class="pw-toggle">
+        <input type="checkbox" id="pw-expand"${PW.expand ? ' checked' : ''}>
+        <span>${esc(pwUi('pw_expand', 'Break down craftable ingredients'))}</span>
+      </label>
+    </div>
+
+    <section class="pw-block">
+      <h4>${esc(pwUi('pw_direct', 'Direct ingredients'))}</h4>
+      ${pwMatList(direct)}
+    </section>
+
+    ${PW.expand ? `<section class="pw-block">
+      <h4>${esc(pwUi('pw_tree', 'Level by level'))}</h4>
+      ${pwTreeHTML(root.children)}
+    </section>` : ''}
+
+    <section class="pw-block pw-base">
+      <h4>${esc(pwUi('pw_base', 'Total base materials'))}</h4>
+      ${pwMatList(base)}
+    </section>
+  </article>`;
+}
+
+function pwHowtoHTML() {
+  const step = (n, title, text) => `<li>
+    <span class="pw-step-num" aria-hidden="true">${n}</span>
+    <div><h4>${esc(title)}</h4><p>${esc(text)}</p></div>
+  </li>`;
+  return `<h3>${esc(pwUi('pw_howto_title', 'How to use the calculator'))}</h3>
+    <ol class="pw-steps">
+      ${step(1, pwUi('pw_howto_1_t', 'Pick the item'), pwUi('pw_howto_1_p', 'Search by name or filter by category: weapons, armor, spheres, materials and more.'))}
+      ${step(2, pwUi('pw_howto_2_t', 'Set the quantity'), pwUi('pw_howto_2_p', 'Type how many you want to craft. Every ingredient is multiplied for you.'))}
+      ${step(3, pwUi('pw_howto_3_t', 'Read the breakdown'), pwUi('pw_howto_3_p', 'Open any craftable ingredient to see its own recipe, and check the base materials at the end.'))}
+    </ol>
+    <p class="pw-note">${esc(pwUi('pw_note', 'Amounts round up per craft: if a recipe yields 2 and you need 3, two crafts are counted.'))}</p>`;
+}
+
+function renderPwCats() {
+  const host = $('#pw-cats');
+  if (host) host.innerHTML = pwCatsHTML();
+}
+
+function renderPwList() {
+  const host = $('#pw-list');
+  if (host) host.innerHTML = pwListHTML();
+}
+
+function renderPwDetail() {
+  const host = $('#pw-detail');
+  if (host) host.innerHTML = pwDetailHTML();
+}
 
 function renderPalworld() {
-  const title = $('#palworld-title');
-  const note = $('#palworld-note');
-  if (title) title.textContent = state.lang === 'es' ? 'Próximamente' : 'Coming soon';
-  if (note) {
-    note.textContent = state.lang === 'es'
-      ? 'Estamos preparando los datos de recetas de Palworld. Pronto podrás elegir un objeto, indicar una cantidad y ver cada nivel de ingredientes y el total de materiales base.'
-      : 'The Palworld recipe data is being prepared. Soon you will pick an item, enter a quantity, and see every ingredient level plus the total base materials.';
+  const heading = $('#pw-heading');
+  const lead = $('#pw-lead');
+  const search = $('#pw-search');
+  if (heading) heading.textContent = pwUi('pw_title', 'Crafting Calculator');
+  if (lead) lead.textContent = pwUi('pw_lead', 'Pick an item, set how many you want, and follow every ingredient down to the base materials.');
+  if (search) {
+    search.placeholder = pwUi('pw_search', 'Search a craftable item…');
+    search.setAttribute('aria-label', pwUi('pw_search', 'Search a craftable item…'));
   }
+  const howto = $('#pw-howto');
+  if (howto) howto.innerHTML = pwHowtoHTML();
+
+  if (PW.error) {
+    const host = $('#pw-detail');
+    if (host) host.innerHTML = `<div class="pw-empty"><div class="pw-empty-icon" aria-hidden="true">⚠️</div>
+      <h3>${esc(pwUi('pw_error', 'The calculator could not load'))}</h3>
+      <p>${esc(PW.error.message || '')}</p></div>`;
+    return;
+  }
+
+  if (!PW.data) {
+    loadPalworld();
+    const host = $('#pw-detail');
+    if (host) host.innerHTML = `<div class="pw-empty"><div class="pw-empty-icon" aria-hidden="true">🧮</div>
+      <h3>${esc(pwUi('pw_loading', 'Loading recipes…'))}</h3></div>`;
+    return;
+  }
+
+  if (!PW.id || !pwRecipe(PW.id)) PW.id = defaultPwItem();
+  renderPwCats();
+  renderPwList();
+  renderPwDetail();
 }
 
 /* ---------- main render ---------- */
@@ -1164,6 +1447,85 @@ function bind() {
     render();
     $('#page-recipes').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+
+  // palworld calculator
+  const pwSearch = $('#pw-search');
+  if (pwSearch) {
+    pwSearch.addEventListener('input', (e) => {
+      PW.q = e.target.value;
+      // A new search should look everywhere, not only in the chosen category.
+      if (PW.q && PW.cat !== 'all') { PW.cat = 'all'; renderPwCats(); }
+      const clear = $('#pw-clear');
+      if (clear) clear.classList.toggle('show', !!PW.q);
+      if (PW.data) renderPwList();
+    });
+  }
+  const pwClear = $('#pw-clear');
+  if (pwClear) {
+    pwClear.addEventListener('click', () => {
+      PW.q = '';
+      $('#pw-search').value = '';
+      pwClear.classList.remove('show');
+      if (PW.data) renderPwList();
+    });
+  }
+  const pwCats = $('#pw-cats');
+  if (pwCats) {
+    pwCats.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pw-cat');
+      if (!btn) return;
+      PW.cat = btn.dataset.cat;
+      renderPwCats();
+      renderPwList();
+    });
+  }
+  const pwList = $('#pw-list');
+  if (pwList) {
+    pwList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pw-item');
+      if (!btn) return;
+      PW.id = btn.dataset.id;
+      PW.qty = 1;
+      renderPwList();
+      renderPwDetail();
+      if (window.innerWidth <= 900) {
+        const card = $('#pw-detail');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+  const pwDetail = $('#pw-detail');
+  if (pwDetail) {
+    pwDetail.addEventListener('click', (e) => {
+      const step = e.target.closest('.pw-step');
+      if (step) {
+        PW.qty = Math.min(9999, Math.max(1, PW.qty + Number(step.dataset.step)));
+        renderPwDetail();
+        return;
+      }
+      const mat = e.target.closest('.pw-mat[data-id]');
+      if (mat && pwRecipe(mat.dataset.id)) {
+        PW.id = mat.dataset.id;
+        PW.qty = 1;
+        renderPwList();
+        renderPwDetail();
+        const card = $('#pw-detail');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    pwDetail.addEventListener('change', (e) => {
+      if (e.target.id === 'pw-expand') {
+        PW.expand = e.target.checked;
+        renderPwDetail();
+        return;
+      }
+      if (e.target.id === 'pw-qty') {
+        const n = Number(e.target.value);
+        PW.qty = Number.isFinite(n) ? Math.min(9999, Math.max(1, Math.floor(n))) : 1;
+        renderPwDetail();
+      }
+    });
+  }
 
   // mobile modal close
   $('#gift-modal-close').addEventListener('click', closeModal);

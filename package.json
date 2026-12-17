@@ -9,6 +9,7 @@
     "images": "node src/download-images.js",
     "gifts": "node src/build-gifts.js",
     "gifts:images": "node src/download-gift-images.js",
+    "palworld": "node src/build-palworld.js",
     "build": "npm run scrape && npm run images",
     "build:dist": "node build.js",
     "serve": "node serve.js"

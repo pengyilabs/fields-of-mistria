@@ -111,11 +111,27 @@
         </div>
       </section>
       <section id="page-palworld-calculator" class="page wrap hidden">
-        <div class="tool-empty">
-          <div class="te-icon" aria-hidden="true">🧮</div>
-          <h2 id="palworld-title">Próximamente</h2>
-          <p id="palworld-note">Estamos preparando los datos de recetas de Palworld. Pronto podrás elegir un objeto, indicar una cantidad y ver cada nivel de ingredientes y el total de materiales base.</p>
+        <div class="pw-intro">
+          <h2 class="pw-h2" id="pw-heading">Calculadora de fabricación</h2>
+          <p class="pw-lead" id="pw-lead">Elige un objeto, indica cuántos quieres fabricar y sigue cada ingrediente hasta los materiales base.</p>
         </div>
+
+        <div class="toolbar pw-toolbar">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="pw-search" type="search" placeholder="Busca un objeto fabricable…" autocomplete="off" aria-label="Buscar un objeto fabricable">
+            <button id="pw-clear" class="clear-btn" type="button" aria-label="Limpiar">×</button>
+          </div>
+        </div>
+
+        <div class="pw-cats" id="pw-cats"></div>
+
+        <div class="pw-layout">
+          <aside class="pw-list" id="pw-list"></aside>
+          <div class="pw-detail" id="pw-detail"></div>
+        </div>
+
+        <section class="pw-howto" id="pw-howto"></section>
       </section>
     </main>
 

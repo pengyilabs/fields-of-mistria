@@ -1052,7 +1052,7 @@ function pwRowHTML(node, path) {
       <span class="pw-row-num pw-row-need">${pwNum(node.need)}</span>
       <label class="pw-have">
         <span class="sr-only">${esc(pwUi('pw_have', 'Tienes'))}</span>
-        <input type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0"
+        <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0"
           value="${owned || ''}" data-id="${esc(node.id)}" data-path="${path}"
           aria-label="${esc(pwUi('pw_have', 'Tienes'))}: ${esc(name)}">
       </label>
@@ -1493,13 +1493,17 @@ function bind() {
     pwDetail.addEventListener('input', (e) => {
       const field = e.target.closest('.pw-have input');
       if (!field) return;
-      const n = Number(field.value);
-      PW.have[field.dataset.id] = Number.isFinite(n) ? Math.min(999999, Math.max(0, Math.floor(n))) : 0;
+      // Keep digits only, and remember the caret so re-rendering the tree does
+      // not send the next keystroke to the start of the number.
+      const caret = field.selectionStart === null ? field.value.length : field.selectionStart;
+      const digits = field.value.replace(/\D+/g, '');
+      PW.have[field.dataset.id] = Math.min(999999, Number(digits || 0));
       renderPwDetail();
       const again = pwDetail.querySelector(`.pw-have input[data-path="${field.dataset.path}"]`);
       if (again) {
         again.focus();
-        try { again.setSelectionRange(again.value.length, again.value.length); } catch (_) {}
+        const pos = Math.min(caret, again.value.length);
+        try { again.setSelectionRange(pos, pos); } catch (_) {}
       }
     });
     pwDetail.addEventListener('change', (e) => {

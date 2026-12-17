@@ -386,15 +386,7 @@
       "pw_covered": "Covered by your stock",
       "pw_yield": "per craft",
       "pw_loading": "Loading recipes\u2026",
-      "pw_error": "The calculator could not load",
-      "pw_howto_title": "How to use the calculator",
-      "pw_howto_1_t": "Pick the item",
-      "pw_howto_1_p": "Search the list on the left and its full recipe appears on the right.",
-      "pw_howto_2_t": "Set the quantity",
-      "pw_howto_2_p": "Type how many you want to craft. Every ingredient is multiplied for you.",
-      "pw_howto_3_t": "Note what you already have",
-      "pw_howto_3_p": "Fill in \u201cHave\u201d on any ingredient, nested ones included, and see what is left.",
-      "pw_note": "Amounts round up per craft: if a recipe yields 2 and you need 3, two crafts are counted."
+      "pw_error": "The calculator could not load"
     }
   },
   "es": {
@@ -784,15 +776,7 @@
       "pw_covered": "Ya lo tienes",
       "pw_yield": "por fabricaci\u00f3n",
       "pw_loading": "Cargando recetas\u2026",
-      "pw_error": "No se pudo cargar la calculadora",
-      "pw_howto_title": "C\u00f3mo usar la calculadora",
-      "pw_howto_1_t": "Elige el objeto",
-      "pw_howto_1_p": "B\u00fascalo en la lista de la izquierda y aparecer\u00e1 su receta completa.",
-      "pw_howto_2_t": "Indica la cantidad",
-      "pw_howto_2_p": "Escribe cu\u00e1ntas unidades quieres fabricar; cada ingrediente se multiplica solo.",
-      "pw_howto_3_t": "Apunta lo que ya tienes",
-      "pw_howto_3_p": "Rellena \u00abTienes\u00bb en cualquier ingrediente, tambi\u00e9n en los anidados, y ver\u00e1s lo que falta.",
-      "pw_note": "Las cantidades se redondean por tanda: si una receta produce 2 y necesitas 3, se cuentan dos tandas."
+      "pw_error": "No se pudo cargar la calculadora"
     }
   }
 }

@@ -711,7 +711,7 @@ body {
   gap: 8px; align-items: center;
   padding: 0 10px 12px; border-bottom: 1px solid var(--line);
 }
-.pw-head-name { display: flex; align-items: center; gap: 12px; min-width: 0; padding-right: 96px; }
+.pw-head-name { display: flex; align-items: center; gap: 12px; min-width: 0; padding-right: 52px; }
 .pw-head-titles { min-width: 0; }
 .pw-head-titles h3 { margin: 0; font-size: 19px; line-height: 1.25; }
 .pw-target-icon {
@@ -724,28 +724,23 @@ body {
 }
 .pw-head-qty {
   grid-column: 2; justify-self: end;
-  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  display: flex; align-items: center; gap: 1px; white-space: nowrap;
 }
-.pw-qty-label {
-  color: var(--ink-soft); font-family: "Segoe UI", Arial, sans-serif;
-  font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
-}
-/* The amount reads like the Necesitas values below: same voice, same right edge. */
-.pw-qty { display: flex; align-items: center; justify-content: flex-end; gap: 1px; width: 132px; }
+/* Same box as the Tienes field, sitting in the Necesitas column. */
 .pw-step {
-  width: 22px; height: 26px; border: 0; border-radius: 6px; background: transparent;
-  color: var(--ink-soft); font-size: 15px; line-height: 1; cursor: pointer;
+  width: 20px; height: 26px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--ink-soft); font-size: 14px; line-height: 1; cursor: pointer;
 }
 .pw-step:hover { background: rgba(90, 70, 45, .08); color: var(--ink); }
-.pw-qty input {
-  flex: 0 0 40px; width: 40px; min-width: 0; height: 26px; padding: 0; border: 0; background: transparent;
-  text-align: right; outline: none; color: var(--ink);
-  font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; font-weight: 600;
-  font-variant-numeric: tabular-nums;
+.pw-head-qty input {
+  width: 88px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--card); color: var(--ink); text-align: right; outline: none;
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; font-variant-numeric: tabular-nums;
   -moz-appearance: textfield; appearance: textfield;
 }
-.pw-qty input::-webkit-outer-spin-button,
-.pw-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pw-head-qty input:focus { border-color: var(--accent-2); box-shadow: 0 0 0 2px rgba(74, 124, 89, .15); }
+.pw-head-qty input::-webkit-outer-spin-button,
+.pw-head-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
 .pw-help {
   margin: 10px 0 12px; color: var(--ink-soft);
@@ -756,7 +751,7 @@ body {
    any depth; depth is shown by indentation, not by shifting the cells. */
 .pw-cols, .pw-row-main {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 132px 88px 76px;
+  grid-template-columns: minmax(0, 1fr) 88px 88px 76px;
   gap: 8px; align-items: center;
 }
 .pw-cols {
@@ -881,7 +876,7 @@ body {
   .pw-detail { overflow: visible; padding: 14px 14px 28px; }
   .pw-head { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 0 0 12px; }
   .pw-head-name { padding-right: 0; }
-  .pw-head-qty { width: 100%; justify-content: space-between; }
+  .pw-head-qty { width: auto; }
   .pw-cols { display: none; }
   .pw-row-main { grid-template-columns: minmax(0, 1fr) 46px 60px 46px; gap: 6px; padding: 6px 4px; }
   .pw-row-name { padding-left: calc(var(--depth, 0) * 14px + 2px); }

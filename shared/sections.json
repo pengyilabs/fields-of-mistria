@@ -1,0 +1,82 @@
+{
+  "$comment": "Site registry. Owned by shared/ (see shared/AGENTS.md). The root build reads it to build and link every section; every folder in sections/ must appear here exactly once. Adding or renaming a section is a deliberate PR against shared/, never a side effect of a page fix.",
+  "site": {
+    "name": "Pengyi Labs",
+    "lang": "es",
+    "fallbackUrl": "https://pengyilabs.netlify.app",
+    "title": "Pengyi Labs — juegos, investigación y proyectos",
+    "description": "Herramientas de juegos, investigación y proyectos de Pengyi Labs."
+  },
+  "sections": [
+    {
+      "id": "gaming",
+      "path": "sections/gaming",
+      "basePath": "/gaming",
+      "status": "live",
+      "name": {
+        "es": "Gaming",
+        "en": "Gaming"
+      },
+      "tagline": {
+        "es": "Recetas, regalos y calculadoras para los juegos que juego.",
+        "en": "Recipes, gifts and calculators for the games I play."
+      },
+      "legacy": [
+        {
+          "from": "/games",
+          "to": "/gaming/games/"
+        },
+        {
+          "from": "/games/*",
+          "to": "/gaming/games/:splat"
+        }
+      ],
+      "cssScope": "#s-gaming"
+    },
+    {
+      "id": "phd",
+      "path": "sections/phd",
+      "basePath": "/phd",
+      "status": "placeholder",
+      "name": {
+        "es": "PhD",
+        "en": "PhD"
+      },
+      "tagline": {
+        "es": "Investigación: publicaciones, proyectos y notas de trabajo.",
+        "en": "Research: publications, projects and working notes."
+      },
+      "cssScope": "#phd-root"
+    },
+    {
+      "id": "china-ai",
+      "path": "sections/china-ai",
+      "basePath": "/china-ai",
+      "status": "placeholder",
+      "name": {
+        "es": "IA en China",
+        "en": "AI in China"
+      },
+      "tagline": {
+        "es": "Inteligencia artificial en China, en español.",
+        "en": "Artificial intelligence in China, written in Spanish."
+      },
+      "cssScope": "#china-ai-root"
+    },
+    {
+      "id": "work",
+      "path": "sections/work",
+      "basePath": "/work",
+      "status": "placeholder",
+      "name": {
+        "es": "Trabajo",
+        "en": "Work"
+      },
+      "tagline": {
+        "es": "Proyectos y aplicaciones anteriores.",
+        "en": "Past projects and apps."
+      },
+      "cssScope": "#work-root"
+    }
+  ]
+}

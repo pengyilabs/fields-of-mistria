@@ -19,12 +19,14 @@
   <meta name="twitter:description" content="Recetas, ingredientes y regalos de Campos de Mistria.">
   <meta name="twitter:image" content="/og.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="__BASE__/styles.css">
 </head>
 <body>
+  <!-- Section root: every selector in /styles.css is scoped to #s-gaming. -->
+  <div id="s-gaming">
   <div class="app-shell">
     <nav class="topbar" id="topbar">
-      <a class="tb-brand" id="tb-home" href="/" title="Pengyi Labs" aria-label="Pengyi Labs">
+      <a class="tb-brand" id="tb-home" href="__BASE__/" title="Pengyi Labs" aria-label="Pengyi Labs">
         <span class="tb-logo" aria-hidden="true">🎮</span>
       </a>
 
@@ -54,7 +56,7 @@
             <input id="games-search" type="search" placeholder="Search games…" autocomplete="off" aria-label="Search games">
           </div>
           <div class="mega-list" id="mega-list"></div>
-          <a class="mega-all" id="mega-all" href="/games/">Browse all games →</a>
+          <a class="mega-all" id="mega-all" href="__BASE__/games/">Browse all games →</a>
         </div>
       </div>
     </nav>
@@ -143,7 +145,8 @@
       <div class="gift-modal-body" id="gift-modal-body"></div>
     </div>
   </div>
+  </div><!-- /#s-gaming -->
 
-  <script src="/app.js"></script>
+  <script src="__BASE__/app.js"></script>
 </body>
 </html>

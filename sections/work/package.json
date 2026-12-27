@@ -1,0 +1,9 @@
+{
+  "name": "@pengyilabs/section-work",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Proyectos y aplicaciones anteriores.",
+  "scripts": {
+    "build": "node build.js"
+  }
+}

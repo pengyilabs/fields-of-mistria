@@ -1,38 +1,26 @@
-// Build the static site into dist/: prerender every route to real HTML,
-// generate sitemap.xml / robots.txt / 404.html, and copy the assets.
-// Real URLs are derived from the deploy's own address, so renaming the Netlify
-// site or pointing a custom domain at it needs no code change.
+// Root build: compiles every section listed in shared/sections.json into
+// dist/<section>/ and writes the site-level files that no single section can own
+// (the index at /, 404, robots.txt, sitemap.xml, legacy redirects).
+//
+// Netlify runs `npm run build:dist` (netlify.toml) and publishes dist/.
+// A section that fails its build fails this script: the deploy is blocked on
+// purpose. Do not work around it by skipping sections or editing Netlify.
 const fs = require('fs');
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 const ROOT = __dirname;
 const DIST = path.join(ROOT, 'dist');
+const BUILD = path.join(ROOT, '.build');
 
-const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.json'), 'utf8'));
-const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data.json'), 'utf8'));
-const gifts = JSON.parse(fs.readFileSync(path.join(ROOT, 'gifts-data.json'), 'utf8'));
-const pw = JSON.parse(fs.readFileSync(path.join(ROOT, 'palworld-data.json'), 'utf8'));
-const pwIcons = JSON.parse(fs.readFileSync(path.join(ROOT, 'palworld-icons.json'), 'utf8'));
-const tr = JSON.parse(fs.readFileSync(path.join(ROOT, 'translations.json'), 'utf8'));
-const template = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const registry = JSON.parse(fs.readFileSync(path.join(ROOT, 'shared', 'sections.json'), 'utf8'));
+const site = registry.site;
+const LANG = site.lang || 'es';
+const SITE_NAME = site.name;
+const BASE = (process.env.URL || process.env.DEPLOY_PRIME_URL || site.fallbackUrl || '').replace(/\/+$/, '');
 
-const BASE = (process.env.URL || process.env.DEPLOY_PRIME_URL || site.site.fallbackUrl || '').replace(/\/+$/, '');
-const LANG = site.site.lang || 'es';
-const SITE_NAME = pick(site.site.name);
-const OG_IMAGE = site.site.ogImage || '/og.png';
-
-const GAMES = site.games;
-const CATEGORIES = site.categories;
-const GTIERS = [
-  { key: 'love', cls: 'love' },
-  { key: 'like', cls: 'like' },
-  { key: 'hate', cls: 'hate' },
-];
-
-/* ---------- helpers ---------- */
-
-function pick(obj) {
-  return (obj && (obj[LANG] || obj.en)) || '';
+function pick(value) {
+  return (value && (value[LANG] || value.en)) || '';
 }
 
 function esc(s) {
@@ -41,696 +29,223 @@ function esc(s) {
   ));
 }
 
-function stripHTML(s) {
-  return String(s ?? '').replace(/<[^>]*>/g, '').replace(/\[\[[^\]]*\]\]/g, '').trim();
+function fail(message) {
+  console.error(`\n✖ ${message}`);
+  process.exit(1);
 }
 
-function t(key) {
-  return (tr[LANG] && tr[LANG].ui && tr[LANG].ui[key]) || key;
-}
+/* ---------- sections ---------- */
 
-function tRecipe(name) {
-  return (tr[LANG] && tr[LANG].recipes && tr[LANG].recipes[name]) || name;
-}
+fs.rmSync(DIST, { recursive: true, force: true });
+fs.rmSync(BUILD, { recursive: true, force: true });
+fs.mkdirSync(DIST, { recursive: true });
+fs.mkdirSync(BUILD, { recursive: true });
 
-function tIng(name) {
-  return (tr[LANG] && tr[LANG].ingredients && tr[LANG].ingredients[name]) || name;
-}
+const built = [];
 
-function tCat(name) {
-  return (tr[LANG] && tr[LANG].categories && tr[LANG].categories[name]) || name;
-}
+for (const section of registry.sections) {
+  const dir = path.join(ROOT, section.path);
+  const outDir = path.join(DIST, section.id);
+  const manifest = path.join(BUILD, `${section.id}.json`);
+  const buildScript = path.join(dir, 'build.js');
 
-function tSub(name) {
-  return (tr[LANG] && tr[LANG].subcategories && tr[LANG].subcategories[name]) || name;
-}
+  if (!section.id || !section.path || !section.basePath) fail(`section entry is incomplete: ${JSON.stringify(section)}`);
+  if (section.basePath !== `/${section.id}`) fail(`section "${section.id}": basePath must be /${section.id}, got ${section.basePath}`);
+  if (!fs.existsSync(buildScript)) fail(`section "${section.id}": ${section.path}/build.js is missing`);
 
-// Gift names reuse the recipe/ingredient translations when they exist.
-function tItem(name) {
-  const inRecipes = tr[LANG] && tr[LANG].recipes && tr[LANG].recipes[name];
-  if (inRecipes) return inRecipes;
-  const inIng = tr[LANG] && tr[LANG].ingredients && tr[LANG].ingredients[name];
-  return inIng || name;
-}
+  console.log(`\n▶ ${section.id} → ${section.basePath}`);
+  const result = spawnSync(process.execPath, [buildScript], {
+    cwd: dir,
+    stdio: 'inherit',
+    env: {
+      ...process.env,
+      SECTION_OUT_DIR: outDir,
+      SECTION_BASE_PATH: section.basePath,
+      SECTION_MANIFEST: manifest,
+    },
+  });
 
-// Every page lives at a nested path, so asset URLs must be root-relative.
-function assetUrl(src) {
-  const s = String(src || '');
-  if (!s || /^(https?:)?\/\//.test(s) || s.startsWith('data:')) return s;
-  return s.startsWith('/') ? s : '/' + s;
-}
-
-function normalizeAssets(value) {
-  if (Array.isArray(value)) return value.map(normalizeAssets);
-  if (value && typeof value === 'object') {
-    const out = {};
-    for (const key of Object.keys(value)) out[key] = normalizeAssets(value[key]);
-    return out;
+  if (result.status !== 0) {
+    fail(`section "${section.id}" failed. The whole deploy is blocked until it builds again (see AGENTS.md).`);
   }
-  if (typeof value === 'string' && value.startsWith('images/')) return '/' + value;
-  return value;
+  if (!fs.existsSync(path.join(outDir, 'index.html'))) {
+    fail(`section "${section.id}" produced no index.html in ${path.relative(ROOT, outDir)}/`);
+  }
+  if (!fs.existsSync(manifest)) fail(`section "${section.id}" wrote no build manifest`);
+
+  const pages = JSON.parse(fs.readFileSync(manifest, 'utf8')).pages || [];
+  for (const page of pages) {
+    const insideSection = page.loc === section.basePath || page.loc.startsWith(`${section.basePath}/`);
+    if (!page.loc || !insideSection) {
+      fail(`section "${section.id}": sitemap entry "${page.loc}" is outside ${section.basePath}`);
+    }
+  }
+  built.push({ section, pages });
 }
 
-function subtag(html, id, inner) {
-  const re = new RegExp('<(div|aside|section)([^>]*id="' + id + '"[^>]*)></\\1>');
-  if (!re.test(html)) throw new Error(`Template is missing an empty <div/aside/section id="${id}">`);
-  return html.replace(re, `<$1$2>${inner}</$1>`);
+/* ---------- site assets owned by shared/ ---------- */
+
+const ogSource = path.join(ROOT, 'shared', 'assets', 'og.png');
+if (fs.existsSync(ogSource)) {
+  fs.copyFileSync(ogSource, path.join(DIST, 'og.png'));
+} else {
+  console.warn('WARN: shared/assets/og.png is missing (social previews will have no image)');
 }
 
-function showSection(html, id) {
-  const re = new RegExp('(<section id="' + id + '"[^>]*?) hidden([^>]*>)');
-  return re.test(html) ? html.replace(re, '$1$2') : html;
-}
+/* ---------- index ---------- */
 
-function replaceOnce(html, from, to, label) {
-  if (!html.includes(from)) throw new Error('Template marker missing: ' + label);
-  return html.replace(from, to);
-}
-
-function gameUrl(game, toolId) {
-  const tool = game.tools.find((x) => x.id === toolId) || game.tools[0];
-  return `/games/${game.id}/${tool.id}/`;
-}
-
-/* ---------- markup (mirrors app.js) ---------- */
-
-const CATORDER = [];
-data.forEach((r) => { if (!CATORDER.includes(r.category)) CATORDER.push(r.category); });
-
-function chipHTML(i) {
-  const name = tIng(i.name);
-  return `<span class="chip" data-ing="${esc(i.name.toLowerCase())}" title="${esc(name)}">
-    <img src="${esc(assetUrl(i.img))}" alt="">${esc(name)}<b class="qty">×${i.qty}</b>
-  </span>`;
-}
-
-function cardHTML(r) {
-  const name = tRecipe(r.name);
-  const sub = r.subcategory ? tSub(r.subcategory) : '';
-  const meta = [r.sell]
-    .filter(Boolean)
-    .map((x) => `<span class="pill">💰 <b>${esc(x)}</b></span>`)
-    .concat(r.time ? [`<span class="pill">⏱ ${esc(r.time)}</span>`] : []);
-  return `<article class="card" data-name="${esc(r.name.toLowerCase())}">
-    <div class="card-top">
-      ${sub ? `<span class="sub-badge">${esc(sub)}</span>` : ''}
-      <img class="recipe" src="${esc(assetUrl(r.image))}" alt="${esc(name)}" loading="lazy">
-    </div>
-    <div class="card-body">
-      <h3>${esc(name)}</h3>
-      <div class="chips">${r.ingredients.map(chipHTML).join('')}</div>
-      <div class="card-meta">${meta.join('')}</div>
-    </div>
-  </article>`;
-}
-
-function recipesHTML() {
-  const byCat = {};
-  data.forEach((r) => { (byCat[r.category] = byCat[r.category] || []).push(r); });
-  return CATORDER.filter((c) => byCat[c]).map((c) => (
-    `<div class="category"><h2>${esc(tCat(c))} <span class="count">${byCat[c].length}</span></h2>
-      <div class="recipe-grid">${byCat[c].map(cardHTML).join('')}</div></div>`
-  )).join('');
-}
-
-function gameCardHTML(game) {
-  const tools = game.tools.map((tool) => {
-    const label = tool.labelKey ? t(tool.labelKey) : pick(tool.title);
-    return `<a class="gc-tool" href="${gameUrl(game, tool.id)}" data-game="${esc(game.id)}" data-tool="${esc(tool.id)}">
-      <span class="gc-tool-icon" aria-hidden="true">${tool.icon}</span>
-      <span>${esc(label)}</span>
-    </a>`;
-  }).join('');
-  return `<article class="game-card">
-    <div class="gc-head">
-      <span class="gc-icon" aria-hidden="true">${game.icon}</span>
-      <div class="gc-meta">
-        <h3>${esc(pick(game.name))}</h3>
-        <p class="gc-tag">${esc(pick(game.tagline))}</p>
-      </div>
-    </div>
-    <div class="gc-tools">${tools}</div>
-  </article>`;
-}
-
-function gamesInCategory(id) {
-  return GAMES.filter((g) => g.category === id);
-}
-
-function homeHTML() {
-  return CATEGORIES.map((cat) => {
-    const games = gamesInCategory(cat.id);
-    if (!games.length) return '';
-    return `<section class="home-group">
-      <div class="home-group-head">
-        <h2 class="home-cat">${esc(pick(cat.name))}</h2>
-        <a class="home-cat-link" href="/games/category/${esc(cat.id)}/" data-category="${esc(cat.id)}">${esc(pick(site.nav.viewAll))} →</a>
-      </div>
-      <div class="game-grid">${games.map(gameCardHTML).join('')}</div>
-    </section>`;
-  }).join('');
-}
-
-function directoryHTML() {
-  return `<div class="game-grid">${GAMES.map(gameCardHTML).join('')}</div>`;
-}
-
-function megaHTML() {
-  return CATEGORIES.map((cat) => {
-    const games = gamesInCategory(cat.id);
-    if (!games.length) return '';
-    return `<section class="mega-group">
-      <div class="mega-group-head">
-        <span class="mega-group-name">${esc(pick(cat.name))}</span>
-        <a class="mega-cat" href="/games/category/${esc(cat.id)}/" data-category="${esc(cat.id)}">${esc(pick(site.nav.viewAll))}</a>
-      </div>
-      ${games.map((g) => {
-        const tools = g.tools.map((tool) => (tool.labelKey ? t(tool.labelKey) : pick(tool.title))).join(' · ');
-        return `<a class="mega-game" href="${gameUrl(g)}" data-game="${esc(g.id)}">
-          <span class="mg-icon" aria-hidden="true">${g.icon}</span>
-          <span class="mg-meta">
-            <span class="mg-name">${esc(pick(g.name))}</span>
-            <span class="mg-tools">${esc(tools)}</span>
+function sectionCard({ section }) {
+  const soon = section.status !== 'live';
+  return `      <li class="card">
+        <a class="card-link" href="${esc(section.basePath)}/">
+          <span class="card-head">
+            <span class="card-name">${esc(pick(section.name))}</span>
+            <span class="badge${soon ? ' badge-soon' : ''}">${soon ? 'En construcción' : 'Publicado'}</span>
           </span>
-        </a>`;
-      }).join('')}
-    </section>`;
-  }).join('');
+          <span class="card-tagline">${esc(pick(section.tagline))}</span>
+          <span class="card-path">${esc(section.basePath)}/</span>
+        </a>
+      </li>`;
 }
 
-function toolMenuHTML(game, activeToolId) {
-  return game.tools.map((tool) => {
-    const name = tool.labelKey ? t(tool.labelKey) : pick(tool.title);
-    const active = tool.id === activeToolId;
-    return `<a class="tool-opt${active ? ' active' : ''}" href="${gameUrl(game, tool.id)}" data-page="${esc(tool.id)}"${active ? ' aria-current="page"' : ''}>
-      <span class="tool-opt-icon" aria-hidden="true">${tool.icon}</span>
-      <span class="tool-opt-name">${esc(name)}</span>
-      ${active ? '<span class="tool-opt-check" aria-hidden="true">✓</span>' : ''}
-    </a>`;
-  }).join('');
-}
+const indexHTML = `<!DOCTYPE html>
+<html lang="${esc(LANG)}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${esc(site.title)}</title>
+  <meta name="description" content="${esc(site.description)}">
+  <link rel="canonical" href="${esc(BASE)}/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="${esc(SITE_NAME)}">
+  <meta property="og:title" content="${esc(site.title)}">
+  <meta property="og:description" content="${esc(site.description)}">
+  <meta property="og:url" content="${esc(BASE)}/">
+  <meta property="og:image" content="${esc(BASE)}/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(site.title)}">
+  <meta name="twitter:description" content="${esc(site.description)}">
+  <meta name="twitter:image" content="${esc(BASE)}/og.png">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: #fbfaf7;
+      color: #1f1d1a;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .index { max-width: 760px; margin: 0 auto; padding: 72px 24px 56px; }
+    .index h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: -0.02em; }
+    .index .lede { margin: 0 0 40px; color: #5d5852; font-size: 16px; }
+    .sections { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+    .card { margin: 0; }
+    .card-link {
+      display: block; padding: 20px 22px; border: 1px solid #e7e2d9; border-radius: 14px;
+      background: #fff; color: inherit; text-decoration: none;
+      transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+    }
+    .card-link:hover, .card-link:focus-visible {
+      border-color: #b8ab97; box-shadow: 0 8px 24px -16px rgba(60, 40, 10, .5);
+      transform: translateY(-1px); outline: none;
+    }
+    .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .card-name { font-size: 18px; font-weight: 650; }
+    .badge {
+      font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+      color: #2f6b4a; background: #eaf3ed; border-radius: 99px; padding: 3px 9px; white-space: nowrap;
+    }
+    .badge-soon { color: #7a6a52; background: #f3eee4; }
+    .card-tagline { display: block; margin-top: 6px; color: #55504a; font-size: 14.5px; }
+    .card-path { display: block; margin-top: 10px; color: #8b857c; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
+    .index footer { margin-top: 44px; color: #8b857c; font-size: 13px; border-top: 1px solid #eee9e0; padding-top: 18px; }
+    @media (max-width: 480px) { .index { padding-top: 48px; } .index h1 { font-size: 26px; } }
+  </style>
+</head>
+<body>
+  <div class="index">
+    <h1>${esc(SITE_NAME)}</h1>
+    <p class="lede">${esc(site.description)}</p>
+    <ul class="sections">
+${built.map(sectionCard).join('\n')}
+    </ul>
+    <footer>Secciones independientes, un solo sitio.</footer>
+  </div>
+</body>
+</html>
+`;
 
-/* ---------- gifts ---------- */
-
-function giftItemsFor(char, tier) {
-  return (gifts.gifts[char] && gifts.gifts[char][tier]) || [];
-}
-
-function firstGiftFor(char) {
-  for (const gt of GTIERS) {
-    const items = giftItemsFor(char, gt.key);
-    if (items.length) return items[0];
-  }
-  return null;
-}
-
-function defaultCharacter() {
-  return gifts.characters.find((c) => c.romanceable) || gifts.characters[0];
-}
-
-function charRailHTML(charName) {
-  const chars = [...gifts.characters].sort((a, b) => a.name.localeCompare(b.name));
-  return chars.map((c) => (
-    `<button class="char-thumb ${c.name === charName ? 'active' : ''}" data-char="${esc(c.name)}" data-name="${esc(c.name)}" title="${esc(c.name)}">
-      <img src="${esc(assetUrl(c.portrait))}" alt="${esc(c.name)}" loading="lazy">${c.romanceable ? '<span class="rom-dot" title=""></span>' : ''}
-      <span class="char-label">${esc(c.name)}</span>
-    </button>`
-  )).join('');
-}
-
-function charHeadHTML(c) {
-  const badge = c.romanceable ? `<span class="rom-badge">♡ ${esc(t('gifts_romanceable_badge'))}</span>` : '';
-  const birth = c.birth ? stripHTML(c.birth) : '';
-  const birthLine = birth ? `<span class="ch-birth">🎂 ${esc(t('gifts_birthday'))}: ${esc(birth)}</span>` : '';
-  return `<div class="port"><img src="${esc(assetUrl(c.portrait))}" alt="${esc(c.name)}"></div>
-    <div class="ch-meta">
-      <h2>${esc(c.name)} ${badge}</h2>
-      <div class="ch-details">
-        ${c.occupation ? `<span class="occ">${esc(c.occupation)}</span>` : ''}
-        ${birthLine}
-      </div>
-    </div>`;
-}
-
-function giftGroupsHTML(charName, selected) {
-  const none = t('gifts_none') || 'None';
-  return GTIERS.map((gt) => {
-    const items = giftItemsFor(charName, gt.key);
-    const tiles = items.length
-      ? items.map((name) => {
-          const it = gifts.items[name];
-          const icon = it && it.icon
-            ? `<img src="${esc(assetUrl(it.icon))}" alt="">`
-            : '<span class="no-img">?</span>';
-          return `<button class="gift-item${selected === name ? ' selected' : ''}" data-item="${esc(name)}" title="${esc(tItem(name))}">
-            ${icon}<span class="g-name">${esc(tItem(name))}</span>
-          </button>`;
-        }).join('')
-      : `<p class="tagline" style="margin:0;color:var(--ink-soft);font-family:'Segoe UI',Arial,sans-serif;font-size:13px">— ${esc(none)} —</p>`;
-    return `<section class="gift-group ${gt.cls}">
-      <h3><span class="glabel">${esc(t('gifts_' + gt.key))}</span><span class="gcount">${items.length}</span></h3>
-      <div class="gift-grid">${tiles}</div>
-    </section>`;
-  }).join('');
-}
-
-function giftDetailHTML(itemName) {
-  const it = gifts.items[itemName] || {};
-  const tier = GTIERS.find((gt) => giftItemsFor(defaultCharacter().name, gt.key).includes(itemName));
-  const icon = it.icon ? `<img src="${esc(assetUrl(it.icon))}" alt="">` : '<span style="opacity:.4">?</span>';
-  const recipe = data.find((r) => r.name.toLowerCase() === String(itemName).toLowerCase());
-  let ingredientsHTML = '';
-  if (recipe && recipe.ingredients.length) {
-    const rows = recipe.ingredients.map((i) => `<div class="id-ing-row">
-        <img class="id-ing-img" src="${esc(assetUrl(i.img))}" alt="">
-        <span class="id-ing-name">${esc(tIng(i.name))}</span>
-        <span class="id-ing-qty">×${i.qty}</span>
-      </div>`).join('');
-    ingredientsHTML = `<div class="id-recipe-ings">
-        <div class="id-recipe-ings-header">${esc(t('gifts_ingredients'))}</div>
-        <div class="id-recipe-ings-list">${rows}</div>
-      </div>`;
-  }
-  return `<div class="id-top">
-      <div class="id-icon">${icon}</div>
-      <div>
-        <div class="id-name">${esc(tItem(itemName))}</div>
-        ${tier ? `<span class="id-tier ${tier.cls}">${esc(t('gifts_' + tier.key))}</span>` : ''}
-      </div>
-    </div>
-    ${it.desc ? `<p class="id-desc">${esc(it.desc)}</p>` : ''}
-    ${ingredientsHTML}`;
-}
-
-/* ---------- palworld calculator ---------- */
-
-const PW_ICONS = {
-  material: '⛏', ingredient: '🌿', food: '🍖', consumable: '🧪', weapon: '⚔️',
-  armor: '🛡️', accessory: '💍', sphere: '🔮', sphere_module: '⚙️', ammo: '🎯',
-  pal_gear: '🔧', glider: '🪂', enhancement: '✨', skill_fruit: '🍎',
-  structure: '🏠', key: '🗝️', pal_egg: '🥚', blueprint: '📜',
-};
-
-function pwNum(n) {
-  return Number(n || 0).toLocaleString(LANG === 'en' ? 'en-US' : 'es-ES');
-}
-
-function pwName(id) {
-  const it = pw.items[id];
-  if (!it) return String(id);
-  return (LANG === 'es' && pw.namesEs && pw.namesEs[id]) || it[0];
-}
-
-function pwCat(id) {
-  const it = pw.items[id];
-  return it ? it[1] : 'material';
-}
-
-function pwIcon(id) {
-  return PW_ICONS[pwCat(id)] || '•';
-}
-
-function pwIconHTML(id, wrapperClass) {
-  const src = pwIcons[id];
-  const inner = src
-    ? `<img src="${esc(assetUrl(src))}" alt="" loading="lazy" decoding="async">`
-    : `<span class="pw-emoji">${pwIcon(id)}</span>`;
-  return `<span class="${wrapperClass}" aria-hidden="true">${inner}</span>`;
-}
-
-function pwRecipe(id) {
-  return pw.recipes[id] || null;
-}
-
-// Stock is empty in the prerendered page, so every row starts at "have 0".
-function pwNode(id, need, depth, seen, stock) {
-  const owned = Math.max(0, Math.floor(Number(stock[id]) || 0));
-  const covered = Math.min(owned, need);
-  if (covered) stock[id] = owned - covered;
-  const left = need - covered;
-  const node = { id, need, covered, left, children: [] };
-  const rec = pwRecipe(id);
-  if (!rec || left <= 0 || depth >= 8 || seen.has(id)) return node;
-  const crafts = Math.ceil(left / (rec[0] || 1));
-  const guard = new Set(seen);
-  guard.add(id);
-  node.children = rec[1].map(([mid, q]) => pwNode(mid, q * crafts, depth + 1, guard, stock));
-  return node;
-}
-
-function pwRowHTML(node, path) {
-  const name = pwName(node.id);
-  const done = node.left === 0;
-  const depth = path.split('.').length - 1;
-  const hasKids = node.children.length > 0;
-  const open = hasKids && depth === 0;
-  const cls = 'pw-row' + (hasKids ? ' has-kids' : '');
-  const toggle = hasKids
-    ? `<button type="button" class="pw-toggle" aria-expanded="${open}"
-        aria-label="${esc(t('pw_toggle_sub'))}" title="${esc(t('pw_toggle_sub'))}">▸</button>`
-    : '<span class="pw-toggle is-empty" aria-hidden="true"></span>';
-  return `<li class="${cls}" style="--depth:${depth}">
-    <div class="pw-row-main">
-      <span class="pw-row-name">
-        ${toggle}
-        <input type="checkbox" class="pw-check" data-id="${esc(node.id)}" data-left="${node.left}"
-          aria-label="${esc(t('pw_have_all'))}: ${esc(name)}">
-        ${pwIconHTML(node.id, 'pw-row-icon')}
-        <span class="pw-row-label">${esc(name)}</span>
-      </span>
-      <span class="pw-row-num pw-row-need">${pwNum(node.need)}</span>
-      <label class="pw-have">
-        <span class="sr-only">${esc(t('pw_have'))}</span>
-        <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0"
-          value="" data-id="${esc(node.id)}" data-path="${path}"
-          aria-label="${esc(t('pw_have'))}: ${esc(name)}">
-      </label>
-      <span class="pw-row-num pw-row-left${done ? ' is-zero' : ''}">${done
-        ? `<span class="pw-done-mark" title="${esc(t('pw_done'))}">✓</span>`
-        : pwNum(node.left)}</span>
-    </div>
-    ${hasKids
-      ? `<div class="pw-branch${open ? ' is-open' : ''}" data-path="${path}">
-          <ul class="pw-rows pw-sub">${node.children.map((c, i) => pwRowHTML(c, path + '.' + i)).join('')}</ul>
-        </div>`
-      : ''}
-  </li>`;
-}
-
-function pwListHTML() {
-  const ids = Object.keys(pw.recipes)
-    .sort((a, b) => pwName(a).localeCompare(pwName(b), LANG));
-  return ids.map((id) => `
-    <button type="button" class="pw-item" data-id="${esc(id)}">
-      ${pwIconHTML(id, 'pw-item-icon')}
-      <span class="pw-item-name">${esc(pwName(id))}</span>
-    </button>`).join('');
-}
-
-function pwDetailHTML(id) {
-  const rec = pwRecipe(id);
-  if (!rec) {
-    return `<div class="pw-empty">
-      <div class="pw-empty-icon" aria-hidden="true">🧮</div>
-      <h3>${esc(t('pw_hint_title'))}</h3>
-      <p>${esc(t('pw_hint'))}</p>
-    </div>`;
-  }
-  const qty = 1;
-  const root = pwNode(id, qty, 0, new Set(), {});
-  const yieldLine = rec[0] > 1 ? `<span class="pw-yield">×${rec[0]} ${esc(t('pw_yield'))}</span>` : '';
-
-  return `<article class="pw-recipe">
-    <header class="pw-head">
-      <div class="pw-head-name">
-        ${pwIconHTML(id, 'pw-target-icon')}
-        <div class="pw-head-titles">
-          <h3>${esc(pwName(id))}</h3>
-          ${yieldLine}
-        </div>
-      </div>
-      <div class="pw-head-qty">
-        <button type="button" class="pw-step" data-step="-1" aria-label="−">−</button>
-        <button type="button" class="pw-step" data-step="1" aria-label="+">+</button>
-        <input id="pw-qty" type="number" inputmode="numeric" min="1" max="9999" value="${qty}"
-          aria-label="${esc(t('pw_qty'))}">
-      </div>
-    </header>
-
-    <p class="pw-help">${esc(t('pw_have_help'))}</p>
-
-    <div class="pw-cols" aria-hidden="true">
-      <span class="pw-col-name">${esc(t('pw_col_item'))}</span>
-      <span class="pw-row-num pw-col-need">${esc(t('pw_need'))}</span>
-      <span class="pw-row-num pw-col-have">${esc(t('pw_have'))}</span>
-      <span class="pw-row-num pw-col-left">${esc(t('pw_left'))}</span>
-    </div>
-
-    <ul class="pw-rows">${root.children.map((n, i) => pwRowHTML(n, String(i))).join('')}</ul>
-
-    <footer class="pw-foot">
-      <button type="button" class="pw-reset" id="pw-reset" disabled>${esc(t('pw_clear_have'))}</button>
-    </footer>
-
-    <p class="pw-credit">${pick((GAMES.find((g) => g.id === 'palworld') || GAMES[0]).footer)}</p>
-  </article>`;
-}
-
-function defaultPwItem() {
-  if (pw.recipes.PalSphere) return 'PalSphere';
-  return Object.keys(pw.recipes).sort((a, b) => pwName(a).localeCompare(pwName(b)))[0] || null;
-}
-
-/* ---------- routes ---------- */
-
-const routes = [];
-
-routes.push({ kind: 'home', path: '/', file: 'index.html' });
-routes.push({ kind: 'directory', path: '/games/', file: 'games/index.html' });
-
-CATEGORIES.forEach((cat) => {
-  routes.push({
-    kind: 'category',
-    path: `/games/category/${cat.id}/`,
-    file: `games/category/${cat.id}/index.html`,
-    category: cat,
-  });
-});
-
-GAMES.forEach((game) => {
-  game.tools.forEach((tool) => {
-    routes.push({
-      kind: 'tool',
-      path: `/games/${game.id}/${tool.id}/`,
-      file: `games/${game.id}/${tool.id}/index.html`,
-      game,
-      tool,
-    });
-  });
-});
-
-function isIndexable(route) {
-  if (route.kind === 'category') return gamesInCategory(route.category.id).length >= 3;
-  if (route.kind === 'tool') return route.tool.status !== 'soon';
-  return true;
-}
-
-function routeTitle(route) {
-  if (route.kind === 'home') return pick(site.site.seoTitle) || pick(site.site.title);
-  if (route.kind === 'directory') return `${pick(site.nav.directory)} — ${pick(site.site.name)}`;
-  if (route.kind === 'category') return `${pick(route.category.name)} — ${pick(site.site.name)}`;
-  return `${pick(route.tool.title)} — ${pick(route.game.name)}`;
-}
-
-function routeDescription(route) {
-  if (route.kind === 'home' || route.kind === 'directory') return pick(site.site.tagline);
-  if (route.kind === 'category') {
-    const names = gamesInCategory(route.category.id).map((g) => pick(g.name)).join(', ');
-    return `${pick(site.site.tagline)} ${names}.`;
-  }
-  return route.tool.taglineKey ? t(route.tool.taglineKey) : pick(route.tool.tagline);
-}
-
-function crumbLabel(route) {
-  if (route.kind === 'tool') return pick(route.game.name);
-  if (route.kind === 'category') return pick(route.category.name);
-  return pick(site.nav.games);
-}
-
-function headingFor(route) {
-  if (route.kind === 'home') return pick(site.site.title);
-  if (route.kind === 'directory') return pick(site.nav.directory);
-  if (route.kind === 'category') return pick(route.category.name);
-  return `${pick(route.game.name)} › ${pick(route.tool.title)}`;
-}
-
-function headHTML(route) {
-  const title = routeTitle(route);
-  const description = routeDescription(route);
-  const url = BASE + route.path;
-  const image = BASE + OG_IMAGE;
-  const robots = isIndexable(route) ? '' : '  <meta name="robots" content="noindex, follow">\n';
-
-  return [
-    '  <meta charset="UTF-8">',
-    '  <meta name="viewport" content="width=device-width, initial-scale=1.0">',
-    `  <title>${esc(title)}</title>`,
-    `  <meta name="description" content="${esc(description)}">`,
-    `  <link rel="canonical" href="${esc(url)}">`,
-    robots + `  <meta property="og:type" content="website">`,
-    `  <meta property="og:site_name" content="${esc(SITE_NAME)}">`,
-    `  <meta property="og:title" content="${esc(title)}">`,
-    `  <meta property="og:description" content="${esc(description)}">`,
-    `  <meta property="og:url" content="${esc(url)}">`,
-    `  <meta property="og:image" content="${esc(image)}">`,
-    '  <meta property="og:image:width" content="1200">',
-    '  <meta property="og:image:height" content="630">',
-    `  <meta property="og:locale" content="${LANG === 'es' ? 'es_ES' : 'en_US'}">`,
-    '  <meta name="twitter:card" content="summary_large_image">',
-    `  <meta name="twitter:title" content="${esc(title)}">`,
-    `  <meta name="twitter:description" content="${esc(description)}">`,
-    `  <meta name="twitter:image" content="${esc(image)}">`,
-    '  <link rel="preconnect" href="https://fonts.googleapis.com">',
-    '  <link rel="stylesheet" href="/styles.css">',
-  ].join('\n');
-}
-
-function pageFor(route) {
-  let html = template;
-  html = html.replace(/<html lang="[^"]*">/, `<html lang="${LANG}">`);
-  html = html.replace(/<head>[\s\S]*?<\/head>/, `<head>\n${headHTML(route)}\n</head>`);
-
-  const isTool = route.kind === 'tool';
-  const game = route.game || GAMES[0];
-
-  // brand link (site name comes from site.json)
-  html = html.replace(/(<a class="tb-brand"[^>]*?)title="[^"]*" aria-label="[^"]*"/,
-    `$1title="${esc(SITE_NAME)}" aria-label="${esc(SITE_NAME)}"`);
-
-  // breadcrumb + page heading
-  html = replaceOnce(html, '<span id="games-btn-label">Games</span>',
-    `<span id="games-btn-label">${esc(crumbLabel(route))}</span>`, 'games label');
-  html = replaceOnce(html, '<h1 class="sr-only" id="page-h1">Game Tools</h1>',
-    `<h1 class="sr-only" id="page-h1">${esc(headingFor(route))}</h1>`, 'page h1');
-
-  html = replaceOnce(html, '<div class="mega-list" id="mega-list"></div>',
-    `<div class="mega-list" id="mega-list">${megaHTML()}</div>`, 'mega list');
-  html = replaceOnce(html, '<div class="tool-menu" id="tool-menu" hidden></div>',
-    `<div class="tool-menu" id="tool-menu" hidden>${toolMenuHTML(game, isTool ? route.tool.id : null)}</div>`, 'tool menu');
-
-  if (isTool) {
-    html = replaceOnce(html,
-      '<button class="tb-tool-btn" id="tools-toggle" aria-expanded="false" aria-controls="tool-menu" hidden>',
-      '<button class="tb-tool-btn" id="tools-toggle" aria-expanded="false" aria-controls="tool-menu">',
-      'tools toggle');
-    html = replaceOnce(html, '<span class="tb-tool-icon" id="tool-btn-icon" aria-hidden="true"></span>',
-      `<span class="tb-tool-icon" id="tool-btn-icon" aria-hidden="true">${route.tool.icon}</span>`, 'tool icon');
-    html = replaceOnce(html, '<span id="tool-btn-label">Tool</span>',
-      `<span id="tool-btn-label">${esc(route.tool.labelKey ? t(route.tool.labelKey) : pick(route.tool.title))}</span>`, 'tool label');
-    html = replaceOnce(html, '<span class="tb-sep" id="crumb-sep" aria-hidden="true" hidden>›</span>',
-      '<span class="tb-sep" id="crumb-sep" aria-hidden="true">›</span>', 'crumb separator');
-  }
-
-  // footer
-  const footer = route.kind === 'tool' ? pick(route.game.footer) : pick(site.site.footer);
-  html = html.replace(/<p id="footer-text">[\s\S]*?<\/p>/, `<p id="footer-text">${footer}</p>`);
-
-  // visible section + its prerendered content
-  if (route.kind === 'home') {
-    html = subtag(html, 'home-groups', homeHTML());
-  } else {
-    html = html.replace('<section id="page-home" class="page wrap">',
-      '<section id="page-home" class="page wrap hidden">');
-  }
-
-  if (route.kind === 'directory') {
-    html = showSection(html, 'page-games');
-    html = subtag(html, 'games-grid', directoryHTML());
-  } else if (route.kind === 'category') {
-    html = showSection(html, 'page-category');
-    html = subtag(html, 'category-games', gamesInCategory(route.category.id).map(gameCardHTML).join(''));
-  } else if (route.kind === 'tool' && route.tool.id === 'recipes') {
-    html = showSection(html, 'page-recipes');
-    html = subtag(html, 'foodlist', recipesHTML());
-  } else if (route.kind === 'tool' && route.tool.id === 'gifts') {
-    const char = defaultCharacter();
-    const selected = firstGiftFor(char.name);
-    html = html.replace('<body>', '<body class="gifts-mode">');
-    html = showSection(html, 'page-gifts');
-    html = subtag(html, 'char-rail', charRailHTML(char.name));
-    html = subtag(html, 'char-head', charHeadHTML(char));
-    html = subtag(html, 'gift-groups', giftGroupsHTML(char.name, selected));
-    html = subtag(html, 'item-detail', selected ? giftDetailHTML(selected) : '');
-  } else if (route.kind === 'tool' && route.game.id === 'palworld' && route.tool.id === 'calculator') {
-    html = html.replace('<body>', '<body class="pw-mode">');
-    html = showSection(html, 'page-palworld-calculator');
-    html = subtag(html, 'pw-list', pwListHTML());
-    html = subtag(html, 'pw-detail', pwDetailHTML(defaultPwItem()));
-  } else if (route.kind === 'tool') {
-    // placeholder tool pages keep their static "coming soon" panel
-    html = showSection(html, `page-${route.game.id}-${route.tool.id}`);
-  }
-
-  return html;
-}
+fs.writeFileSync(path.join(DIST, 'index.html'), indexHTML);
 
 /* ---------- 404 ---------- */
 
-function notFoundHTML() {
-  return `<!DOCTYPE html>
-<html lang="${LANG}">
+const notFoundHTML = `<!DOCTYPE html>
+<html lang="${esc(LANG)}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc('Página no encontrada — ' + SITE_NAME)}</title>
   <meta name="robots" content="noindex, follow">
-  <link rel="stylesheet" href="/styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: #fbfaf7; color: #1f1d1a; min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      display: grid; place-items: center; padding: 24px;
+    }
+    .box { max-width: 460px; text-align: center; }
+    .box p { color: #5d5852; }
+    .box a { color: #2f6b4a; font-weight: 600; }
+    .box ul { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 8px; }
+  </style>
 </head>
 <body>
-  <div class="app-shell">
-    <main class="main">
-      <section class="page wrap">
-        <div class="tool-empty">
-          <div class="te-icon" aria-hidden="true">🧭</div>
-          <h1 style="margin:12px 0 8px;font-size:26px">Página no encontrada</h1>
-          <p>La página que buscas no existe o se ha movido.</p>
-          <p style="margin-top:18px">
-            <a href="/" style="color:var(--accent-2);font-weight:600">Inicio</a>
-            &nbsp;·&nbsp;
-            <a href="/games/" style="color:var(--accent-2);font-weight:600">Todos los juegos</a>
-          </p>
-        </div>
-      </section>
-    </main>
+  <div class="box">
+    <h1>Página no encontrada</h1>
+    <p>La página que buscas no existe o se ha movido.</p>
+    <ul>
+${built.map(({ section }) => `      <li><a href="${esc(section.basePath)}/">${esc(pick(section.name))}</a></li>`).join('\n')}
+      <li><a href="/">Inicio</a></li>
+    </ul>
   </div>
 </body>
 </html>
 `;
-}
 
-/* ---------- write ---------- */
+fs.writeFileSync(path.join(DIST, '404.html'), notFoundHTML);
 
-fs.rmSync(DIST, { recursive: true, force: true });
-fs.mkdirSync(DIST, { recursive: true });
+/* ---------- sitemap + robots ---------- */
 
-for (const route of routes) {
-  const file = path.join(DIST, route.file);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, pageFor(route));
-}
+const urls = [
+  { loc: '/', lastmod: new Date().toISOString().slice(0, 10) },
+  ...built.flatMap(({ pages }) => pages),
+].map(({ loc, lastmod }) => `  <url>\n    <loc>${esc(BASE + loc)}</loc>\n    <lastmod>${esc(lastmod || new Date().toISOString().slice(0, 10))}</lastmod>\n  </url>`);
 
-fs.writeFileSync(path.join(DIST, '404.html'), notFoundHTML());
-
-// sitemap: only pages we actually want indexed
-const today = new Date().toISOString().slice(0, 10);
-const urls = routes
-  .filter(isIndexable)
-  .map((route) => `  <url>\n    <loc>${esc(BASE + route.path)}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`)
-  .join('\n');
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
 
 fs.writeFileSync(path.join(DIST, 'robots.txt'),
   `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 
-// assets
-for (const file of ['app.js', 'styles.css', 'translations.json', 'site.json']) {
-  fs.copyFileSync(path.join(ROOT, file), path.join(DIST, file));
+/* ---------- legacy redirects ----------
+   Sections that used to live at the site root keep their old URLs working.
+   Declared in shared/sections.json; served from the publish folder, so no
+   Netlify project setting is involved. */
+
+const redirects = [];
+for (const section of registry.sections) {
+  for (const rule of section.legacy || []) {
+    redirects.push(`${rule.from}  ${rule.to}  301`);
+  }
 }
-fs.writeFileSync(path.join(DIST, 'data.json'), JSON.stringify(normalizeAssets(data)));
-fs.writeFileSync(path.join(DIST, 'gifts-data.json'), JSON.stringify(normalizeAssets(gifts)));
-fs.writeFileSync(path.join(DIST, 'palworld-data.json'), JSON.stringify(pw));
-fs.writeFileSync(path.join(DIST, 'palworld-icons.json'), JSON.stringify(pwIcons));
-if (fs.existsSync(path.join(ROOT, 'og.png'))) {
-  fs.copyFileSync(path.join(ROOT, 'og.png'), path.join(DIST, 'og.png'));
-} else {
-  console.warn('WARN: og.png is missing (social previews will have no image)');
+if (redirects.length) {
+  fs.writeFileSync(path.join(DIST, '_redirects'), redirects.join('\n') + '\n');
 }
 
-const images = path.join(ROOT, 'images');
-if (fs.existsSync(images)) {
-  fs.cpSync(images, path.join(DIST, 'images'), { recursive: true });
-}
+/* ---------- summary ---------- */
 
-const indexable = routes.filter(isIndexable).length;
-console.log(`dist ready: ${routes.length} pages (${indexable} indexable) · ${BASE} · lang=${LANG}`);
+const indexable = urls.length;
+console.log(`\n✔ site ready: ${built.length} sections · ${indexable} indexable URLs · ${BASE} · lang=${LANG}`);
+console.log(`  ${built.map(({ section }) => section.basePath).join('  ')}`);

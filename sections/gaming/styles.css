@@ -1,0 +1,798 @@
+/* Section scope: content selectors are prefixed with #s-gaming.
+   The document reset (html/body margin, box-sizing, scrollbars) stays global on
+   purpose: it can only ever reach this section's own HTML documents.
+   Prefix new selectors with #s-gaming when editing. */
+
+#s-gaming {
+  --bg: #f7f1e7;
+  --bg-soft: #efe6d6;
+  --card: #ffffff;
+  --ink: #3a2f26;
+  --ink-soft: #7a6a58;
+  --accent: #8c5a2b;
+  --accent-2: #4a7c59;
+  --line: #e4d8c4;
+  --love: #c25b6a;
+  --like: #4a7c59;
+  --hate: #6b6b85;
+  --shadow: 0 1px 2px rgba(60,40,10,.06), 0 6px 18px -8px rgba(60,40,10,.18);
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+/* ---- scrollbar: thin, styled, auto-hide on Windows ---- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(60,40,10,.18); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(60,40,10,.32); }
+* { scrollbar-width: thin; scrollbar-color: rgba(60,40,10,.18) transparent; }
+html, body { margin: 0; padding: 0; }
+#s-gaming {
+  background:
+    radial-gradient(1200px 500px at 15% -8%, #f3e4c8 0%, rgba(0,0,0,0) 55%),
+    radial-gradient(1000px 460px at 90% 0%, #dce8d8 0%, rgba(0,0,0,0) 55%),
+    var(--bg);
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.45;
+  min-height: 100vh;
+}
+#s-gaming .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+#s-gaming .main {
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0;
+}
+#s-gaming .page { flex: 1 1 auto; min-width: 0; width: 100%; }
+#s-gaming #page-recipes.wrap { padding: 0 20px; }
+#s-gaming .hidden { display: none !important; }
+/* ================= TOP BAR ================= */
+#s-gaming .topbar {
+  position: sticky; top: 0; z-index: 100; flex: 0 0 auto;
+  display: flex; align-items: center; gap: 8px;
+  height: 56px; padding: 0 20px;
+  background: linear-gradient(180deg, #fbf5ea, #f1e6d2);
+  border-bottom: 1px solid var(--line);
+}
+#s-gaming .tb-brand {
+  width: 40px; height: 40px; display: grid; place-items: center;
+  border: 1px solid transparent; border-radius: 11px; background: transparent;
+  font-size: 21px; line-height: 1; cursor: pointer; padding: 0;
+  text-decoration: none;
+  transition: background .15s, border-color .15s;
+}
+#s-gaming .tb-brand:hover { background: var(--card); border-color: var(--line); }
+#s-gaming .tb-brand.active { background: var(--card); border-color: var(--accent); box-shadow: var(--shadow); }
+#s-gaming .tb-games {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 38px; padding: 0 12px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--card);
+  color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; font-weight: 600;
+  transition: border-color .15s, box-shadow .15s;
+}
+#s-gaming .tb-games:hover { border-color: var(--accent); }
+#s-gaming .tb-games.active { border-color: var(--accent); box-shadow: var(--shadow); }
+#s-gaming .tb-games-icon { font-size: 16px; line-height: 1; }
+#s-gaming #games-btn-label { font-family: Georgia, "Times New Roman", serif; font-size: 15px; font-weight: 600; letter-spacing: .1px; }
+#s-gaming .tb-caret { font-size: 10px; opacity: .65; }
+/* tool navigation lives in the breadcrumb dropdown */
+#s-gaming .tb-spacer { flex: 1 1 auto; }
+#s-gaming .tb-lang {
+  background: var(--card); border: 2px solid var(--accent-2); color: var(--accent-2);
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; font-weight: 700;
+  height: 34px; padding: 0 12px; border-radius: 9px; cursor: pointer; letter-spacing: .5px;
+  transition: background .15s, color .15s;
+}
+#s-gaming .tb-lang:hover { background: var(--accent-2); color: #fff; }
+/* mega menu */
+#s-gaming .mega {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 99;
+  background: var(--card); border-bottom: 1px solid var(--line);
+  box-shadow: 0 18px 28px -20px rgba(60,40,10,.35);
+  max-height: calc(100vh - 56px); overflow-y: auto;
+}
+#s-gaming .mega[hidden] { display: none; }
+#s-gaming .mega-inner { max-width: 1180px; margin: 0 auto; padding: 18px 20px 20px; }
+#s-gaming .mega-search { position: relative; }
+#s-gaming .mega-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); font-size: 18px; pointer-events: none; }
+#s-gaming .mega-search input {
+  width: 100%; padding: 10px 12px 10px 38px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--bg-soft); color: var(--ink); outline: none;
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 14px;
+}
+#s-gaming .mega-search input:focus { border-color: var(--accent); background: var(--card); }
+#s-gaming .mega-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 24px; margin-top: 16px; }
+#s-gaming .mega-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 2px 8px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+#s-gaming .mega-group-name { font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+#s-gaming .mega-cat { background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent-2); font-family: "Segoe UI", Arial, sans-serif; font-size: 11.5px; font-weight: 600; text-decoration: none; }
+#s-gaming .mega-cat:hover { text-decoration: underline; }
+#s-gaming .mega-game { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; margin: 0 -8px; border: 1px solid transparent; border-radius: 10px; background: transparent; cursor: pointer; text-align: left; text-decoration: none; }
+#s-gaming .mega-game:hover, #s-gaming .mega-game:focus-visible { background: var(--bg-soft); border-color: var(--line); outline: none; }
+#s-gaming .mg-icon { font-size: 22px; line-height: 1; flex: 0 0 auto; }
+#s-gaming .mg-meta { display: flex; flex-direction: column; min-width: 0; }
+#s-gaming .mg-name { color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; font-weight: 600; }
+#s-gaming .mg-tools { color: var(--ink-soft); font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#s-gaming .mega-empty { grid-column: 1 / -1; margin: 8px 0 0; color: var(--ink-soft); font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; }
+#s-gaming .mega-all { display: block; margin-top: 16px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent-2); font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; font-weight: 600; text-decoration: none; }
+#s-gaming .mega-all:hover { text-decoration: underline; }
+/* ================= HOME ================= */
+#s-gaming .home-groups { margin: 8px 0 44px; }
+#s-gaming .home-group { margin-top: 26px; }
+#s-gaming .home-group:first-child { margin-top: 8px; }
+#s-gaming .home-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+#s-gaming .home-cat { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+#s-gaming .home-cat-link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent-2); font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+#s-gaming .home-cat-link:hover { text-decoration: underline; }
+#s-gaming .game-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px; margin-top: 14px;
+}
+#s-gaming .game-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column;
+}
+#s-gaming .gc-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 16px; }
+#s-gaming .gc-icon { font-size: 34px; line-height: 1; flex: 0 0 auto; }
+#s-gaming .gc-meta h3 { margin: 0; font-size: 20px; line-height: 1.2; }
+#s-gaming .gc-tag { margin: 4px 0 0; color: var(--ink-soft); font-size: 13px; }
+#s-gaming .gc-tools { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+#s-gaming .gc-tool {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 10px 12px; border-radius: 11px; border: 1px solid var(--line);
+  background: var(--bg-soft); color: var(--ink); cursor: pointer;
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; font-weight: 600;
+  text-decoration: none;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+#s-gaming .gc-tool:hover { background: var(--card); border-color: var(--accent); transform: translateY(-1px); }
+#s-gaming .gc-tool-icon { font-size: 18px; line-height: 1; }
+#s-gaming .tool-empty { max-width: 620px; margin: 64px auto; text-align: center; }
+#s-gaming .te-icon { font-size: 46px; line-height: 1; }
+#s-gaming .tool-empty h2 { margin: 12px 0 8px; font-size: 26px; }
+#s-gaming .tool-empty p { color: var(--ink-soft); line-height: 1.6; margin: 0; }
+#s-gaming .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+/* ================= BREADCRUMB / PAGE META ================= */
+#s-gaming .tb-crumb { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; }
+#s-gaming .tb-sep { color: var(--ink-soft); opacity: .5; font-size: 13px; line-height: 1; flex: 0 0 auto; }
+#s-gaming .tb-tool-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 34px; padding: 0 12px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--bg-soft);
+  color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; font-weight: 600;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+#s-gaming .tb-tool-btn:hover { background: var(--card); border-color: var(--accent); }
+#s-gaming .tb-tool-btn.active { background: var(--card); border-color: var(--accent); box-shadow: var(--shadow); }
+#s-gaming .tb-tool-btn[hidden] { display: none; }
+#s-gaming .tb-tool-icon { font-size: 15px; line-height: 1; }
+#s-gaming #tool-btn-label { font-family: Georgia, "Times New Roman", serif; font-size: 14px; font-style: italic; font-weight: 400; color: var(--accent-2); }
+#s-gaming .tb-tool-wrap { position: relative; display: flex; }
+#s-gaming .tool-menu {
+  position: absolute; top: calc(100% + 8px); left: 0; right: auto; z-index: 98;
+  min-width: 230px; padding: 6px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 16px 30px -18px rgba(60,40,10,.35);
+}
+#s-gaming .tool-menu[hidden] { display: none; }
+#s-gaming .tool-opt {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px 10px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--ink); cursor: pointer; text-align: left; text-decoration: none;
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 13.5px;
+}
+#s-gaming .tool-opt:hover { background: var(--bg-soft); }
+#s-gaming .tool-opt.active { background: #fbf3e4; font-weight: 700; }
+#s-gaming .tool-opt-icon { font-size: 16px; line-height: 1; }
+#s-gaming .tool-opt-check { margin-left: auto; color: var(--accent); font-size: 12px; }
+#s-gaming .sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+/* ================= PAGES ================= */
+#s-gaming .page { animation: pagein .18s ease; }
+@keyframes pagein{ from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+/* ================= RECIPE TOOLBAR ================= */
+#s-gaming .toolbar {
+  display: flex; align-items: center; gap: 12px; margin: 14px 0 8px; flex-wrap: wrap;
+}
+#s-gaming .search-box {
+  flex: 1 1 320px; display: flex; align-items: center; gap: 8px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 11px;
+  padding: 8px 12px; box-shadow: var(--shadow);
+}
+#s-gaming .search-icon { color: var(--accent); font-size: 20px; line-height: 1; }
+#s-gaming .search-box input {
+  flex: 1; border: 0; outline: 0; background: transparent;
+  font-family: Georgia, serif; font-size: 15px; color: var(--ink);
+}
+#s-gaming .search-box input::placeholder { color: var(--ink-soft); opacity: .7; }
+#s-gaming .clear-btn { border: 0; background: var(--bg-soft); color: var(--ink-soft); width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 16px; line-height: 1; display: none; }
+#s-gaming .clear-btn.show { display: block; }
+#s-gaming .clear-btn:hover { background: var(--line); }
+#s-gaming .toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#s-gaming .sort-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--card); border: 1px solid var(--line); color: var(--ink-soft);
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; font-weight: 600;
+  padding: 6px 12px; border-radius: 9px; cursor: pointer;
+  box-shadow: var(--shadow); transition: background .15s, color .15s, border-color .15s;
+}
+#s-gaming .sort-btn:hover { background: var(--bg-soft); border-color: var(--accent); color: var(--accent); }
+#s-gaming .sort-btn.active { background: #e8f0e6; border-color: var(--accent-2); color: var(--accent-2); }
+#s-gaming .sort-icon { font-size: 15px; }
+#s-gaming .mode-tabs { display: flex; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 11px; padding: 2px; }
+#s-gaming .tab {
+  border: 0; background: transparent; font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px;
+  color: var(--ink-soft); padding: 6px 13px; border-radius: 9px; cursor: pointer;
+}
+#s-gaming .tab.active { background: var(--card); color: var(--ink); box-shadow: var(--shadow); font-weight: 600; }
+/* ---- active filter banner ---- */
+#s-gaming .filter-banner {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: #fff8e9; border: 1px dashed var(--accent); border-radius: 12px;
+  padding: 12px 16px; margin: 14px 0 4px;
+}
+#s-gaming .filter-banner .fb-ico { width: 34px; height: 34px; }
+#s-gaming .filter-banner .fb-txt { font-size: 15px; }
+#s-gaming .filter-banner .fb-txt b { color: var(--accent-2); }
+#s-gaming .clear-banner {
+  border: 1px solid var(--accent); background: #fff; color: var(--accent);
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; border-radius: 999px;
+  padding: 6px 14px; cursor: pointer; margin-left: auto;
+}
+/* ---- category ---- */
+#s-gaming .category { margin: 16px 0 6px; }
+#s-gaming .category h2 {
+  margin: 0 0 4px; font-size: 18px; display: flex; align-items: baseline; gap: 10px;
+}
+#s-gaming .category h2 .count { color: var(--ink-soft); font-size: 13px; font-family: "Segoe UI", Arial, sans-serif; font-weight: 400; }
+#s-gaming .recipe-grid {
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+}
+#s-gaming .card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+#s-gaming .card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -10px rgba(60,40,10,.3); }
+#s-gaming .card-top { position: relative; background: linear-gradient(180deg, #fbf5ea, #f1e6d2); display: grid; place-items: center; padding: 12px 12px 8px; }
+#s-gaming .card-top img.recipe {
+  width: 52px; height: 52px; image-rendering: pixelated; object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgba(60,40,10,.25));
+}
+#s-gaming .sub-badge {
+  position: absolute; top: 8px; right: 8px; font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 10px; background: rgba(255,255,255,.8); border: 1px solid var(--line);
+  color: var(--ink-soft); border-radius: 999px; padding: 2px 8px;
+}
+#s-gaming .card-body { padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+#s-gaming .card h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.25; }
+#s-gaming .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#s-gaming .chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: #f6efe2; border: 1px solid var(--line); border-radius: 999px;
+  padding: 3px 9px 3px 4px; font-family: "Segoe UI", Arial, sans-serif; font-size: 12px;
+  color: var(--ink); cursor: pointer; transition: background .1s ease, border-color .1s ease;
+}
+#s-gaming .chip:hover { background: #ead9bb; border-color: var(--accent); }
+#s-gaming .chip img { width: 18px; height: 18px; image-rendering: pixelated; border-radius: 4px; }
+#s-gaming .chip b.qty { color: var(--accent-2); font-size: 11px; }
+#s-gaming .card-meta { margin-top: auto; border-top: 1px dashed var(--line); padding-top: 8px; display: flex; justify-content: space-between; }
+#s-gaming .pill { font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; color: var(--ink-soft); }
+#s-gaming .pill b { color: var(--ink); }
+/* ---- ingredient view ---- */
+#s-gaming .ing-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+#s-gaming .ing-item {
+  display: flex; align-items: center; gap: 10px; background: var(--card);
+  border: 1px solid var(--line); border-radius: 11px; padding: 8px 12px; box-shadow: var(--shadow);
+  cursor: pointer; transition: border-color .1s ease, transform .1s ease;
+}
+#s-gaming .ing-item:hover { border-color: var(--accent-2); transform: translateY(-1px); }
+#s-gaming .ing-item img { width: 28px; height: 28px; image-rendering: pixelated; }
+#s-gaming .ing-item .grow { flex: 1; }
+#s-gaming .ing-item .i-name { font-size: 14px; font-family: "Segoe UI", Arial, sans-serif; }
+#s-gaming .ing-item .i-count { font-size: 12px; color: var(--ink-soft); }
+#s-gaming .ing-item .i-arrow { color: var(--accent-2); }
+#s-gaming .empty { text-align: center; color: var(--ink-soft); padding: 48px 0; font-size: 17px; font-style: italic; }
+/* ================= GIFTS PAGE ================= */
+/* base char-thumb styles (mobile-first — overridden by media query on desktop) */
+#s-gaming .char-thumb {
+  position: relative; width: 48px; height: 48px; flex: none; padding: 0; cursor: pointer;
+  border: 2px solid transparent; border-radius: 12px; overflow: hidden; background: var(--bg-soft);
+  transition: border-color .12s, transform .1s; box-shadow: 0 1px 2px rgba(60,40,10,.12);
+}
+#s-gaming .char-thumb:hover { transform: translateY(-1px); }
+#s-gaming .char-thumb.active { border-color: var(--accent); }
+#s-gaming .char-thumb img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+#s-gaming .char-thumb .rom-dot {
+  position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%;
+  background: #e0878f; border: 1px solid #fff;
+}
+#s-gaming .char-label { display: none; }
+/* base char-rail — minimal so mobile and tablet have a flex container to work with */
+#s-gaming .char-rail {
+  display: flex; flex-direction: column; gap: 10px; padding: 12px;
+}
+/* Gifts is a viewport-height dashboard: full width, no page scroll.
+   The whole gifts experience (char rail + gifts) is the only scrollable UI. */
+#s-gaming #page-gifts { padding: 0 18px; }
+#s-gaming .gifts-layout { display: flex; gap: 12px; align-items: stretch; }
+/* fill viewport below the header, all scrolling happens inside panels */
+@media (min-width: 901px){#s-gaming.gifts-mode .app-shell { height: 100vh; height: 100dvh; overflow: hidden; }
+#s-gaming.gifts-mode .main { overflow: hidden; flex: 1 1 0; min-height: 0; }
+/* Override .page's flex: 1 1 auto — we must NOT grow to content or scrolling breaks.
+     flex-basis: 0 makes #page-gifts fill exactly the viewport, forcing inner scroll. */
+#s-gaming.gifts-mode #page-gifts { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: auto; }
+#s-gaming.gifts-mode .gifts-layout { flex: 1 1 0; min-height: 0; }
+/* Base .char-rail/.char-main/.gift-groups/.item-detail rules are defined LATER in
+     this file, so they'd override equal-specificity media rules. Prefix every override
+     here with body.gifts-mode to guarantee higher specificity regardless of order. */
+#s-gaming.gifts-mode .char-rail {
+    flex: 0 0 150px; height: 100%; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 4px; padding: 8px 0;
+  }
+#s-gaming.gifts-mode .char-thumb { display: flex; flex-direction: row; align-items: center; gap: 7px; width: 100%; height: auto; padding: 4px 6px; border-radius: 9px; overflow: visible; background: transparent; border: 2px solid transparent; box-shadow: none; }
+#s-gaming.gifts-mode .char-thumb img { width: 28px; height: 28px; flex-shrink: 0; }
+#s-gaming.gifts-mode .char-thumb:hover { background: var(--bg-soft); }
+#s-gaming.gifts-mode .char-thumb.active { background: #fff3e0; border-color: var(--accent); }
+#s-gaming.gifts-mode .char-label { display: block; font-family: "Segoe UI", Arial, sans-serif; font-size: 11.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; text-align: left; }
+#s-gaming.gifts-mode .char-main { flex: 1 1 0; min-width: 0; min-height: 0; padding: 10px 12px 0 0; display: flex; flex-direction: column; }
+#s-gaming.gifts-mode .gift-area { flex: 1 1 0; min-height: 0; display: flex; gap: 12px; align-items: stretch; }
+#s-gaming.gifts-mode .gift-groups { flex: 1 1 0; min-width: 0; min-height: 0; overflow-y: auto; padding-right: 4px; padding-bottom: 120px; display: flex; flex-direction: column; gap: 14px; }
+#s-gaming.gifts-mode .item-detail { flex: 0 0 220px; overflow-y: auto; }
+#s-gaming.gifts-mode .site-footer { display: none; }}
+/* character main area */
+#s-gaming .char-main { flex: 1 1 auto; min-width: 0; padding-left: 0; }
+#s-gaming .char-head {
+  display: flex; gap: 12px; align-items: center; margin-bottom: 10px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 8px 12px;
+}
+#s-gaming .char-head .port {
+  width: 52px; height: 52px; border-radius: 11px; overflow: hidden; flex: none;
+  background: var(--bg-soft); box-shadow: var(--shadow);
+}
+#s-gaming .char-head .port img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+#s-gaming .char-head .ch-meta { min-width: 0; }
+#s-gaming .char-head h2 { margin: 0; font-size: 19px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#s-gaming .rom-badge {
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 10px; font-weight: 700;
+  background: #fbe3e6; color: #b44352; border: 1px solid #f2c6cc; border-radius: 999px; padding: 2px 8px;
+}
+#s-gaming .char-head .occ { margin: 2px 0 0; color: var(--ink-soft); font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; }
+#s-gaming .ch-details { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-top: 2px; }
+#s-gaming .ch-birth {
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 11.5px; color: var(--accent-2);
+  background: #eef5ec; border: 1px solid #d3e4cf; border-radius: 999px; padding: 2px 8px;
+  white-space: nowrap;
+}
+/* desktop hover summary for a character in the rail */
+#s-gaming .char-hover-card {
+  position: fixed; z-index: 60; width: 264px; padding: 14px 16px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 10px 28px rgba(60, 40, 10, .18);
+  font-family: "Segoe UI", Arial, sans-serif;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .12s ease;
+}
+#s-gaming .char-hover-card.show { opacity: 1; visibility: visible; }
+#s-gaming .char-hover-card .hc-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+#s-gaming .char-hover-card .hc-port {
+  width: 56px; height: 56px; border-radius: 12px; overflow: hidden; flex: none;
+  background: var(--bg-soft); box-shadow: var(--shadow);
+}
+#s-gaming .char-hover-card .hc-port img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+#s-gaming .char-hover-card .hc-meta { min-width: 0; display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+#s-gaming .char-hover-card .hc-name { font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.15; }
+#s-gaming .char-hover-card .hc-rows { display: flex; flex-direction: column; gap: 6px; }
+#s-gaming .char-hover-card .hc-row { display: flex; gap: 10px; font-size: 13.5px; line-height: 1.3; }
+#s-gaming .char-hover-card .hc-k {
+  flex: 0 0 78px; color: var(--ink-soft); font-size: 11.5px; text-transform: uppercase;
+  letter-spacing: .03em; padding-top: 2px;
+}
+#s-gaming .char-hover-card .hc-v { color: var(--ink); }
+#s-gaming .char-hover-card .hc-counts {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px;
+  border-top: 1px dashed var(--line); padding-top: 10px;
+}
+#s-gaming .char-hover-card .hc-count { font-size: 11.5px; border-radius: 999px; padding: 2px 9px; color: #fff; background: var(--ink-soft); }
+#s-gaming .char-hover-card .hc-count b { font-size: 12.5px; }
+#s-gaming .char-hover-card .hc-count.love { background: var(--love); }
+#s-gaming .char-hover-card .hc-count.like { background: var(--like); }
+#s-gaming .char-hover-card .hc-count.hate { background: var(--hate); }
+/* hover preview is a desktop affordance only */
+@media (max-width: 900px){#s-gaming .char-hover-card { display: none; }}
+/* desktop hover preview for a gift tile — mirrors the item detail panel but with
+   larger, more readable text and tighter padding/margins */
+#s-gaming .gift-hover-card {
+  position: fixed; z-index: 61; width: 300px; max-width: calc(100vw - 20px); padding: 12px 14px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 10px 28px rgba(60, 40, 10, .18);
+  font-family: "Segoe UI", Arial, sans-serif;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .12s ease;
+}
+#s-gaming .gift-hover-card.show { opacity: 1; visibility: visible; }
+#s-gaming .gift-hover-card .id-top { gap: 10px; margin-bottom: 8px; }
+#s-gaming .gift-hover-card .id-icon { width: 48px; height: 48px; }
+#s-gaming .gift-hover-card .id-icon img { width: 38px; height: 38px; }
+#s-gaming .gift-hover-card .id-name { font-size: 18px; }
+#s-gaming .gift-hover-card .id-tier { font-size: 12.5px; margin-top: 2px; }
+#s-gaming .gift-hover-card .id-desc { font-size: 15.5px; margin: 2px 0 0; color: var(--ink); }
+#s-gaming .gift-hover-card .id-recipe-ings { margin-top: 8px; padding-top: 8px; }
+#s-gaming .gift-hover-card .id-recipe-ings-header { font-size: 13.5px; margin-bottom: 6px; }
+#s-gaming .gift-hover-card .id-recipe-ings-list { gap: 3px; }
+#s-gaming .gift-hover-card .id-ing-row { padding: 4px 7px; gap: 7px; font-size: 14.5px; }
+#s-gaming .gift-hover-card .id-ing-qty { font-size: 13px; }
+@media (max-width: 900px){#s-gaming .gift-hover-card { display: none; }}
+/* gift groups + item detail */
+#s-gaming .gift-area { display: flex; gap: 16px; align-items: stretch; }
+#s-gaming .gift-groups { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+#s-gaming .gift-group h3 {
+  margin: 0 0 6px; font-size: 14.5px; font-family: "Segoe UI", Arial, sans-serif;
+  display: flex; align-items: center; gap: 7px;
+}
+#s-gaming .gift-group .glabel { padding: 2px 8px; border-radius: 999px; color: #fff; font-size: 11.5px; font-weight: 700; }
+#s-gaming .gift-group .gcount { color: var(--ink-soft); font-weight: 400; font-size: 11.5px; }
+#s-gaming .gift-group.love .glabel { background: var(--love); }
+#s-gaming .gift-group.like .glabel { background: var(--like); }
+#s-gaming .gift-group.hate .glabel { background: var(--hate); }
+#s-gaming .gift-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+#s-gaming .gift-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+  border: 1px solid var(--line); background: var(--card); border-radius: 10px;
+  padding: 7px 5px; cursor: pointer; box-shadow: var(--shadow);
+  transition: border-color .12s, transform .1s, background .12s;
+}
+#s-gaming .gift-item:hover { transform: translateY(-2px); border-color: var(--accent); }
+#s-gaming .gift-item.selected { border-color: var(--accent); background: #fbf3e4; }
+#s-gaming .gift-item img { width: 28px; height: 28px; image-rendering: pixelated; object-fit: contain; }
+#s-gaming .gift-item .g-name { font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; color: var(--ink); line-height: 1.2; }
+#s-gaming .gift-item .no-img { width: 28px; height: 28px; display: grid; place-items: center; background: var(--bg-soft); border-radius: 7px; color: var(--ink-soft); font-size: 16px; }
+/* item detail panel */
+#s-gaming .item-detail {
+  flex: 0 0 220px;
+  background: #fbf3e4; border: 1px solid var(--accent); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 12px;
+  transition: border-color .15s, background .15s;
+}
+#s-gaming .item-detail .id-empty { color: var(--ink-soft); font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; font-style: italic; text-align: center; padding: 14px 4px; }
+#s-gaming .id-top { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+#s-gaming .id-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--bg-soft); display: grid; place-items: center; }
+#s-gaming .id-icon img { width: 34px; height: 34px; image-rendering: pixelated; object-fit: contain; }
+#s-gaming .id-name { font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; font-weight: 700; line-height: 1.2; }
+#s-gaming .id-tier { margin-top: 2px; font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; font-weight: 700; color: #fff; padding: 2px 8px; border-radius: 999px; display: inline-block; }
+#s-gaming .id-tier.love { background: var(--love); }
+#s-gaming .id-tier.like { background: var(--like); }
+#s-gaming .id-tier.hate { background: var(--hate); }
+#s-gaming .id-desc { font-size: 12.5px; color: var(--ink-soft); margin: 4px 0 0; }
+/* recipe ingredients inside gift detail */
+#s-gaming .id-recipe-ings { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+#s-gaming .id-recipe-ings-header {
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 11.5px;
+  color: var(--ink-soft); margin-bottom: 6px; text-transform: uppercase;
+  letter-spacing: .5px; font-weight: 600;
+}
+#s-gaming .id-recipe-ings-list { display: flex; flex-direction: column; gap: 4px; }
+#s-gaming .id-ing-row {
+  display: flex; align-items: center; gap: 7px;
+  padding: 4px 6px; border-radius: 7px; background: var(--bg-soft);
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 12px;
+}
+#s-gaming .id-ing-img {
+  width: 24px; height: 24px; image-rendering: pixelated; object-fit: contain;
+  flex-shrink: 0;
+}
+#s-gaming .id-ing-name { color: var(--ink); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#s-gaming .id-ing-qty { color: var(--accent-2); font-weight: 600; font-size: 11.5px; flex-shrink: 0; }
+/* ---- footer ---- */
+#s-gaming .site-footer { margin-top: 40px; border-top: 1px solid var(--line); padding: 16px 0; }
+#s-gaming .site-footer p { margin: 0; color: var(--ink-soft); font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; }
+#s-gaming .site-footer a { color: var(--accent); }
+/* ================= SHORT DESKTOP VIEWPORTS ================= */
+@media (min-width: 901px) and (max-height: 720px){#s-gaming .topbar { height: 48px; }
+#s-gaming .char-head { padding: 6px 10px; margin-bottom: 8px; }
+#s-gaming .char-head .port { width: 42px; height: 42px; border-radius: 9px; }
+#s-gaming .char-head h2 { font-size: 17px; }
+#s-gaming .gift-group h3 { margin-bottom: 4px; }}
+/* ================= RESPONSIVE — TABLET + MOBILE (≤900px) ================= */
+@media (max-width: 900px){#s-gaming .gift-area { flex-direction: column; }
+#s-gaming .gifts-layout { flex-direction: column; }
+/* character rail → fixed bottom bar */
+#s-gaming .page { animation: none; }
+#s-gaming #page-gifts .char-rail, #s-gaming .char-rail {
+    position: fixed !important; top: auto !important; bottom: 0 !important;
+    left: 0 !important; right: 0 !important;
+    width: 100% !important; max-height: none !important; z-index: 90;
+    flex-direction: row !important; overflow-x: auto !important; overflow-y: visible;
+    border-radius: 0 !important; padding: 8px 12px !important; gap: 6px !important;
+    justify-content: flex-start;
+    border: none !important;
+    background: var(--card);
+    box-shadow: 0 -2px 12px rgba(60,40,10,.12);
+    order: 99 !important; flex: 0 0 auto !important; align-self: auto !important;
+  }
+#s-gaming .char-label { display: none !important; }
+#s-gaming .char-thumb { flex: 0 0 auto; }
+#s-gaming .char-thumb img { width: 36px; height: 36px; }
+#s-gaming .item-detail { position: static; flex: 0 0 auto; }
+#s-gaming #page-gifts .gifts-layout { padding-bottom: 72px; }
+/* top bar: breadcrumb stays on one row, names truncate */
+#s-gaming .topbar { height: auto; min-height: 52px; padding: 6px 10px; gap: 6px; }
+#s-gaming .tb-brand { width: 36px; height: 36px; font-size: 19px; border-radius: 9px; }
+#s-gaming .tb-crumb { gap: 4px; min-width: 0; flex: 1 1 auto; }
+#s-gaming .tb-games { height: 36px; padding: 0 8px; font-size: 13px; min-width: 0; }
+#s-gaming #games-btn-label { max-width: 30vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#s-gaming .tb-tool-btn { height: 36px; padding: 0 8px; font-size: 13px; min-width: 0; }
+#s-gaming #tool-btn-label { max-width: 24vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#s-gaming .tool-menu { min-width: 210px; left: auto; right: 0; }
+#s-gaming .tb-spacer { flex: 0 0 auto; }
+#s-gaming .tb-lang { height: 32px; padding: 0 10px; }
+#s-gaming .mega { max-height: calc(100vh - 52px); }
+#s-gaming .mega-inner { padding: 12px 10px 16px; }
+#s-gaming .mega-list { grid-template-columns: 1fr; gap: 16px; }
+/* gift detail → modal (hide inline panel, use bottom-sheet on click) */
+#s-gaming .item-detail { display: none !important; }
+/* main content */
+#s-gaming .main { padding: 0; }
+#s-gaming .wrap { padding: 0 10px; }
+#s-gaming #page-gifts { padding: 0 12px; }
+/* gifts page: tighter spacing */
+#s-gaming .gifts-layout { margin-top: 8px; }
+#s-gaming .char-head { padding: 10px 12px; gap: 10px; margin-bottom: 10px; }
+#s-gaming .char-head .port { width: 48px; height: 48px; border-radius: 10px; }
+#s-gaming .char-head h2 { font-size: 18px; }
+#s-gaming .char-head .occ { font-size: 12px; }
+/* gift groups: responsive columns, compact tiles */
+#s-gaming .gift-groups { gap: 14px; }
+#s-gaming .gift-grid { gap: 6px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+#s-gaming .gift-item { padding: 6px 2px; border-radius: 9px; gap: 3px; }
+#s-gaming .gift-item img { width: 28px; height: 28px; }
+#s-gaming .gift-item .g-name { font-size: 10px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#s-gaming .gift-group h3 { font-size: 14px; margin-bottom: 6px; }
+/* recipe page compact */
+#s-gaming .recipe-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+#s-gaming .card-body { padding: 6px 10px 10px; gap: 6px; }
+#s-gaming .card h3 { font-size: 14px; }
+#s-gaming .chip { font-size: 11px; padding: 2px 6px 2px 3px; }
+#s-gaming .chip img { width: 16px; height: 16px; }
+#s-gaming .toolbar { margin: 10px 0 6px; gap: 8px; }
+#s-gaming .search-box { padding: 8px 10px; }
+#s-gaming .search-box input { font-size: 14px; }
+#s-gaming .sort-btn { padding: 6px 10px; font-size: 12px; }
+#s-gaming .tab { padding: 6px 10px; font-size: 12px; }
+/* footer */
+#s-gaming .site-footer { margin-top: 20px; padding: 10px 0; }}
+/* ---- MODAL overlay for gift detail ---- */
+#s-gaming .gift-modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(58,47,38,.45); backdrop-filter: blur(3px);
+  align-items: flex-end; justify-content: center;
+}
+#s-gaming .gift-modal-overlay.open { display: flex; }
+#s-gaming .gift-modal {
+  background: var(--card); border-radius: 20px 20px 0 0;
+  width: 100%; max-width: 100vw; max-height: 80vh; overflow-y: auto;
+  padding: 16px 16px 28px; position: relative;
+  box-shadow: 0 -4px 24px rgba(60,40,10,.25);
+  animation: slideUp .22s ease;
+  box-sizing: border-box;
+}
+@keyframes slideUp{ from { transform: translateY(100%); } to { transform: none; } }
+#s-gaming .gift-modal-close {
+  position: sticky; top: 0; float: right;
+  width: 32px; height: 32px; border-radius: 50%; border: none;
+  background: var(--bg-soft); color: var(--ink-soft); font-size: 18px;
+  cursor: pointer; display: grid; place-items: center;
+  transition: background .15s; flex-shrink: 0;
+}
+#s-gaming .gift-modal-close:hover { background: var(--line); color: var(--ink); }
+#s-gaming .gift-modal-body { overflow-wrap: break-word; word-break: break-word; }
+#s-gaming .gift-modal-body .id-top { gap: 10px; }
+#s-gaming .gift-modal-body .id-icon { width: 48px; height: 48px; }
+#s-gaming .gift-modal-body .id-icon img { width: 38px; height: 38px; }
+#s-gaming .gift-modal-body .id-name { font-size: 15px; line-height: 1.25; word-break: break-word; }
+#s-gaming .gift-modal-body .id-desc { font-size: 13.5px; line-height: 1.45; word-break: break-word; overflow-wrap: anywhere; }
+#s-gaming .gift-modal-body .id-recipe-ings { margin-top: 10px; padding-top: 10px; }
+#s-gaming .gift-modal-body .id-recipe-ings-list { gap: 4px; }
+#s-gaming .gift-modal-body .id-ing-row { padding: 5px 6px; gap: 6px; }
+#s-gaming .gift-modal-body .id-ing-img { width: 22px; height: 22px; }
+#s-gaming .gift-modal-body .id-ing-name { font-size: 12px; min-width: 0; }
+#s-gaming .gift-modal-body .id-ing-qty { font-size: 11px; }
+@media (min-width: 769px){#s-gaming .gift-modal-overlay { display: none !important; }}
+/* ================= PALWORLD CALCULATOR ================= */
+/* Tool page: three fixed regions — top nav, scrolling sidebar, scrolling content. */
+#s-gaming .pw-page {
+  display: grid; grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr); min-height: 0;
+}
+/* The sidebar is one scroll container: the search stays put, the list flows under it. */
+#s-gaming .pw-side {
+  min-height: 0; overflow-y: auto;
+  background: var(--bg-soft); border-right: 1px solid var(--line);
+}
+#s-gaming .pw-search-sticky {
+  position: sticky; top: 0; z-index: 2;
+  padding: 12px 12px 8px; background: var(--bg-soft);
+}
+#s-gaming .pw-search-box { flex: none; box-shadow: none; }
+#s-gaming .pw-list { display: flex; flex-direction: column; gap: 1px; padding: 2px 8px 24px; }
+#s-gaming .pw-item {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  background: transparent; border: 1px solid transparent; border-radius: 8px;
+  padding: 6px 8px; cursor: pointer; text-align: left;
+  color: var(--ink); font-family: Georgia, serif; font-size: 13.5px;
+}
+#s-gaming .pw-item:hover { background: var(--card); }
+#s-gaming .pw-item.active { background: #eef4ec; border-color: var(--accent-2); color: #2f5a3c; font-weight: 600; }
+#s-gaming .pw-item-icon { flex: 0 0 auto; width: 22px; height: 22px; display: grid; place-items: center; font-size: 14px; }
+#s-gaming .pw-item-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The recipe scrolls as plain content — no card around it. */
+#s-gaming .pw-detail {
+  min-width: 0; min-height: 0; overflow-y: auto;
+  padding: 20px 28px 40px; scroll-margin-top: 70px;
+}
+/* Fill the viewport below the header; only the sidebar and content scroll. */
+@media (min-width: 901px){#s-gaming.pw-mode .app-shell { height: 100vh; height: 100dvh; overflow: hidden; }
+#s-gaming.pw-mode .main { overflow: hidden; flex: 1 1 0; min-height: 0; }
+#s-gaming.pw-mode #page-palworld-calculator { flex: 1 1 0; min-height: 0; height: auto; }
+/* The tool owns the whole window, so the site footer moves into the recipe. */
+#s-gaming.pw-mode .site-footer { display: none; }
+#s-gaming.pw-mode .pw-credit { display: block; }}
+/* Name and quantity share the header row; ingredients follow underneath. */
+/* The amount needed sits over the "Necesitas" column: one axis for both. */
+#s-gaming .pw-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) 132px 88px 76px;
+  gap: 8px; align-items: center;
+  padding: 0 10px 12px; border-bottom: 1px solid var(--line);
+}
+#s-gaming .pw-head-name { display: flex; align-items: center; gap: 12px; min-width: 0; padding-right: 52px; }
+#s-gaming .pw-head-titles { min-width: 0; }
+#s-gaming .pw-head-titles h3 { margin: 0; font-size: 19px; line-height: 1.25; }
+#s-gaming .pw-target-icon {
+  flex: 0 0 auto; width: 46px; height: 46px; display: grid; place-items: center;
+  font-size: 24px; background: var(--bg-soft); border-radius: 12px;
+}
+#s-gaming .pw-yield {
+  display: inline-block; margin-top: 2px; color: var(--accent-2);
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; font-weight: 600;
+}
+#s-gaming .pw-head-qty {
+  grid-column: 2; justify-self: end;
+  display: flex; align-items: center; gap: 1px; white-space: nowrap;
+}
+/* Same box as the Tienes field, sitting in the Necesitas column. */
+#s-gaming .pw-step {
+  width: 20px; height: 26px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--ink-soft); font-size: 14px; line-height: 1; cursor: pointer;
+}
+#s-gaming .pw-step:hover { background: rgba(90, 70, 45, .08); color: var(--ink); }
+#s-gaming .pw-head-qty input {
+  width: 88px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--card); color: var(--ink); text-align: right; outline: none;
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield; appearance: textfield;
+}
+#s-gaming .pw-head-qty input:focus { border-color: var(--accent-2); box-shadow: 0 0 0 2px rgba(74, 124, 89, .15); }
+#s-gaming .pw-head-qty input::-webkit-outer-spin-button, #s-gaming .pw-head-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+#s-gaming .pw-help {
+  margin: 10px 0 12px; color: var(--ink-soft);
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; line-height: 1.5;
+}
+/* One grid for the column labels and every row, so the numbers stay aligned at
+   any depth; depth is shown by indentation, not by shifting the cells. */
+#s-gaming .pw-cols, #s-gaming .pw-row-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px 88px 76px;
+  gap: 8px; align-items: center;
+}
+#s-gaming .pw-cols {
+  padding: 0 10px 8px; color: var(--ink-soft);
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5px; font-weight: 700;
+  letter-spacing: .07em; text-transform: uppercase;
+}
+/* Sits exactly over the ingredient name, past the chevron, tick and icon. */
+#s-gaming .pw-cols .pw-col-name { padding-left: 69px; }
+#s-gaming .pw-cols .pw-row-num { text-align: right; }
+/* Hierarchy comes from space and type weight — no rules, boxes or stripes. */
+#s-gaming .pw-rows { list-style: none; margin: 0; padding: 0; }
+#s-gaming .pw-row-main {
+  padding: 7px 10px; border-radius: 8px;
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 13px;
+}
+#s-gaming .pw-row-main:hover { background: rgba(90, 70, 45, .035); }
+#s-gaming .pw-row + .pw-row > .pw-row-main { margin-top: 1px; }
+/* Nested materials: the name steps in, the numeric columns stay aligned. */
+#s-gaming .pw-sub { margin: 0; padding: 0; border: 0; background: none; }
+#s-gaming .pw-sub .pw-row-label { color: #6d5e4c; font-size: 12.5px; }
+#s-gaming .pw-sub .pw-row-icon { width: 17px; height: 17px; opacity: .85; }
+/* A row with materials folds when clicked anywhere but its tick or amount. */
+#s-gaming .pw-row.has-kids > .pw-row-main { cursor: pointer; }
+#s-gaming .pw-branch { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .2s ease; }
+#s-gaming .pw-branch.is-open { grid-template-rows: 1fr; }
+#s-gaming .pw-branch > .pw-sub {
+  min-height: 0; overflow: hidden;
+  visibility: hidden; transition: visibility 0s .2s;
+}
+#s-gaming .pw-branch.is-open > .pw-sub { visibility: visible; transition-delay: 0s; }
+#s-gaming .pw-row.is-done > .pw-row-main { background: #eef5ec; }
+#s-gaming .pw-row.is-short > .pw-row-main { background: #fcf3ef; }
+#s-gaming .pw-row.is-short .pw-row-left { color: #b04a2f; }
+#s-gaming .pw-row-name {
+  display: flex; align-items: center; gap: 7px; min-width: 0;
+  padding-left: calc(var(--depth, 0) * 22px + 2px);
+}
+/* Fold control for a row that has its own materials. */
+#s-gaming .pw-toggle {
+  flex: 0 0 auto; width: 18px; height: 18px; display: grid; place-items: center;
+  border: 0; background: none; padding: 0; cursor: pointer; border-radius: 50%;
+  color: #7c6a52; font-size: 14px; line-height: 1; transition: transform .15s ease, background .15s ease;
+}
+#s-gaming .pw-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+#s-gaming .pw-toggle:hover { color: var(--accent); background: rgba(90, 70, 45, .08); }
+#s-gaming .pw-toggle.is-empty { visibility: hidden; }
+/* Tick = "I already own this whole row"; it fills the stock for that item. */
+#s-gaming .pw-check { flex: 0 0 auto; width: 16px; height: 16px; margin: 0; cursor: pointer; accent-color: var(--accent-2); }
+#s-gaming .pw-row-icon { flex: 0 0 auto; width: 20px; height: 20px; display: grid; place-items: center; font-size: 13px; }
+#s-gaming .pw-row-label {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: Georgia, serif; font-size: 13.5px; color: var(--ink);
+}
+#s-gaming .pw-row.is-done .pw-row-label { color: #4a6b52; }
+/* Numbers: "need" is quiet reference, "left" is the amount that still matters. */
+#s-gaming .pw-row-num { text-align: right; font-variant-numeric: tabular-nums; }
+#s-gaming .pw-row-need { color: var(--ink-soft); font-weight: 500; }
+#s-gaming .pw-row-left { color: #9a5b1e; font-weight: 800; font-size: 13.5px; }
+#s-gaming .pw-row-left.is-zero { color: var(--accent-2); }
+#s-gaming .pw-done-mark {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: #e2efdd; color: #3f6b4d; font-size: 11px; font-weight: 700;
+}
+#s-gaming .pw-have { display: block; }
+#s-gaming .pw-have input {
+  width: 100%; height: 28px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--card); color: var(--ink); text-align: right; padding: 0 8px;
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield; appearance: textfield;
+}
+#s-gaming .pw-have input:focus { outline: none; border-color: var(--accent-2); box-shadow: 0 0 0 2px rgba(74, 124, 89, .15); }
+#s-gaming .pw-have input::placeholder { color: var(--ink-soft); opacity: .45; }
+#s-gaming .pw-have input::-webkit-outer-spin-button, #s-gaming .pw-have input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+#s-gaming .pw-item-icon img, #s-gaming .pw-row-icon img, #s-gaming .pw-target-icon img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+}
+#s-gaming .pw-emoji { line-height: 1; }
+#s-gaming .pw-foot { display: flex; justify-content: flex-end; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+#s-gaming .pw-reset {
+  background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px;
+  color: var(--ink-soft); padding: 5px 12px; cursor: pointer;
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; font-weight: 600;
+}
+#s-gaming .pw-reset:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+#s-gaming .pw-reset:disabled { opacity: .45; cursor: default; }
+/* Game-table attribution, shown at the end of the recipe on the tool page. */
+#s-gaming .pw-credit {
+  display: none; margin: 20px 0 0; padding-top: 12px; border-top: 1px solid var(--line);
+  color: var(--ink-soft); font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 11.5px; line-height: 1.55;
+}
+#s-gaming .pw-credit a { color: inherit; }
+#s-gaming .pw-empty {
+  background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius);
+  padding: 44px 20px; text-align: center; color: var(--ink-soft);
+}
+#s-gaming .pw-empty-icon { font-size: 38px; line-height: 1; }
+#s-gaming .pw-empty h3 { margin: 10px 0 6px; color: var(--ink); font-size: 18px; }
+#s-gaming .pw-empty p { margin: 0; font-size: 14px; }
+#s-gaming .pw-none { margin: 14px 8px; color: var(--ink-soft); font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; }
+@media (max-width: 900px){#s-gaming .pw-page { display: block; }
+#s-gaming .pw-side { overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); }
+#s-gaming .pw-search-sticky { position: static; padding: 12px 14px 8px; }
+#s-gaming .pw-list { max-height: 42vh; overflow-y: auto; padding: 0 10px 12px; }
+#s-gaming .pw-detail { overflow: visible; padding: 14px 14px 28px; }
+#s-gaming .pw-head { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 0 0 12px; }
+#s-gaming .pw-head-name { padding-right: 0; }
+#s-gaming .pw-head-qty { width: auto; }
+#s-gaming .pw-cols { display: none; }
+#s-gaming .pw-row-main { grid-template-columns: minmax(0, 1fr) 46px 60px 46px; gap: 6px; padding: 6px 4px; }
+#s-gaming .pw-row-name { padding-left: calc(var(--depth, 0) * 14px + 2px); }}
+@media (max-width: 480px){#s-gaming .pw-row-main { grid-template-columns: minmax(0, 1fr) 44px 62px 44px; font-size: 12px; }
+#s-gaming .pw-row-label, #s-gaming .pw-open { font-size: 12.5px; }}

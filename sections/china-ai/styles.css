@@ -1,0 +1,132 @@
+/* IA en China — fondo oscuro, acento rojo cálido y aire editorial.
+   Todos los selectores viven bajo #china-ai-root. */
+html, body { margin: 0; padding: 0; }
+* { box-sizing: border-box; }
+
+#china-ai-root {
+  min-height: 100vh;
+  padding: 2.5rem 1.5rem 3rem;
+  background: #0c0a0b;
+  color: #f2eae4;
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+}
+
+#china-ai-root .cia-header {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding-left: 1.25rem;
+  border-left: 3px solid #e35b45;
+}
+
+#china-ai-root .cia-label {
+  margin: 0 0 1.25rem;
+  color: #c9a99f;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+#china-ai-root .cia-slash {
+  color: #e35b45;
+}
+
+#china-ai-root h1 {
+  margin: 0;
+  color: #f7f1eb;
+  font-size: clamp(2.5rem, 8vw, 4.25rem);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+#china-ai-root .cia-rule {
+  width: 100%;
+  height: 1px;
+  margin: 1.75rem 0 0;
+  background: #3a2f2c;
+}
+
+#china-ai-root .cia-main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 0;
+}
+
+#china-ai-root .cia-status {
+  display: inline-block;
+  margin: 0 0 1.5rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #7a3a2d;
+  color: #e8a08e;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+#china-ai-root .cia-lead {
+  max-width: 32rem;
+  margin: 0 0 2.5rem;
+  color: #e7ddd6;
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+#china-ai-root .cia-plan {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: cia-line;
+}
+
+#china-ai-root .cia-plan li {
+  position: relative;
+  padding: 0.85rem 0 0.85rem 3rem;
+  border-top: 1px solid #2b2321;
+  color: #cfc4bd;
+  font-size: 1rem;
+  line-height: 1.4;
+  counter-increment: cia-line;
+}
+
+#china-ai-root .cia-plan li:last-child {
+  border-bottom: 1px solid #2b2321;
+}
+
+#china-ai-root .cia-plan li::before {
+  position: absolute;
+  top: 0.85rem;
+  left: 0;
+  color: #e35b45;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  content: counter(cia-line, decimal-leading-zero);
+}
+
+#china-ai-root .cia-footer {
+  max-width: 46rem;
+  margin: 3rem auto 0;
+  padding: 0 1.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+#china-ai-root .cia-footer a {
+  color: #e8a08e;
+  text-decoration: none;
+  border-bottom: 1px solid #7a3a2d;
+}
+
+#china-ai-root .cia-footer a:hover {
+  color: #f7f1eb;
+  border-bottom-color: #e35b45;
+}
+
+#china-ai-root a:focus-visible {
+  outline: 2px solid #e8a08e;
+  outline-offset: 3px;
+}

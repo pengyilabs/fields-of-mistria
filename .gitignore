@@ -2,6 +2,8 @@ node_modules/
 info/
 serve.js
 dist/
+# per-section build manifests read by the root build
+.build/
 .netlify/
 *.log
 # local uploads (screenshots, attachments)

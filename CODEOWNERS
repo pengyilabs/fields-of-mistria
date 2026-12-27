@@ -1,0 +1,31 @@
+# CODEOWNERS — propiedad por sección
+#
+# Esquema: un equipo por sección (`@pengyilabs/<sección>-owners`) y un equipo de
+# plataforma para la raíz y `shared/` (`@pengyilabs/shared-owners`).
+#
+# IMPORTANTE: estos equipos deben existir en la organización de GitHub. Si un
+# equipo no existe todavía, GitHub ignora esa línea (el PR no exige ese review).
+# Crear equipos o cambiar settings del repositorio no forma parte del cambio de
+# código. El mapa sección→dueño también está en AGENTS.md.
+#
+# Regla: un PR que toque dos secciones exige el review del segundo dueño; uno que
+# toque `shared/` o la raíz exige el review de sus dueños.
+
+# Plataforma: todo lo que no es contenido de una sección.
+*                          @pengyilabs/platform-owners
+/AGENTS.md                 @pengyilabs/platform-owners
+/CODEOWNERS                @pengyilabs/platform-owners
+/build.js                  @pengyilabs/platform-owners
+/package.json              @pengyilabs/platform-owners
+/netlify.toml              @pengyilabs/platform-owners
+/scripts/                  @pengyilabs/platform-owners
+/.github/                  @pengyilabs/platform-owners
+
+# Compartido: cambio deliberado, PR aparte, un solo dueño.
+/shared/                   @pengyilabs/shared-owners
+
+# Secciones: cada carpeta pertenece a su agente.
+/sections/gaming/          @pengyilabs/gaming-owners
+/sections/phd/             @pengyilabs/phd-owners
+/sections/china-ai/        @pengyilabs/china-ai-owners
+/sections/work/            @pengyilabs/work-owners

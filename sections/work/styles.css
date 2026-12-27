@@ -1,0 +1,129 @@
+/* Trabajo — blanco y gris claro, etiquetas monoespaciadas y bloque tipo tarjeta.
+   Todos los selectores viven bajo #work-root. */
+html, body { margin: 0; padding: 0; }
+* { box-sizing: border-box; }
+
+#work-root {
+  min-height: 100vh;
+  padding: 3rem 1.25rem 4rem;
+  background: #f2f3f5;
+  color: #1c1f24;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+#work-root .work-header {
+  max-width: 40rem;
+  margin: 0 auto 2rem;
+}
+
+#work-root .work-eyebrow {
+  margin: 0 0 0.6rem;
+  color: #5b6270;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  font-variant: small-caps;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+#work-root h1 {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+#work-root .work-main {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+#work-root .work-card {
+  padding: 1.75rem;
+  border: 1px solid #d5d8de;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+}
+
+#work-root .work-badge {
+  display: inline-block;
+  margin: 0 0 1.1rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  background: #e6e9ee;
+  color: #3c434f;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  font-variant: small-caps;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+#work-root .work-lead {
+  margin: 0 0 1.5rem;
+  color: #2c3138;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+#work-root .work-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#work-root .work-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid #e6e9ee;
+  color: #3c434f;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#work-root .work-list li:last-child {
+  border-bottom: 1px solid #e6e9ee;
+}
+
+#work-root .work-list li::before {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 2px;
+  background: #9aa3b2;
+  content: "";
+}
+
+#work-root .work-footer {
+  max-width: 40rem;
+  margin: 2.5rem auto 0;
+  color: #5b6270;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  font-variant: small-caps;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#work-root .work-footer a {
+  color: #1f4f8a;
+  text-decoration: none;
+  border-bottom: 1px solid #9db2cd;
+}
+
+#work-root .work-footer a:hover {
+  color: #163a66;
+  border-bottom-color: #163a66;
+}
+
+#work-root a:focus-visible {
+  outline: 2px solid #1f4f8a;
+  outline-offset: 3px;
+}

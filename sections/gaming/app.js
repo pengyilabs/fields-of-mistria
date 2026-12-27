@@ -1,4 +1,20 @@
 // Fields of Mistria — Recipe Finder + Gifts (i18n + sort + gifts)
+
+/* ---------- section mount point ----------
+   The section is published under /gaming/. It reads its own mount point from
+   the <script> tag that loads it, so the same files also work when the section
+   is served from another prefix (see build.js, SECTION_BASE_PATH). */
+const BASE = (() => {
+  const self = document.currentScript;
+  if (!self) return '';
+  const dir = new URL(self.src, location.href).pathname.replace(/\/[^/]*$/, '');
+  return dir === '/' ? '' : dir;
+})();
+
+function sectionPath(p) {
+  return BASE + p;
+}
+
 let DATA = [];
 let ING = {};
 let CATORDER = [];
@@ -63,14 +79,17 @@ const state = {
 const LEGACY_PAGES = ['recipes', 'gifts'];
 
 function routePath() {
-  if (state.view === 'home') return '/';
-  if (state.view === 'directory') return '/games/';
-  if (state.view === 'category') return '/games/category/' + state.category + '/';
-  return '/games/' + state.game + '/' + state.page + '/';
+  if (state.view === 'home') return sectionPath('/');
+  if (state.view === 'directory') return sectionPath('/games/');
+  if (state.view === 'category') return sectionPath('/games/category/' + state.category + '/');
+  return sectionPath('/games/' + state.game + '/' + state.page + '/');
 }
 
 function readLocation() {
-  const parts = location.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+  const here = location.pathname.startsWith(BASE + '/') || location.pathname === BASE
+    ? location.pathname.slice(BASE.length) || '/'
+    : location.pathname;
+  const parts = here.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
   state.view = 'home';
 
   if (!parts.length || parts[0] !== 'games') return;
@@ -105,12 +124,12 @@ function migrateLegacyHash() {
   const parts = raw.split('/').filter(Boolean);
   let target = '';
   if (parts.length === 1 && LEGACY_PAGES.includes(parts[0])) {
-    target = '/games/mistria/' + parts[0] + '/';
+    target = sectionPath('/games/mistria/' + parts[0] + '/');
   } else if (parts[0] === 'category' && getCategory(parts[1])) {
-    target = '/games/category/' + parts[1] + '/';
+    target = sectionPath('/games/category/' + parts[1] + '/');
   } else if (GAMES.some((g) => g.id === parts[0])) {
     const game = getGame(parts[0]);
-    target = '/games/' + game.id + '/' + getTool(game, parts[1]).id + '/';
+    target = sectionPath('/games/' + game.id + '/' + getTool(game, parts[1]).id + '/');
   }
   if (target) history.replaceState(null, '', target + location.search);
 }
@@ -156,7 +175,7 @@ function upsertMeta(key, value, isProperty) {
 function updateHead() {
   const meta = pageMeta();
   const url = location.origin + routePath();
-  const image = location.origin + ((SITE && SITE.ogImage) || '/og.png');
+  const image = location.origin + ((SITE && SITE.ogImage) || sectionPath('/og.png'));
 
   document.title = meta.title;
   upsertMeta('description', meta.description);
@@ -325,7 +344,7 @@ function renderToolMenu() {
   host.innerHTML = game.tools.map((tool) => {
     const name = tool.labelKey ? t(tool.labelKey) : pick(tool.title);
     const active = tool.id === state.page;
-    return `<a class="tool-opt${active ? ' active' : ''}" href="/games/${esc(game.id)}/${esc(tool.id)}/" data-page="${esc(tool.id)}"${active ? ' aria-current="page"' : ''}>
+    return `<a class="tool-opt${active ? ' active' : ''}" href="${sectionPath(`/games/${esc(game.id)}/${esc(tool.id)}/`)}" data-page="${esc(tool.id)}"${active ? ' aria-current="page"' : ''}>
       <span class="tool-opt-icon" aria-hidden="true">${tool.icon}</span>
       <span class="tool-opt-name">${esc(name)}</span>
       ${active ? '<span class="tool-opt-check" aria-hidden="true">\u2713</span>' : ''}
@@ -359,11 +378,11 @@ function renderMega() {
     html += `<section class="mega-group">
       <div class="mega-group-head">
         <span class="mega-group-name">${esc(pick(cat.name))}</span>
-        <a class="mega-cat" href="/games/category/${esc(cat.id)}/" data-category="${esc(cat.id)}">${esc(pick(NAV.viewAll))}</a>
+        <a class="mega-cat" href="${sectionPath(`/games/category/${esc(cat.id)}/`)}" data-category="${esc(cat.id)}">${esc(pick(NAV.viewAll))}</a>
       </div>
       ${games.map((g) => {
         const tools = g.tools.map((tool) => (tool.labelKey ? t(tool.labelKey) : pick(tool.title))).join(' \u00b7 ');
-        return `<a class="mega-game" href="/games/${esc(g.id)}/${esc(getTool(g).id)}/" data-game="${esc(g.id)}">
+        return `<a class="mega-game" href="${sectionPath(`/games/${esc(g.id)}/${esc(getTool(g).id)}/`)}" data-game="${esc(g.id)}">
           <span class="mg-icon" aria-hidden="true">${g.icon}</span>
           <span class="mg-meta">
             <span class="mg-name">${esc(pick(g.name))}</span>
@@ -868,7 +887,7 @@ function closeModal() {
 function gameCardHTML(game) {
   const tools = game.tools.map((tool) => {
     const label = tool.labelKey ? t(tool.labelKey) : pick(tool.title);
-    return `<a class="gc-tool" href="/games/${esc(game.id)}/${esc(tool.id)}/" data-game="${esc(game.id)}" data-tool="${esc(tool.id)}">
+    return `<a class="gc-tool" href="${sectionPath(`/games/${esc(game.id)}/${esc(tool.id)}/`)}" data-game="${esc(game.id)}" data-tool="${esc(tool.id)}">
       <span class="gc-tool-icon" aria-hidden="true">${tool.icon}</span>
       <span>${esc(label)}</span>
     </a>`;
@@ -894,7 +913,7 @@ function renderHome() {
     return `<section class="home-group">
       <div class="home-group-head">
         <h2 class="home-cat">${esc(pick(cat.name))}</h2>
-        <a class="home-cat-link" href="/games/category/${esc(cat.id)}/" data-category="${esc(cat.id)}">${esc(pick(NAV.viewAll))} \u2192</a>
+        <a class="home-cat-link" href="${sectionPath(`/games/category/${esc(cat.id)}/`)}" data-category="${esc(cat.id)}">${esc(pick(NAV.viewAll))} \u2192</a>
       </div>
       <div class="game-grid">${games.map(gameCardHTML).join('')}</div>
     </section>`;
@@ -977,11 +996,11 @@ function loadPalworld() {
   if (PW.data || PW.loading) return;
   PW.loading = true;
   Promise.all([
-    fetch('/palworld-data.json').then((res) => {
+    fetch(sectionPath('/palworld-data.json')).then((res) => {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     }),
-    fetch('/palworld-icons.json').then((res) => (res.ok ? res.json() : {})).catch(() => ({})),
+    fetch(sectionPath('/palworld-icons.json')).then((res) => (res.ok ? res.json() : {})).catch(() => ({})),
   ])
     .then(([data, icons]) => {
       PW.data = data;
@@ -1211,8 +1230,8 @@ function render() {
   pageRecipes.classList.toggle('hidden', !(mistria && state.page === 'recipes'));
   pageGifts.classList.toggle('hidden', !(mistria && state.page === 'gifts'));
   if (pagePalworld) pagePalworld.classList.toggle('hidden', !(palworld && state.page === 'calculator'));
-  document.body.classList.toggle('gifts-mode', mistria && state.page === 'gifts');
-  document.body.classList.toggle('pw-mode', palworld && state.page === 'calculator');
+  document.getElementById('s-gaming').classList.toggle('gifts-mode', mistria && state.page === 'gifts');
+  document.getElementById('s-gaming').classList.toggle('pw-mode', palworld && state.page === 'calculator');
 
   if (home) { renderHome(); return; }
   if (directory) { renderDirectory(); return; }
@@ -1530,10 +1549,10 @@ function bind() {
 
 (async () => {
   const [siteRes, dataRes, trRes, giftsRes] = await Promise.all([
-    fetch('/site.json'),
-    fetch('/data.json'),
-    fetch('/translations.json'),
-    fetch('/gifts-data.json')
+    fetch(sectionPath('/site.json')),
+    fetch(sectionPath('/data.json')),
+    fetch(sectionPath('/translations.json')),
+    fetch(sectionPath('/gifts-data.json'))
   ]);
   const site = await siteRes.json();
   SITE = site.site;

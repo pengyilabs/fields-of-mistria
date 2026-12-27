@@ -1,21 +1,14 @@
 {
-  "name": "fields-of-mistria-recipes",
+  "name": "pengyilabs-site",
   "version": "1.0.0",
   "private": true,
-  "type": "commonjs",
-  "description": "Fields of Mistria recipe finder - static web tool",
+  "description": "pengyilabs.com — one repository, one Netlify project, one folder per section (see AGENTS.md)",
   "scripts": {
-    "scrape": "node src/scrape.js",
-    "images": "node src/download-images.js",
-    "gifts": "node src/build-gifts.js",
-    "gifts:images": "node src/download-gift-images.js",
-    "palworld": "node src/build-palworld.js",
-    "palworld:images": "node src/download-palworld-images.js",
-    "build": "npm run scrape && npm run images",
+    "build": "node build.js",
     "build:dist": "node build.js",
-    "serve": "node serve.js"
+    "check": "node build.js && node scripts/check-isolation.js"
   },
-  "dependencies": {
-    "cheerio": "^1.2.0"
+  "engines": {
+    "node": "20"
   }
 }

@@ -1,0 +1,302 @@
+name: section-isolation
+
+# Isolation gate for every pull request against main.
+# It does not replace CODEOWNERS review: it fails the PR when a section breaks its
+# contract, when an untouched section changes, or when the built site stops serving.
+# No webhooks, no external secrets: the job uses the default GITHUB_TOKEN only.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: section-isolation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  BASE_REF: ${{ github.event.pull_request.base.ref }}
+  SECTIONS: gaming phd china-ai work
+
+jobs:
+  section-isolation:
+    name: section-isolation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout (historial completo para el diff contra la base)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Detectar archivos cambiados y alcance
+        id: scope
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$BASE_REF"
+          git diff --name-only "origin/$BASE_REF...HEAD" | sed '/^$/d' > "$RUNNER_TEMP/changed.txt"
+          echo "archivos cambiados: $(wc -l < "$RUNNER_TEMP/changed.txt")"
+          python3 - <<'PY'
+          import os
+
+          changed = [l.strip() for l in open(f"{os.environ['RUNNER_TEMP']}/changed.txt") if l.strip()]
+          sections = os.environ['SECTIONS'].split()
+
+          def in_section(f, s):
+              return f.startswith(f'sections/{s}/')
+
+          touched = [s for s in sections if any(in_section(f, s) for f in changed)]
+          untouched = [s for s in sections if s not in touched]
+          shared_files = [f for f in changed if f.startswith('shared/')]
+          root_files = [f for f in changed
+                        if not any(in_section(f, s) for s in sections) and not f.startswith('shared/')]
+
+          # shared/ and the root build wiring can change every section's output,
+          # so the "untouched section must not change" comparison cannot be applied.
+          root_build = any(
+              f in ('build.js', 'package.json', 'package-lock.json', 'netlify.toml', 'AGENTS.md', 'CODEOWNERS')
+              or f.startswith(('scripts/', '.github/'))
+              for f in root_files
+          )
+          skip_compare = bool(shared_files) or root_build
+          special = bool(shared_files) or bool(root_files) or len(touched) != 1
+
+          out = {
+              'sections_touched': ' '.join(touched),
+              'sections_untouched': ' '.join(untouched),
+              'sections_touched_count': str(len(touched)),
+              'shared': 'true' if shared_files else 'false',
+              'shared_files': ' '.join(shared_files),
+              'root_files': ' '.join(root_files),
+              'skip_compare': 'true' if skip_compare else 'false',
+              'special_review': 'true' if special else 'false',
+              'changed_count': str(len(changed)),
+          }
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as fh:
+              for k, v in out.items():
+                  fh.write(f'{k}={v}\n')
+          for k, v in out.items():
+              print(f'{k}: {v}')
+          PY
+
+      - name: npm run check
+        id: check
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npm run check 2>&1 | tee "$RUNNER_TEMP/check.log"
+
+      - name: npm run build
+        id: build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      - name: Comparar secciones no tocadas contra la base
+        id: compare
+        if: steps.scope.outputs.skip_compare != 'true'
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          rm -rf /tmp/base
+          git worktree add --detach /tmp/base "origin/$BASE_REF"
+          ( cd /tmp/base && npm run build ) > "$RUNNER_TEMP/base-build.log" 2>&1
+          : > "$RUNNER_TEMP/compare.md"
+          failed=0
+          for s in ${{ steps.scope.outputs.sections_untouched }}; do
+            if [ ! -d "/tmp/base/dist/$s" ]; then
+              echo "- \`sections/$s\`: no existe en la base (sección nueva), no se compara" >> "$RUNNER_TEMP/compare.md"
+              continue
+            fi
+            if diff -r "dist/$s" "/tmp/base/dist/$s" > "$RUNNER_TEMP/diff-$s.txt" 2>&1; then
+              echo "- \`sections/$s\`: idéntico a la base" >> "$RUNNER_TEMP/compare.md"
+            else
+              echo "- \`sections/$s\`: **cambió sin tocar la carpeta**" >> "$RUNNER_TEMP/compare.md"
+              sed -n '1,15p' "$RUNNER_TEMP/diff-$s.txt" | sed 's/^/  /' >> "$RUNNER_TEMP/compare.md"
+              failed=1
+            fi
+          done
+          cat "$RUNNER_TEMP/compare.md"
+          git worktree remove --force /tmp/base
+          exit $failed
+
+      - name: Smoke test del sitio compilado
+        id: smoke
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 -m http.server 8080 --directory dist > "$RUNNER_TEMP/http.log" 2>&1 &
+          SRV=$!
+          trap 'kill $SRV 2>/dev/null || true' EXIT
+          sleep 2
+          : > "$RUNNER_TEMP/smoke.md"
+          failed=0
+          for p in / /gaming/ /phd/ /china-ai/ /work/; do
+            code=$(curl -s -o "$RUNNER_TEMP/body.html" -w '%{http_code}' "http://127.0.0.1:8080$p" || echo 000)
+            # A 200 with a directory listing means the page was never built.
+            if [ "$code" = "200" ] && ! grep -q "Directory listing for" "$RUNNER_TEMP/body.html"; then
+              echo "- \`$p\`: 200" >> "$RUNNER_TEMP/smoke.md"
+            else
+              echo "- \`$p\`: **$code**$([ "$code" = "200" ] && echo " (listado de directorio: falta index.html)")" >> "$RUNNER_TEMP/smoke.md"
+              failed=1
+            fi
+          done
+          cat "$RUNNER_TEMP/smoke.md"
+          exit $failed
+
+      - name: Comentar el resultado en el PR
+        id: comment
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHECK_OUTCOME: ${{ steps.check.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          COMPARE_OUTCOME: ${{ steps.compare.outcome }}
+          SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
+          SECTIONS_TOUCHED: ${{ steps.scope.outputs.sections_touched }}
+          TOUCHED_COUNT: ${{ steps.scope.outputs.sections_touched_count }}
+          SHARED: ${{ steps.scope.outputs.shared }}
+          SHARED_FILES: ${{ steps.scope.outputs.shared_files }}
+          ROOT_FILES: ${{ steps.scope.outputs.root_files }}
+          SKIP_COMPARE: ${{ steps.scope.outputs.skip_compare }}
+          SPECIAL: ${{ steps.scope.outputs.special_review }}
+          CHANGED_COUNT: ${{ steps.scope.outputs.changed_count }}
+        run: |
+          set -uo pipefail
+
+          status_of() {
+            case "$1" in
+              success) echo "✅ éxito" ;;
+              failure) echo "❌ fallo" ;;
+              skipped) echo "⏭️ omitido" ;;
+              cancelled) echo "⛔ cancelado" ;;
+              *) echo "${1:-sin estado}" ;;
+            esac
+          }
+
+          touched_text=""
+          for s in ${SECTIONS_TOUCHED:-}; do
+            touched_text="${touched_text}\`sections/$s/\` "
+          done
+          if [ -z "$touched_text" ]; then
+            touched_text="ninguna \`sections/<id>/\` tocada"
+          fi
+
+          {
+            echo "## Puerta de aislamiento (section-isolation)"
+            echo
+            echo "**Sección(es):** ${touched_text}  "
+            echo "**Archivos cambiados:** ${CHANGED_COUNT}  "
+            echo "**shared/ tocado:** $([ "$SHARED" = "true" ] && echo "sí — ${SHARED_FILES}" || echo "no")  "
+            if [ -n "${ROOT_FILES:-}" ]; then
+              echo "**Raíz / plataforma:** ${ROOT_FILES}  "
+            fi
+            echo
+            echo "Método: \`git diff --name-only origin/${BASE_REF}...HEAD\` (base \`${BASE_REF}\`)."
+            echo
+            if [ "$SPECIAL" = "true" ]; then
+              echo "> ⚠️ **Revisión especial requerida.** Este PR toca \`shared/\`, la raíz/plataforma o varias secciones. No está listo para merge: necesita el review del segundo owner (CODEOWNERS) además de este gate."
+              echo
+            else
+              echo "> Una sección, sin \`shared/\` ni raíz: aplica la regla \`section/<sección>/<slug>\`."
+              echo
+            fi
+            echo "### Checks"
+            echo
+            echo "| Check | Resultado |"
+            echo "| --- | --- |"
+            echo "| \`npm run check\` (build + aislamiento + enlaces) | $(status_of "${CHECK_OUTCOME:-}") |"
+            echo "| \`npm run build\` | $(status_of "${BUILD_OUTCOME:-}") |"
+            echo "| Secciones no tocadas idénticas a la base | $(status_of "${COMPARE_OUTCOME:-}") |"
+            echo "| Smoke test de \`dist/\` (\`/\`, \`/gaming/\`, \`/phd/\`, \`/china-ai/\`, \`/work/\`) | $(status_of "${SMOKE_OUTCOME:-}") |"
+            echo
+            if [ -f "$RUNNER_TEMP/compare.md" ]; then
+              echo "### Secciones no tocadas"
+              echo
+              cat "$RUNNER_TEMP/compare.md"
+              echo
+            elif [ "$SKIP_COMPARE" = "true" ]; then
+              echo "### Secciones no tocadas"
+              echo
+              echo "Comparación **no aplicada**: el PR toca \`shared/\` o el cableado de build de la raíz, que pueden cambiar la salida de todas las secciones."
+              echo
+            fi
+            if [ -f "$RUNNER_TEMP/smoke.md" ]; then
+              echo "### Smoke test"
+              echo
+              cat "$RUNNER_TEMP/smoke.md"
+              echo
+            fi
+            echo "### Qué debe mirar el reviewer"
+            echo
+            if [ -n "${SECTIONS_TOUCHED}" ]; then
+              for s in $SECTIONS_TOUCHED; do
+                echo "- \`sections/$s/\`: que el cambio no salga de su carpeta, que el CSS siga prefijado con su scope y que no enlace ni importe otra sección."
+              done
+            fi
+            if [ "$SHARED" = "true" ]; then
+              echo "- \`shared/\`: PR deliberado y revisado aparte por \`@pengyilabs/shared-owners\`; comprobar que no lleva lógica ni estilos de una sección concreta."
+            fi
+            if [ -n "${ROOT_FILES:-}" ]; then
+              echo "- Raíz/plataforma (\`${ROOT_FILES}\`): sin cambios en \`netlify.toml\`, DNS, dominio ni settings del proyecto o del repositorio."
+            fi
+            echo "- Si algún check falla, el deploy completo queda bloqueado (es intencional): no se desactivan secciones ni se toca Netlify para esquivarlo."
+            echo
+            echo "<sub>Generado por \`.github/workflows/section-isolation.yml\` con \`GITHUB_TOKEN\`; sin webhooks ni secretos externos.</sub>"
+          } > "$RUNNER_TEMP/comment.md"
+
+          cat "$RUNNER_TEMP/comment.md" >> "$GITHUB_STEP_SUMMARY"
+
+          git diff --name-only "origin/$BASE_REF...HEAD" > "$RUNNER_TEMP/changed-list.txt" 2>/dev/null || true
+          {
+            echo "### Archivos del PR"
+            echo
+            sed -n '1,40p' "$RUNNER_TEMP/changed-list.txt" | sed 's/^/- `&`/'
+            count=$(wc -l < "$RUNNER_TEMP/changed-list.txt")
+            if [ "$count" -gt 40 ]; then
+              echo "- … y $((count - 40)) más"
+            fi
+          } > "$RUNNER_TEMP/files.md"
+
+          cat "$RUNNER_TEMP/files.md" >> "$GITHUB_STEP_SUMMARY"
+
+          if gh pr comment "$PR_NUMBER" --body-file "$RUNNER_TEMP/comment.md"; then
+            echo "comentario publicado en el PR #$PR_NUMBER"
+          else
+            echo "::warning::No se pudo comentar en el PR (permisos del token). El resultado de los checks sigue abajo y en el job summary."
+          fi
+
+      - name: Gate
+        if: always()
+        env:
+          CHECK_OUTCOME: ${{ steps.check.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          COMPARE_OUTCOME: ${{ steps.compare.outcome }}
+          SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
+        run: |
+          failed=0
+          for pair in "npm run check:${CHECK_OUTCOME:-}" "npm run build:${BUILD_OUTCOME:-}" \
+                      "comparación de secciones:${COMPARE_OUTCOME:-}" "smoke test:${SMOKE_OUTCOME:-}"; do
+            name=${pair%%:*}
+            outcome=${pair#*:}
+            if [ "$outcome" = "failure" ]; then
+              echo "::error::$name falló"
+              failed=1
+            fi
+          done
+          if [ "$failed" -ne 0 ]; then
+            echo "✖ la puerta de aislamiento bloquea este PR"
+            exit 1
+          fi
+          echo "✔ puerta de aislamiento en verde"

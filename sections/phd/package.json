@@ -2,7 +2,7 @@
   "name": "@pengyilabs/section-phd",
   "version": "0.1.0",
   "private": true,
-  "description": "Sección de investigación: publicaciones, proyectos y notas.",
+  "description": "Investigación doctoral: adopción de IA en PYMES de América Latina, aprendizaje y biblioteca.",
   "scripts": {
     "build": "node build.js"
   }

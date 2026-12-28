@@ -1,10 +1,12 @@
-/* PhD — papel claro, texto grafito, serif académico y medida de lectura.
-   Todos los selectores viven bajo #phd-root. */
+/* PhD — knowledge portfolio. Paper background, graphite ink, academic serif.
+   Every selector is scoped to #phd-root. */
+
 html, body { margin: 0; padding: 0; }
 * { box-sizing: border-box; }
 
 #phd-root {
   --phd-paper: #f7f3ea;
+  --phd-paper-deep: #f1ebdf;
   --phd-ink: #23211d;
   --phd-muted: #6b6457;
   --phd-soft: #454037;
@@ -23,10 +25,10 @@ html, body { margin: 0; padding: 0; }
 #phd-root .phd-shell {
   max-width: 46rem;
   margin: 0 auto;
-  padding: 2.5rem 1.5rem 4.5rem;
+  padding: 2.4rem 1.5rem 4.5rem;
 }
 
-/* ---------- navegación ---------- */
+/* ---------- navigation ---------- */
 
 #phd-root .phd-nav {
   display: flex;
@@ -49,6 +51,7 @@ html, body { margin: 0; padding: 0; }
 #phd-root .phd-nav-links {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 1.15rem;
   font-size: 0.86rem;
 }
@@ -64,53 +67,73 @@ html, body { margin: 0; padding: 0; }
   border-bottom-color: var(--phd-rule);
 }
 
-/* ---------- cabecera ---------- */
+#phd-root .phd-nav-links a.is-current {
+  color: var(--phd-ink);
+  border-bottom-color: var(--phd-ink);
+}
+
+#phd-root .phd-nav-links a.phd-lang {
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--phd-rule);
+  border-radius: 2px;
+  color: var(--phd-soft);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+#phd-root .phd-nav-links a.phd-lang:hover {
+  border-color: var(--phd-ink);
+  color: var(--phd-ink);
+}
+
+/* ---------- header ---------- */
 
 #phd-root .phd-header {
-  padding: 3rem 0 1.75rem;
+  padding: 3rem 0 1.9rem;
   border-bottom: 1px solid var(--phd-rule);
 }
 
 #phd-root .phd-kicker {
   margin: 0 0 0.7rem;
   color: var(--phd-muted);
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
 #phd-root h1 {
   margin: 0;
-  font-size: 2.15rem;
+  font-size: 2.1rem;
   font-weight: 400;
   letter-spacing: 0.005em;
-  line-height: 1.22;
+  line-height: 1.24;
   text-wrap: balance;
 }
 
 #phd-root .phd-lead {
-  margin: 1.25rem 0 0;
+  margin: 1.2rem 0 0;
   color: var(--phd-soft);
-  font-size: 1.0625rem;
+  font-size: 1.05rem;
   line-height: 1.75;
 }
 
-/* ---------- contenido ---------- */
+/* ---------- layout ---------- */
 
 #phd-root .phd-main {
   padding-top: 2rem;
 }
 
 #phd-root .phd-section {
-  margin-top: 2.9rem;
+  margin-top: 2.8rem;
 }
 
 #phd-root h2 {
-  margin: 0 0 1.1rem;
+  margin: 0 0 1rem;
   padding-bottom: 0.45rem;
   border-bottom: 1px solid var(--phd-rule);
   color: var(--phd-ink);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 400;
   letter-spacing: 0.17em;
   text-transform: uppercase;
@@ -118,29 +141,13 @@ html, body { margin: 0; padding: 0; }
 
 #phd-root h3 {
   margin: 0 0 0.5rem;
-  font-size: 1.05rem;
+  font-size: 1.04rem;
   font-weight: 700;
   line-height: 1.4;
 }
 
 #phd-root p {
   margin: 0 0 1rem;
-}
-
-#phd-root .phd-section-intro {
-  margin-bottom: 1.25rem;
-  color: var(--phd-soft);
-  font-size: 0.98rem;
-}
-
-#phd-root .phd-note {
-  margin: 1.15rem 0 0;
-  padding: 0.85rem 1rem;
-  border-left: 2px solid var(--phd-accent-soft);
-  background: rgba(138, 90, 59, 0.05);
-  color: var(--phd-soft);
-  font-size: 0.9rem;
-  line-height: 1.65;
 }
 
 #phd-root a {
@@ -152,7 +159,40 @@ html, body { margin: 0; padding: 0; }
   outline-offset: 3px;
 }
 
-/* ---------- ficha ---------- */
+#phd-root .phd-section-intro {
+  margin-bottom: 1.2rem;
+  color: var(--phd-soft);
+  font-size: 0.97rem;
+}
+
+#phd-root .phd-aside {
+  margin: 2.6rem 0 0;
+  padding: 0.9rem 1rem;
+  border-left: 2px solid var(--phd-accent-soft);
+  background: rgba(138, 90, 59, 0.05);
+  color: var(--phd-soft);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+#phd-root .phd-aside h2 {
+  margin-bottom: 0.55rem;
+  padding-bottom: 0;
+  border-bottom: 0;
+  color: var(--phd-accent-soft);
+  font-size: 0.68rem;
+}
+
+#phd-root .phd-aside ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+#phd-root .phd-aside li {
+  margin-bottom: 0.35rem;
+}
+
+/* ---------- fact sheet ---------- */
 
 #phd-root .phd-ficha {
   display: grid;
@@ -172,7 +212,7 @@ html, body { margin: 0; padding: 0; }
 
 #phd-root .phd-ficha dt {
   color: var(--phd-muted);
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   letter-spacing: 0.13em;
   text-transform: uppercase;
 }
@@ -180,11 +220,11 @@ html, body { margin: 0; padding: 0; }
 #phd-root .phd-ficha dd {
   margin: 0;
   color: var(--phd-soft);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   line-height: 1.55;
 }
 
-/* ---------- tarjetas ---------- */
+/* ---------- cards ---------- */
 
 #phd-root .phd-grid {
   display: grid;
@@ -200,366 +240,294 @@ html, body { margin: 0; padding: 0; }
 }
 
 #phd-root .phd-card p {
-  margin: 0;
+  margin: 0 0 0.6rem;
   color: var(--phd-soft);
-  font-size: 0.93rem;
+  font-size: 0.92rem;
   line-height: 1.65;
 }
 
-/* ---------- listas ---------- */
+#phd-root .phd-card p:last-child {
+  margin-bottom: 0;
+}
 
-#phd-root .phd-lines {
+#phd-root .phd-card .phd-card-do {
+  color: var(--phd-muted);
+  font-size: 0.86rem;
+  font-style: italic;
+}
+
+/* ---------- roles ---------- */
+
+#phd-root .phd-roles {
   margin: 0;
   padding: 0;
   list-style: none;
-  counter-reset: phd-line;
+  counter-reset: phd-role;
 }
 
-#phd-root .phd-lines li {
+#phd-root .phd-roles li {
   position: relative;
-  padding: 0 0 1.35rem 2.6rem;
-  counter-increment: phd-line;
+  padding: 0 0 1.3rem 2.6rem;
+  counter-increment: phd-role;
 }
 
-#phd-root .phd-lines li::before {
-  content: counter(phd-line, decimal-leading-zero);
+#phd-root .phd-roles li::before {
+  content: counter(phd-role, decimal-leading-zero);
   position: absolute;
   left: 0;
   top: 0.15rem;
   color: var(--phd-accent-soft);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   letter-spacing: 0.08em;
 }
 
-#phd-root .phd-lines p {
+#phd-root .phd-roles p {
   margin: 0;
   color: var(--phd-soft);
-  font-size: 0.96rem;
+  font-size: 0.95rem;
 }
 
-#phd-root .phd-uses,
-#phd-root .phd-status,
-#phd-root .phd-findings,
-#phd-root .phd-design {
+/* ---------- selected writing ---------- */
+
+#phd-root .phd-proofs {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-#phd-root .phd-uses li,
-#phd-root .phd-status li,
-#phd-root .phd-findings li {
-  padding: 0.8rem 0;
-  border-bottom: 1px solid var(--phd-rule);
-  color: var(--phd-soft);
-  font-size: 0.96rem;
-}
-
-#phd-root .phd-uses li:last-child,
-#phd-root .phd-status li:last-child,
-#phd-root .phd-findings li:last-child {
-  border-bottom: 0;
-}
-
-#phd-root .phd-uses strong,
-#phd-root .phd-status strong {
-  color: var(--phd-ink);
-}
-
-#phd-root .phd-design {
-  counter-reset: phd-step;
-}
-
-#phd-root .phd-design li {
-  position: relative;
-  padding: 0 0 1.15rem 2.1rem;
-  color: var(--phd-soft);
-  font-size: 0.96rem;
-  counter-increment: phd-step;
-}
-
-#phd-root .phd-design li::before {
-  content: counter(phd-step);
-  position: absolute;
-  left: 0;
-  top: 0.1rem;
-  width: 1.35rem;
-  height: 1.35rem;
-  border: 1px solid var(--phd-rule);
-  border-radius: 50%;
-  color: var(--phd-muted);
-  font-size: 0.72rem;
-  line-height: 1.3rem;
-  text-align: center;
-}
-
-#phd-root .phd-design strong {
-  color: var(--phd-ink);
-}
-
-/* ---------- prosa ---------- */
-
-#phd-root .phd-prose h3 {
-  margin-top: 1.5rem;
-}
-
-#phd-root .phd-prose p,
-#phd-root .phd-prose-single {
-  color: var(--phd-soft);
-  font-size: 0.98rem;
-}
-
-#phd-root .phd-prose h3:first-child {
-  margin-top: 0;
-}
-
-#phd-root .phd-prose-single {
-  margin: 0;
-}
-
-/* ---------- tablas ---------- */
-
-#phd-root .phd-table-wrap {
-  overflow-x: auto;
   border-top: 1px solid var(--phd-rule);
 }
 
-#phd-root .phd-table {
-  width: 100%;
-  min-width: 34rem;
-  border-collapse: collapse;
-  font-size: 0.89rem;
-  line-height: 1.55;
-}
-
-#phd-root .phd-table caption {
-  padding: 0.7rem 0 0;
-  color: var(--phd-muted);
-  font-size: 0.78rem;
-  text-align: left;
-}
-
-#phd-root .phd-table th,
-#phd-root .phd-table td {
-  padding: 0.75rem 0.7rem;
+#phd-root .phd-proofs li {
   border-bottom: 1px solid var(--phd-rule);
-  vertical-align: top;
-  text-align: left;
 }
 
-#phd-root .phd-table thead th {
+#phd-root .phd-proofs a {
+  display: block;
+  padding: 1rem 0.2rem;
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.15s ease;
+}
+
+#phd-root .phd-proofs a:hover {
+  background: var(--phd-paper-deep);
+}
+
+#phd-root .phd-proof-meta {
+  display: block;
+  color: var(--phd-accent-soft);
+  font-size: 0.68rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+#phd-root .phd-proof-title {
+  display: block;
+  margin: 0.3rem 0 0.25rem;
+  color: var(--phd-ink);
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+
+#phd-root .phd-proof-why {
+  display: block;
+  color: var(--phd-soft);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+#phd-root .phd-more {
+  margin: 1.1rem 0 0;
+  font-size: 0.92rem;
+}
+
+/* ---------- notes index ---------- */
+
+#phd-root .phd-cat {
+  margin-top: 2.4rem;
+}
+
+#phd-root .phd-cat h2 {
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 0.2rem;
+  color: var(--phd-ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#phd-root .phd-cat-q {
+  margin: 0 0 1rem;
   color: var(--phd-muted);
-  font-size: 0.7rem;
-  font-weight: 400;
+  font-size: 0.92rem;
+  font-style: italic;
+}
+
+#phd-root .phd-notelist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--phd-rule);
+}
+
+#phd-root .phd-notelist li {
+  border-bottom: 1px solid var(--phd-rule);
+}
+
+#phd-root .phd-notelist a {
+  display: block;
+  padding: 1rem 0.2rem;
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.15s ease;
+}
+
+#phd-root .phd-notelist a:hover {
+  background: var(--phd-paper-deep);
+}
+
+#phd-root .phd-note-meta {
+  display: block;
+  color: var(--phd-muted);
+  font-size: 0.68rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-#phd-root .phd-table tbody th {
-  font-weight: 700;
-  color: var(--phd-ink);
-}
-
-#phd-root .phd-table td {
-  color: var(--phd-soft);
-}
-
-#phd-root .phd-table tbody tr:last-child th,
-#phd-root .phd-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-#phd-root .phd-orig {
+#phd-root .phd-note-title {
   display: block;
-  margin-top: 0.15rem;
-  color: var(--phd-muted);
-  font-size: 0.78rem;
-  font-weight: 400;
-  font-style: italic;
+  margin: 0.3rem 0 0.25rem;
+  color: var(--phd-ink);
+  font-size: 1.02rem;
+  line-height: 1.45;
 }
 
-#phd-root .phd-rqs {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--phd-rule);
+#phd-root .phd-note-standfirst {
+  display: block;
+  color: var(--phd-soft);
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
 
-#phd-root .phd-rqs > li {
-  padding: 1.15rem 0 1.3rem;
+/* ---------- one note ---------- */
+
+#phd-root .phd-post-head {
+  padding: 2.8rem 0 1.6rem;
   border-bottom: 1px solid var(--phd-rule);
 }
 
-#phd-root .phd-rqs h3 {
-  display: flex;
-  gap: 0.65rem;
-  margin: 0 0 0.85rem;
-  font-size: 0.98rem;
-  font-weight: 400;
-  line-height: 1.55;
-}
-
-#phd-root .phd-rq-id {
-  flex: 0 0 auto;
-  padding-top: 0.1rem;
-  color: var(--phd-accent-soft);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-}
-
-#phd-root .phd-rq-meta {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem 1.25rem;
-  margin: 0 0 0 2.1rem;
-}
-
-#phd-root .phd-rq-meta dt {
+#phd-root .phd-post-date {
+  margin: 1rem 0 0;
   color: var(--phd-muted);
-  font-size: 0.68rem;
+  font-size: 0.76rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
-#phd-root .phd-rq-meta dd {
-  margin: 0.2rem 0 0;
+#phd-root .phd-post-body {
+  padding-top: 1.7rem;
   color: var(--phd-soft);
-  font-size: 0.84rem;
-  line-height: 1.55;
+  font-size: 1rem;
 }
 
-/* ---------- mapa de conocimiento ---------- */
-
-#phd-root .phd-map {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 1.5rem 2rem;
-}
-
-#phd-root .phd-map ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-#phd-root .phd-map li {
-  padding: 0.32rem 0;
-  border-bottom: 1px dotted var(--phd-rule);
-  color: var(--phd-soft);
-  font-size: 0.89rem;
-  line-height: 1.5;
-}
-
-#phd-root .phd-map li:last-child {
-  border-bottom: 0;
-}
-
-/* ---------- estadísticas ---------- */
-
-#phd-root .phd-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 1px;
-  margin: 0 0 1.5rem;
-  border: 1px solid var(--phd-rule);
-  background: var(--phd-rule);
-}
-
-#phd-root .phd-stats div {
-  padding: 1rem 1.1rem;
-  background: var(--phd-paper);
-}
-
-#phd-root .phd-stats dt {
-  color: var(--phd-muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-#phd-root .phd-stats dd {
-  margin: 0.3rem 0 0;
+#phd-root .phd-post-body h2 {
+  margin-top: 2rem;
+  margin-bottom: 0.8rem;
   color: var(--phd-ink);
-  font-size: 1.65rem;
-  line-height: 1.1;
+  font-size: 0.76rem;
 }
 
-#phd-root .phd-subhead {
-  margin: 1.8rem 0 0.7rem;
-  font-size: 0.78rem;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+#phd-root .phd-post-body ul {
+  margin: 0 0 1.1rem;
+  padding-left: 1.2rem;
+}
+
+#phd-root .phd-post-body li {
+  margin-bottom: 0.45rem;
+}
+
+#phd-root .phd-post-body strong {
+  color: var(--phd-ink);
+}
+
+#phd-root .phd-post-body blockquote {
+  margin: 1.4rem 0;
+  padding: 0.2rem 0 0.2rem 1.1rem;
+  border-left: 2px solid var(--phd-rule);
   color: var(--phd-muted);
+  font-style: italic;
 }
 
-#phd-root .phd-meter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+#phd-root .phd-post-body blockquote p:last-child {
+  margin-bottom: 0;
 }
 
-#phd-root .phd-meter li {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  padding: 0.28rem 0.65rem;
+#phd-root .phd-meaning {
+  margin: 2.2rem 0 0;
+  padding: 1.2rem 1.3rem;
   border: 1px solid var(--phd-rule);
+  border-left: 3px solid var(--phd-accent-soft);
   border-radius: 2px;
-  font-size: 0.82rem;
+  background: rgba(138, 90, 59, 0.06);
 }
 
-#phd-root .phd-meter-label {
-  color: var(--phd-soft);
-}
-
-#phd-root .phd-meter-value {
-  color: var(--phd-accent-soft);
-}
-
-/* ---------- siguiente ---------- */
-
-#phd-root .phd-next {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 1px;
-  margin-top: 3.2rem;
-  border: 1px solid var(--phd-rule);
-  background: var(--phd-rule);
-}
-
-#phd-root .phd-next a {
-  display: block;
-  padding: 1.15rem 1.2rem;
-  background: var(--phd-paper);
-  text-decoration: none;
-  transition: background 0.15s ease;
-}
-
-#phd-root .phd-next a:hover {
-  background: #f1ebdf;
-}
-
-#phd-root .phd-next-label {
-  display: block;
+#phd-root .phd-meaning h2 {
+  margin: 0 0 0.7rem;
+  padding-bottom: 0;
+  border-bottom: 0;
   color: var(--phd-accent-soft);
   font-size: 0.7rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
-#phd-root .phd-next-title {
-  display: block;
-  margin-top: 0.35rem;
-  color: var(--phd-ink);
+#phd-root .phd-meaning ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+#phd-root .phd-meaning li {
+  margin-bottom: 0.55rem;
+  color: var(--phd-soft);
   font-size: 0.94rem;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
-/* ---------- pie ---------- */
+#phd-root .phd-meaning li:last-child {
+  margin-bottom: 0;
+}
+
+#phd-root .phd-post-foot {
+  margin-top: 2.6rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--phd-rule);
+}
+
+#phd-root .phd-source h2 {
+  margin-bottom: 0.6rem;
+  padding-bottom: 0;
+  border-bottom: 0;
+  color: var(--phd-muted);
+  font-size: 0.7rem;
+}
+
+#phd-root .phd-source p {
+  margin: 0 0 0.45rem;
+  color: var(--phd-soft);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+#phd-root .phd-source-note {
+  color: var(--phd-muted) !important;
+  font-size: 0.8rem !important;
+}
+
+#phd-root .phd-back {
+  margin: 1.4rem 0 0;
+  font-size: 0.9rem;
+}
+
+/* ---------- footer ---------- */
 
 #phd-root .phd-footer {
   margin-top: 3.5rem;
@@ -590,18 +558,16 @@ html, body { margin: 0; padding: 0; }
   line-height: 1.6;
 }
 
-/* ---------- móvil ---------- */
+/* ---------- small screens ---------- */
 
 @media (max-width: 640px) {
   #phd-root { font-size: 16px; }
   #phd-root .phd-shell { padding: 1.5rem 1.1rem 3.5rem; }
-  #phd-root h1 { font-size: 1.72rem; }
+  #phd-root h1 { font-size: 1.68rem; }
   #phd-root .phd-header { padding-top: 2rem; }
+  #phd-root .phd-post-head { padding-top: 1.8rem; }
   #phd-root .phd-ficha div { grid-template-columns: 1fr; gap: 0.15rem; }
   #phd-root .phd-ficha dt { margin-top: 0.35rem; }
-  #phd-root .phd-lines li { padding-left: 2rem; }
-  #phd-root .phd-table { min-width: 30rem; }
-  #phd-root .phd-rq-meta { grid-template-columns: 1fr; margin-left: 0; }
-  #phd-root .phd-rqs h3 { display: block; }
-  #phd-root .phd-rq-id { display: block; margin-bottom: 0.2rem; }
+  #phd-root .phd-roles li { padding-left: 2rem; }
+  #phd-root .phd-meaning { padding: 1rem 1rem; }
 }

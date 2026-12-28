@@ -2,48 +2,58 @@
 
 ## Qué es esta sección
 
-Investigación. Presenta la línea doctoral, lo aprendido en el programa y el trabajo de
-investigación que hay detrás, con la evidencia que lo sostiene. No es un currículum: es una
-explicación pública de qué sé y cómo lo uso.
+Un **portafolio de conocimiento** en inglés y español, pensado para quien contrata en empresas
+internacionales con vínculos con China. No es un currículum ni una página de doctorado: publica lo
+que el autor sabe y lo demuestra con escritos —notas sobre artículos leídos, casos documentados,
+extractos de su propia investigación y reflexiones de su carrera en software— para que quien lo
+busque vea evidencia de experiencia.
 
-Tres páginas:
+## Páginas
 
-- `/phd/` — resumen: ficha doctoral, capacidades, líneas de investigación y estado actual.
-- `/phd/aprendizaje/` — asignaturas, calificaciones, teoría y métodos, con su uso concreto.
-- `/phd/investigacion/` — el hueco, las preguntas candidatas, el diseño y la revisión de literatura.
+| Ruta (EN) | Ruta (ES) | Contenido | Fragmento |
+| --- | --- | --- | --- |
+| `/phd/` | `/phd/es/` | Posicionamiento: qué sabe, a qué roles apunta, escritos seleccionados | `pages/en/index.html`, `pages/es/index.html` |
+| `/phd/notes/` | `/phd/es/notas/` | Índice de notas por las preguntas que hacen las empresas | `pages/en/notes.html`, `pages/es/notas.html` |
+| `/phd/notes/<slug>/` | `/phd/es/notas/<slug>/` | Una nota | `pages/en/notes/<slug>.html`, `pages/es/notas/<slug>.html` |
 
-## Carpeta
-
-`sections/phd/`. Todo lo de la sección vive aquí y nada de la sección vive fuera.
+El inglés es el idioma principal (rutas sin prefijo, `hreflang="en"`, `x-default`); el español es
+traducción completa en `/phd/es/`, enlazada con el selector de idioma del nav y con `hreflang`.
 
 ## Cómo se construye
 
-- En solitario: `npm --prefix sections/phd run build`.
-- Desde la raíz, `npm run build` construye todas las secciones.
+- En solitario: `npm --prefix sections/phd run build`. Desde la raíz: `npm run build`.
+- Solo Node, sin dependencias. `build.js` renderiza todas las páginas desde `index.html` (plantilla)
+  y un fragmento de cuerpo por página, copia `styles.css` y escribe el manifest del sitemap.
+- `content/notes.js` es el índice de notas: slug, categoría, tipo, fecha, título y entradilla en
+  cada idioma, y el bloque de fuente. `content/site.js` tiene categorías y textos de interfaz.
+- El build **falla** si una nota no tiene su bloque `class="phd-meaning"` («What this means for a
+  company» / «Qué significa para una empresa») o si le falta una sección `<h2>`.
+- Una nota nueva = una entrada en `content/notes.js` + dos fragmentos (EN y ES) con el mismo slug.
 
-El build de la sección usa solo Node:
+## Plantilla de una nota
 
-- `index.html` es la plantilla común (cabecera, navegación, pie y tokens `__TITLE__`,
-  `__DESCRIPTION__`, `__CANONICAL__`, `__OG_IMAGE__`, `__JSONLD__`, `__BASE__`).
-- `pages/*.html` son los fragmentos de cuerpo, uno por página; se inyectan en `<!--#content-->`.
-- `styles.css` es la única hoja de estilos de la sección.
-- `build.js` escribe `dist/phd/index.html`, `dist/phd/aprendizaje/index.html`,
-  `dist/phd/investigacion/index.html`, copia `styles.css` y registra las tres URLs en el
-  manifest del sitemap.
+Toda nota sigue la misma estructura, y es lo que la hace verificable:
 
-## Contenido y fuentes
+1. Entradilla de una frase: el hallazgo, no el tema.
+2. Secciones `<h2>`: qué se estudió, qué se encontró, cómo lo leo.
+3. Límites del estudio, explícitos cuando los hay (muestra pequeña, un solo país, correlación).
+4. `<aside class="phd-meaning">` con 3 viñetas: **qué significa para una empresa**.
+5. Bloque de fuente, inyectado desde `content/notes.js`: cita completa y enlace al artículo, caso o
+   investigación. Si no hay enlace público, se dice, no se inventa.
 
-- El contenido se basa en el expediente doctoral propio y en la base Feishu **UESTC PhD Hub**
-  (programa, asignaturas y calificaciones GMIS, teorías, métodos, algoritmos, biblioteca de
-  artículos y registro de búsquedas). Las cifras publicadas —89 artículos, 57 ciclos, 52 teorías,
-  59 métodos, 26 algoritmos— salen de esa base y deben contrastarse con ella antes de cambiarlas;
-  no se estiman ni se redondean a la ligera.
-- **No se inventan** credenciales, publicaciones, proyectos, notas ni resultados. Mientras no haya
-  artículos aceptados, la sección dice que no hay publicaciones.
-- **No se publican datos personales del expediente**: pasaporte, teléfono, número de estudiante,
-  carnés, direcciones, contratos de alquiler, datos bancarios ni documentos de visado.
-- Las preguntas de investigación se presentan como candidatas, no como hallazgos. El trabajo de
-  campo y los resultados solo se anuncian cuando existen.
+## De dónde sale el contenido
+
+- La base Feishu **UESTC PhD Hub** (`YSnfbt8ZNat08Xs7hEOcf24CnVb`): programa, asignaturas y notas
+  GMIS, biblioteca de artículos (89), registro de búsquedas (57), teoría (52), métodos (59),
+  algoritmos (26) y documentos propios, incluida la reflexión de Teoría de la Gestión.
+- La trayectoria declarada por el autor: MBA, doctorado en administración de empresas en UESTC,
+  once años en software como desarrollador, gerente de producto en SaaS y fundador de un estudio.
+- **No se inventan** publicaciones, casos, clientes, métricas ni resultados. Mientras no haya
+  artículos aceptados, el sitio dice que no hay publicaciones.
+- **No se publican datos del expediente**: número de estudiante, pasaporte, teléfono, carnés,
+  contratos, datos bancarios ni documentos de visado.
+- Las cifras publicadas (89 artículos, 57 ciclos, 68 celdas, 52/59/26 en teoría/métodos/algoritmos)
+  se contrastan con la base antes de cambiarlas; no se redondean al alza.
 
 ## Qué puede importar
 
@@ -55,30 +65,20 @@ Otras carpetas `sections/*`, el `build.js` de la raíz, el `package.json` de la 
 `shared/`, `CODEOWNERS`, `.github/`, ni la configuración de DNS, dominio, proyecto de Netlify o del
 repositorio.
 
-El estado `placeholder` de esta sección en `shared/sections.json` (y la etiqueta «En construcción»
-del índice) se cambia en un **PR aparte de `shared/`**, no aquí.
+El registro de la sección (`status`, `tagline`) vive en `shared/sections.json` y se cambia en un
+**PR aparte de `shared/`**, no aquí.
 
 ## Alcance de CSS
 
 Todos los selectores de `sections/phd/styles.css` empiezan por `#phd-root`. Únicas excepciones
 permitidas: `html, body { margin: 0; padding: 0; }` y `* { box-sizing: border-box; }`.
 
-## Estado actual
-
-Publicada y indexable: las tres páginas llevan `index, follow` y entran en el sitemap mediante el
-manifest del build. El diseño mantiene el papel claro, el texto grafito y la serif académica de la
-sección.
-
-Pendiente fuera de esta carpeta: el PR de `shared/` que cambia `status` a `live` en
-`shared/sections.json` para que el índice del sitio deje de mostrarla como «En construcción».
-
 ## Ramas y PRs
 
 - Rama: `section/phd/<slug-corto>`.
-- Regla: una rama, un PR, una sección.
+- Regla: una rama, un PR, una sección. Nunca push a `main`.
 - El PR debe indicar si se tocó `shared/` y por qué.
 
 ## Propiedad
 
-Equipo: `@pengyilabs/phd-owners`. El equipo debe existir para que `CODEOWNERS` se aplique. El mapa
-sección → propietario está en el `AGENTS.md` de la raíz.
+Equipo: `@pengyilabs/phd-owners`. El mapa sección → propietario está en el `AGENTS.md` de la raíz.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="__LANG__">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,9 +7,11 @@
   <meta name="description" content="__DESCRIPTION__">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="__CANONICAL__">
-  <meta property="og:type" content="website">
+__HREFLANG__
+  <meta property="og:type" content="__OG_TYPE__">
   <meta property="og:site_name" content="Pengyi Labs">
-  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale" content="__OG_LOCALE__">
+  <meta property="og:locale:alternate" content="__OG_LOCALE_ALT__">
   <meta property="og:title" content="__TITLE__">
   <meta property="og:description" content="__DESCRIPTION__">
   <meta property="og:url" content="__CANONICAL__">
@@ -19,30 +21,17 @@
   <meta name="twitter:description" content="__DESCRIPTION__">
   <meta name="twitter:image" content="__OG_IMAGE__">
   <link rel="stylesheet" href="__BASE__/styles.css">
-  __JSONLD__
+__JSONLD__
 </head>
 <body>
   <!-- Section root: every selector in styles.css is scoped to #phd-root. -->
   <div id="phd-root">
     <div class="phd-shell">
-      <nav class="phd-nav" aria-label="Sección de investigación">
-        <a class="phd-brand" href="__BASE__/">Pengyi Labs · Investigación</a>
-        <div class="phd-nav-links">
-          <a href="__BASE__/">Resumen</a>
-          <a href="__BASE__/aprendizaje/">Aprendizaje</a>
-          <a href="__BASE__/investigacion/">Investigación</a>
-        </div>
-      </nav>
+      __NAV__
 
       <!--#content-->
 
-      <footer class="phd-footer">
-        <p><a href="/">Pengyi Labs</a> · Doctorado en UESTC, Chengdu. Actualizado en diciembre de 2026.</p>
-        <p class="phd-fineprint">
-          Contenido basado en el expediente doctoral propio (calificaciones GMIS, programa del
-          doctorado y biblioteca de investigación). No se publican datos personales del expediente.
-        </p>
-      </footer>
+      __FOOTER__
     </div>
   </div>
 </body>

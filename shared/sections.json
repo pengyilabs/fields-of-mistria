@@ -37,14 +37,14 @@
       "id": "phd",
       "path": "sections/phd",
       "basePath": "/phd",
-      "status": "placeholder",
+      "status": "live",
       "name": {
         "es": "PhD",
         "en": "PhD"
       },
       "tagline": {
-        "es": "Investigación: publicaciones, proyectos y notas de trabajo.",
-        "en": "Research: publications, projects and working notes."
+        "es": "Investigación doctoral: adopción de IA en PYMES de América Latina, con teoría, métodos y evidencia.",
+        "en": "Doctoral research: AI adoption in Latin American SMEs, with theory, methods and evidence."
       },
       "cssScope": "#phd-root"
     },

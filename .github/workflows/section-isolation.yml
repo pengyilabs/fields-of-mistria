@@ -29,12 +29,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout (historial completo para el diff contra la base)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
       - name: Setup Node 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
 
@@ -193,6 +193,9 @@ jobs:
             touched_text="ninguna \`sections/<id>/\` tocada"
           fi
 
+          git diff --name-only "origin/$BASE_REF...HEAD" > "$RUNNER_TEMP/changed-list.txt" 2>/dev/null || true
+          changed_total=$(wc -l < "$RUNNER_TEMP/changed-list.txt")
+
           {
             echo "## Puerta de aislamiento (section-isolation)"
             echo
@@ -212,6 +215,13 @@ jobs:
               echo "> Una sección, sin \`shared/\` ni raíz: aplica la regla \`section/<sección>/<slug>\`."
               echo
             fi
+            echo "### Archivos cambiados"
+            echo
+            sed -n '1,40p' "$RUNNER_TEMP/changed-list.txt" | sed 's|^|- `|; s|$|`|'
+            if [ "$changed_total" -gt 40 ]; then
+              echo "- … y $((changed_total - 40)) más (ver *Files changed* del PR)"
+            fi
+            echo
             echo "### Checks"
             echo
             echo "| Check | Resultado |"
@@ -257,19 +267,6 @@ jobs:
           } > "$RUNNER_TEMP/comment.md"
 
           cat "$RUNNER_TEMP/comment.md" >> "$GITHUB_STEP_SUMMARY"
-
-          git diff --name-only "origin/$BASE_REF...HEAD" > "$RUNNER_TEMP/changed-list.txt" 2>/dev/null || true
-          {
-            echo "### Archivos del PR"
-            echo
-            sed -n '1,40p' "$RUNNER_TEMP/changed-list.txt" | sed 's/^/- `&`/'
-            count=$(wc -l < "$RUNNER_TEMP/changed-list.txt")
-            if [ "$count" -gt 40 ]; then
-              echo "- … y $((count - 40)) más"
-            fi
-          } > "$RUNNER_TEMP/files.md"
-
-          cat "$RUNNER_TEMP/files.md" >> "$GITHUB_STEP_SUMMARY"
 
           if gh pr comment "$PR_NUMBER" --body-file "$RUNNER_TEMP/comment.md"; then
             echo "comentario publicado en el PR #$PR_NUMBER"

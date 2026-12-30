@@ -66,10 +66,9 @@ fragmento no cumple la plantilla. También falla si queda un token `__TOKEN__` s
 
 ## Estado actual
 
-Publicado como vista previa: 5 hilos (1 de WeChat, 4 del foro), 2 fuentes activas y 5 temas.
-Sigue con `noindex, follow` y fuera del sitemap (`INDEXABLE = false` en `build.js`) porque la
-sección aún figura como `placeholder` en `shared/sections.json`. Pasar a indexable exige este PR
-de sección **y** un PR aparte de `shared/` que cambie `status` a `live`.
+Publicado: 5 hilos (1 de WeChat, 4 del foro), 2 fuentes activas y 5 temas. La sección figura como
+`live` en `shared/sections.json`, `INDEXABLE = true` en `build.js` y sus 14 URLs entran al sitemap:
+feed, 5 hilos, 2 fuentes, 5 temas y la política editorial.
 
 ## Ramas y PRs
 

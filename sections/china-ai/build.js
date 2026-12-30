@@ -32,11 +32,10 @@ const SITE_URL = (
   'https://pengyilabs.com'
 ).replace(/\/+$/, '');
 
-// The section is still registered as "placeholder" in shared/sections.json and the
-// corpus is below the launch threshold agreed in the research report. Until both
-// change (separate shared/ PR + this flag), pages are noindex and stay out of the
-// sitemap manifest.
-const INDEXABLE = false;
+// The section is live: this flag keeps the launch (shared/sections.json status plus
+// this switch) a deliberate, reviewable change. Turning it off would put every page
+// back to noindex and leave the sitemap manifest empty.
+const INDEXABLE = true;
 
 const site = require('./content/site');
 const sources = require('./content/sources');

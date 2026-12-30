@@ -1,18 +1,20 @@
-// Feed index. Body copy lives in pages/hilos/<slug>.html so every thread follows the
-// same template; this file holds what every page needs before the body: slug, source,
-// kind, tags, original metadata, metrics and the Spanish title/standfirst.
+// Feed index. Every entry is a full translation of the original Chinese post (never a
+// summary and never the replies). The body lives in pages/hilos/<slug>.html; the feed
+// excerpt is extracted from that body at build time, so it cannot drift from the text.
 //
-// Nothing here may be invented. `metrics` is a snapshot of the forum counters on the
-// capture date, or null when the source publishes none (WeChat). `original.url` must
-// point to the real source.
+// `es.title` is a faithful translation of `original.title`, not a rewrite. No invented
+// data: `original` points to the real post and its real publish time in Beijing.
+// Metrics are not stored because they are not part of the post.
 
 module.exports = [
   {
     slug: 'trae-agent-team-trabajo-local',
     source: 'trae-wechat',
-    kind: 'translation',
     pinned: true,
     tags: ['agentes', 'herramientas'],
+    es: {
+      title: '¡TRAE Agent Team ya permite trabajar en local!',
+    },
     original: {
       title: 'TRAE Agent Team 已支持本地开工！',
       url: 'https://mp.weixin.qq.com/s/bm2lFlPdo5PL7cFn_jo_RQ',
@@ -22,21 +24,16 @@ module.exports = [
       publishedAt: '2026-12-29T15:45:00+08:00',
     },
     capturedAt: '2026-12-30T10:12:00+08:00',
-    translatedAt: '2026-12-30',
-    es: {
-      title: 'TRAE Agent Team ya trabaja en tu computadora, sin subir el código a GitHub',
-      standfirst:
-        'El agente puede leer y escribir archivos locales, usar el entorno de la máquina y repartir tareas entre varias computadoras. Lo que el anuncio dice —y lo que deja sin responder— para quien desarrolla desde América Latina.',
-    },
-    metrics: null,
-    media: null,
+    translatedAt: '2026-12-31',
   },
   {
     slug: 'china-ley-ia-primera-lectura',
     source: 'trae-forum',
-    kind: 'translation',
-    pinned: false,
     tags: ['politica'],
+    es: {
+      title:
+        'El proyecto de Ley de Inteligencia Artificial se somete a la primera revisión del Comité Permanente de la XIV Asamblea Popular Nacional',
+    },
     original: {
       title: '《人工智能法（草案）》提请十四届全国人大常委会初次审议',
       url: 'https://forum.trae.cn/t/topic/624837',
@@ -46,21 +43,15 @@ module.exports = [
       publishedAt: '2026-12-28T20:22:00+08:00',
     },
     capturedAt: '2026-12-30T11:30:00+08:00',
-    translatedAt: '2026-12-30',
-    es: {
-      title: 'China presenta su primera Ley de IA: 6 capítulos y 81 artículos',
-      standfirst:
-        'El borrador llegó esta semana a su primera lectura en el Comité Permanente. Traza un marco con clasificación por riesgo y deja las reglas de cada sector para después. Todavía no hay texto final ni calendario.',
-    },
-    metrics: { replies: 0, views: 13, likes: 0, at: '2026-12-30' },
-    media: null,
+    translatedAt: '2026-12-31',
   },
   {
     slug: 'magi-2-video-open-source',
     source: 'trae-forum',
-    kind: 'translation',
-    pinned: false,
     tags: ['modelos'],
+    es: {
+      title: '¡El modelo base MAGI-2 ya es de código abierto!',
+    },
     original: {
       title: 'MAGI-2 基础模型现已开源！',
       url: 'https://forum.trae.cn/t/topic/633296',
@@ -70,21 +61,15 @@ module.exports = [
       publishedAt: '2026-12-29T14:13:00+08:00',
     },
     capturedAt: '2026-12-30T11:30:00+08:00',
-    translatedAt: '2026-12-30',
-    es: {
-      title: 'MAGI-2: 482.000 millones de parámetros para generar vídeo con audio',
-      standfirst:
-        'Sand AI publicó los pesos de un generador de vídeo con audio nativo, 16 pasos de muestreo y 540p o 720p. Los detalles confirmados, y las preguntas que el anuncio no responde.',
-    },
-    metrics: { replies: 0, views: 20, likes: 1, at: '2026-12-30' },
-    media: null,
+    translatedAt: '2026-12-31',
   },
   {
     slug: 'mcp-cinco-sistemas-internos',
     source: 'trae-forum',
-    kind: 'summary',
-    pinned: false,
     tags: ['agentes', 'herramientas'],
+    es: {
+      title: 'Envuelve 5 sistemas internos como herramientas MCP para que el Agent realmente pueda trabajar',
+    },
     original: {
       title: '把 5 个内部系统包成 MCP 工具，Agent 才真的能干活',
       url: 'https://forum.trae.cn/t/topic/615868',
@@ -94,21 +79,15 @@ module.exports = [
       publishedAt: '2026-12-21T10:37:00+08:00',
     },
     capturedAt: '2026-12-30T11:30:00+08:00',
-    translatedAt: '2026-12-30',
-    es: {
-      title: 'Cinco sistemas internos convertidos en herramientas MCP que el agente sí usa',
-      standfirst:
-        'Tras tres rondas de cambios, un equipo concluyó que el agente falla más por el diseño de las herramientas que por el modelo. Cuatro reglas concretas y dos errores que cuestan caro.',
-    },
-    metrics: { replies: 0, views: 21, likes: 3, at: '2026-12-30' },
-    media: null,
+    translatedAt: '2026-12-31',
   },
   {
     slug: 'opc-subagentes-trabajo',
     source: 'trae-forum',
-    kind: 'summary',
-    pinned: false,
     tags: ['agentes', 'trabajo'],
+    es: {
+      title: 'Instituto OPC: flujo de trabajo colaborativo de TRAE SubAgent',
+    },
     original: {
       title: 'OPC研究所：TRAE SubAgent协作工作流',
       url: 'https://forum.trae.cn/t/topic/609568',
@@ -118,13 +97,25 @@ module.exports = [
       publishedAt: '2026-12-06T15:43:00+08:00',
     },
     capturedAt: '2026-12-30T11:30:00+08:00',
-    translatedAt: '2026-12-30',
+    translatedAt: '2026-12-31',
+  },
+  {
+    slug: 'workbuddy-edicion-educativa',
+    source: 'work-buddy',
+    tags: ['educacion', 'trabajo'],
     es: {
-      title: 'Un equipo de subagentes para una sola persona: el experimento OPC con TRAE',
-      standfirst:
-        'Un usuario de la comunidad repartió su trabajo entre TRAE como jefe de proyecto y dos ejecutores, con cinco niveles de esfuerzo. Lo valioso no es la demo: es el registro de aceptación.',
+      title:
+        'Ya está disponible la edición de interés público educativo de WorkBuddy: los docentes pueden recibir 2000 puntos al mes',
     },
-    metrics: { replies: 0, views: 55, likes: 5, at: '2026-12-30' },
-    media: null,
+    original: {
+      title: 'WorkBuddy教育公益版上线，老师每月可领2000积分',
+      url: 'https://mp.weixin.qq.com/s/EDOPeycZ5e6SWcl06ETCPA',
+      author: '腾讯WorkBuddy',
+      lang: 'zh-CN',
+      id: 'MzYzODgxODMzNQ==:1792385026',
+      publishedAt: '2026-10-19T12:43:46+08:00',
+    },
+    capturedAt: '2026-12-31T09:30:00+08:00',
+    translatedAt: '2026-12-31',
   },
 ];

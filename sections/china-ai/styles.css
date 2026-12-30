@@ -570,6 +570,40 @@ html, body { margin: 0; padding: 0; }
   color: var(--cia-muted);
 }
 
+#china-ai-root .cia-hashtags {
+  color: var(--cia-muted);
+  font-size: 0.85rem;
+}
+
+#china-ai-root .cia-translation {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--cia-line-strong);
+}
+
+#china-ai-root .cia-translator {
+  margin: 0 0 1rem;
+  color: var(--cia-muted);
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+
+#china-ai-root .cia-origin {
+  margin: 0;
+}
+
+#china-ai-root .cia-origin a {
+  color: var(--cia-accent-soft);
+  font-family: var(--cia-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+#china-ai-root .cia-origin a:hover {
+  color: var(--cia-heading);
+}
+
 #china-ai-root .cia-significado {
   margin: 2.5rem 0 2rem;
   padding: 1.25rem 1.25rem 1rem;

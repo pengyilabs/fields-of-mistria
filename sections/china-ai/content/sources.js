@@ -55,11 +55,11 @@ module.exports = [
     description:
       'Foro oficial en chino de TRAE, sobre Discourse. Reúne anuncios, soporte, tutoriales, concursos y proyectos de la comunidad.',
     coverage:
-      'Anuncios oficiales, AI充电站 y Agent模式专区; de los hilos de comunidad se publica un resumen, no la traducción completa.',
+      'Anuncios oficiales, AI充电站, Agent模式专区 y temas de comunidad seleccionados. Cada pieza es la traducción completa del post original, no de sus respuestas.',
     accessNote:
       'La lectura pública funciona por JSON y RSS sin sesión. Al 30 dic 2026 el foro tenía 102.445 temas y 863.031 mensajes.',
     frequency: 'Decenas de temas por día; aquí se seleccionan unos pocos.',
-    attribution: 'TRAE 官方中文社区. Traducción o resumen propio con enlace al tema original.',
+    attribution: 'TRAE 官方中文社区. Traducción completa con enlace al tema original.',
     addedAt: '2026-12-30',
   },
   {
@@ -84,20 +84,24 @@ module.exports = [
   {
     id: 'work-buddy',
     kind: 'wechat',
-    status: 'planned',
-    name: 'WorkBuddy',
-    nameEs: 'WorkBuddy',
-    handle: {},
-    url: '',
+    status: 'active',
+    name: '腾讯WorkBuddy',
+    nameEs: 'WorkBuddy (WeChat)',
+    handle: { wechat: '腾讯WorkBuddy', biz: 'MzYzODgxODMzNQ==' },
+    url: 'https://mp.weixin.qq.com/',
     lang: 'zh-CN',
     timezone: 'Asia/Shanghai',
-    access: { method: 'tbd', note: 'Pendiente de verificar cuenta oficial, foro y URL.' },
-    description: '',
-    coverage: '',
-    accessNote: '',
-    frequency: '',
-    attribution: '',
-    addedAt: '2026-12-30',
-    verification: ['cuenta oficial de WeChat', 'foro o canal público', 'URL canónica'],
+    access: {
+      method: 'browser',
+      note: 'WeChat bloquea la lectura automatizada con una verificación. Cada artículo se abre en un navegador y se traduce a mano.',
+    },
+    description:
+      'Cuenta oficial de WorkBuddy, el entorno de trabajo con agentes de IA de Tencent, en WeChat. Publica lanzamientos de producto, ediciones especiales y guías de uso.',
+    coverage: 'Anuncios de producto y ediciones educativas.',
+    accessNote:
+      'Captura manual desde un navegador real; el artículo original queda enlazado en cada hilo.',
+    frequency: 'Irregular; anuncios puntuales de producto.',
+    attribution: '腾讯WorkBuddy (Tencent). Traducción completa con enlace al artículo original.',
+    addedAt: '2026-12-31',
   },
 ];

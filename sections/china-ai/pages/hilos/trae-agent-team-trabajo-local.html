@@ -1,0 +1,22 @@
+<h2>Qué anunció TRAE</h2>
+<p>TRAE presentó una actualización de Agent Team que traslada el trabajo del equipo de agentes a la computadora del usuario. El anuncio se presenta como un cambio frente al flujo de subir el proyecto a GitHub: según el texto, ya no hace falta, porque Agent Team puede leer y escribir directamente el código y los documentos locales.</p>
+<p>El agente usa el entorno y las herramientas que ya están instalados en la máquina. También puede conectarse a varias computadoras a la vez y elegir, según la tarea, entre ejecución local y en la nube. La idea es poder encargar trabajo a un equipo encendido en otro lugar, sin estar frente a él, manteniendo el control de los permisos de acceso.</p>
+<p>El cierre es operativo: actualizar TRAE a la última versión y entrar en Agent Team. No se mencionan precios, límites de uso, países disponibles ni requisitos de hardware.</p>
+<p>Hay un matiz que el anuncio no aclara: «local» no significa «sin conexión». El texto habla de permisos por dispositivo y de elegir entre local y nube, no de un agente que funcione sin red. Tampoco detalla qué ocurre con los archivos cuando el equipo se apaga o se revoca el acceso.</p>
+
+<h2>Qué se ve en la interfaz</h2>
+<p>La imagen que acompaña al anuncio muestra la pestaña «电脑» (computadora) con tres bloques: «助理电脑» (equipo asistente), «云端电脑» (computadora en la nube, marcada como no iniciada) y «我的电脑» (mi computadora). En la lista aparecen un MacBook Pro como equipo actual, un Mac mini de la oficina y un equipo de escritorio de casa, cada uno con su estado —en línea u offline— y la marca de acceso autorizado.</p>
+<p>También se ven dos acciones: «允许访问» (permitir acceso) y «撤销访问权限» (revocar el permiso). Es la parte más interesante del anuncio: si el agente puede tocar archivos reales, el permiso por dispositivo deja de ser un detalle de configuración y pasa a ser el control principal.</p>
+
+<h2>Por qué importa para América Latina</h2>
+<p>Para un equipo pequeño de la región, la diferencia entre «sube el proyecto» y «trabaja sobre mi máquina» es concreta. Hay clientes que no permiten sacar el código de su infraestructura, conexiones que castigan repositorios grandes y equipos con hardware heterogéneo. Un agente que usa el entorno local evita una parte de ese traslado.</p>
+<p>La contraparte es la de siempre: un agente con permiso de escritura sobre archivos locales necesita límites claros. La publicación no describe auditoría, copias de seguridad ni recuperación. Antes de usarlo con código de producción, conviene probarlo en una carpeta aislada y revisar qué permisos se conceden por dispositivo.</p>
+
+<aside class="cia-significado">
+  <h2>Qué significa para un equipo</h2>
+  <ul>
+    <li>El agente deja de ser una pestaña en la nube y pasa a operar sobre el entorno real de desarrollo: reduce el traslado de código, pero sube el costo de un permiso mal dado.</li>
+    <li>Elegir local o nube por tarea permite separar lo confidencial de lo pesado sin cambiar de herramienta.</li>
+    <li>Antes de adoptarlo, define una carpeta de prueba, un usuario del sistema con permisos limitados y una política de revocación.</li>
+  </ul>
+</aside>

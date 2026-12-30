@@ -15,15 +15,9 @@ module.exports = {
     kicker: 'Pengyi Labs / Foro',
     title: 'IA en China',
     tagline:
-      'Lo que las cuentas chinas de IA publican y nadie traduce. Traducciones y resúmenes en español, con el original chino a la vista.',
+      'Traducciones completas de lo que las cuentas y comunidades chinas de IA publican. Cada hilo enlaza el original en chino.',
     description:
-      'Foro en español sobre inteligencia artificial en China: traducciones y resúmenes de cuentas y comunidades chinas, con enlace a la fuente original.',
-  },
-
-  kinds: {
-    translation: 'Traducción completa',
-    summary: 'Resumen traducido',
-    excerpt: 'Extracto',
+      'Foro en español sobre inteligencia artificial en China: traducciones completas de cuentas y comunidades chinas, con enlace al original.',
   },
 
   // One label per tag used in content/posts.js. The key is the URL segment.
@@ -33,22 +27,18 @@ module.exports = {
     modelos: 'Modelos',
     politica: 'Política',
     trabajo: 'Trabajo',
+    educacion: 'Educación',
   },
 
   ui: {
     sources: 'Fuentes',
     tags: 'Temas',
     latest: 'Últimos hilos',
-    readThread: 'Leer hilo',
+    readThread: 'Leer traducción',
     original: 'Ver original',
     originalShort: 'Original',
     active: 'Activa',
     planned: 'En preparación',
-    noResponses: 'Sin respuestas',
-    responses: 'respuestas',
-    views: 'vistas',
-    official: 'Artículo oficial',
-    forumData: 'Datos del foro',
     profile: 'Perfil de la fuente',
     source: 'Fuente',
     sourceTitle: 'Título original',
@@ -59,14 +49,6 @@ module.exports = {
     older: 'Más antiguo',
     backToFeed: 'Volver al foro',
     allTags: 'Todos los temas',
-    translationNote: {
-      translation:
-        'Traducción de Pengyi Labs. Las citas literales están en chino y el texto original manda.',
-      summary:
-        'Resumen traducido por Pengyi Labs. El texto completo está en el original enlazado.',
-      excerpt:
-        'Extracto traducido por Pengyi Labs. El texto completo está en el original enlazado.',
-    },
   },
 
   footer: {
@@ -78,30 +60,35 @@ module.exports = {
     kicker: 'Política editorial',
     title: 'Cómo traducimos',
     lead:
-      'Este foro se lee. No hay registro, ni comentarios, ni reacciones. Todo lo que aparece aquí existe antes en chino, en una cuenta o un foro que enlazamos.',
+      'Todo lo que aparece aquí es una traducción completa del post original en chino. No hay resúmenes, adaptaciones ni comentarios añadidos.',
     sections: [
       {
-        title: 'Qué traducimos',
+        title: 'Traducción completa',
         html:
-          '<p>Los anuncios oficiales se traducen completos. Los hilos de comunidad se resumen: conservan las ideas, los datos y los enlaces, pero no reproducen el texto entero.</p>' +
-          '<p>Cada hilo declara qué es: <strong>traducción completa</strong> o <strong>resumen traducido</strong>. No publicamos traducciones automáticas sin revisión.</p>',
+          '<p>Cada hilo traduce el post original completo, no las respuestas ni una selección. Se conservan los encabezados, las listas, los enlaces y el orden del texto.</p>' +
+          '<p>No hay resúmenes, adaptaciones, opinión editorial ni secciones de análisis. Si el original no lo dice, la traducción no lo dice.</p>',
       },
       {
-        title: 'Cómo citamos',
+        title: 'Títulos y extractos',
         html:
-          '<p>El título original en chino, el autor, la fecha de publicación en hora de Pekín y el enlace a la fuente están en cada hilo, no en un pie escondido. El lector tiene que poder comprobar lo que lee.</p>',
+          '<p>El título es una traducción fiel del título original; no se reescribe para buscar más clics. El extracto del feed es la primera frase de la propia traducción, no un texto aparte.</p>',
       },
       {
-        title: 'Fechas y métricas',
+        title: 'Atribución',
         html:
-          '<p>Las fechas son las de la publicación original, en UTC+8, y se muestran sin convertir al huso del lector: un anuncio del 29 en Pekín no debería aparecer como del 28 en Ciudad de México.</p>' +
-          '<p>Las vistas, respuestas y reacciones son una foto del día de captura y se muestran con esa fecha. Cuando la fuente no publica contadores —WeChat, por ejemplo— no inventamos ninguno.</p>',
+          '<p>Cada hilo termina con un enlace al original en chino, que abre en una pestaña nueva con <code>rel="noopener noreferrer"</code>.</p>' +
+          '<p>La nota del traductor es única para toda la sección: se define una vez y el build la renderiza en cada hilo. Cambiarla cambia todas las páginas.</p>',
       },
       {
-        title: 'Imágenes',
+        title: 'Fechas',
         html:
-          '<p>No rehospedamos imágenes de terceros sin licencia clara. WeChat, además, bloquea el hotlink: la misma URL devuelve la imagen sin <code>Referer</code> y un marcador de 2 KB desde otro sitio.</p>' +
-          '<p>Si una imagen se publica, se descarga, se le da texto alternativo en español y se acredita junto a ella.</p>',
+          '<p>Las fechas son las de la publicación original, en UTC+8, y se muestran sin convertir al huso del lector: un anuncio del 29 en Pekín no aparece como del 28 en Ciudad de México.</p>',
+      },
+      {
+        title: 'Imágenes y contenido no textual',
+        html:
+          '<p>Las imágenes, carteles, capturas y tarjetas de preguntas frecuentes no se reproducen: WeChat bloquea el hotlink y no rehospedamos material de terceros sin licencia clara.</p>' +
+          '<p>Esa información visual solo puede consultarse en el original enlazado. Es la parte que la traducción de texto no puede cubrir.</p>',
       },
       {
         title: 'Sin cuentas ni comentarios',

@@ -1,29 +1,29 @@
-<!-- resumen -->
-<h2>La tesis</h2>
-<p>Un equipo envolvió cinco sistemas internos —ERP, tickets, inventario, ficha de clientes y reportes— en herramientas MCP. Después de tres rondas de cambios, su conclusión es incómoda para quien compra modelos: el agente falla más por el diseño de las herramientas que por el tamaño del modelo.</p>
-<p>Su frase de partida es directa: con el mismo modelo, una capa de herramientas mal diseñada puede reducir a la mitad la tasa de éxito.</p>
+<h2>Primero, la conclusión</h2>
+<p>Que un agente pueda trabajar depende de si las herramientas están bien diseñadas; tiene poco que ver con el tamaño del modelo. Con el mismo conjunto de modelos, una capa de herramientas peor diseñada puede hacer que la tasa de éxito se reduzca a la mitad.</p>
+<p>El año pasado envolvimos cinco sistemas internos —ERP, tickets, inventario, expedientes de clientes y reportes— como herramientas MCP, y en el proceso hicimos tres rondas de cambios. Las cuatro conclusiones siguientes solo las entendimos después de esos cambios.</p>
 
-<h2>Las cuatro reglas</h2>
-<ol>
-  <li><strong>Nombres con verbo.</strong> <code>query_order</code>, <code>update_ticket_status</code>, <code>export_report</code>; no <code>orderService</code> ni <code>stockApi</code>. El modelo elige por nombre y, si el nombre no dice qué hace, adivina.</li>
-  <li><strong>Parámetros obligatorios y valores por defecto.</strong> Lo que debe venir, viene; lo opcional trae un valor. Cada «?» de más es una decisión que el modelo toma por su cuenta.</li>
-  <li><strong>Errores en lenguaje natural.</strong> Un <code>{"code": 403}</code> hace que el agente reintente lo mismo; «este cliente no está en tu alcance, prueba con otro» lo hace cambiar de estrategia.</li>
-  <li><strong>Timeouts de 15 segundos.</strong> Lo que tarda más se convierte en «envía la tarea y consulta después», con una herramienta <code>query_task_status</code>. La conversación sigue viva en lugar de quedarse colgada.</li>
-</ol>
+<h2>Uno. Los nombres de las herramientas empiezan por un verbo</h2>
+<p><code>query_order</code>, <code>update_ticket_status</code>, <code>export_report</code>; no uses cosas como <code>orderService</code> o <code>stockApi</code>.</p>
+<p>La razón es directa: el modelo elige las herramientas por el nombre. Si el nombre no tiene una acción, solo puede adivinar a partir de la descripción, y si adivina mal, elige mal la herramienta.</p>
 
-<h2>Los dos errores de diseño</h2>
-<p>El primero es de identidad: los cinco sistemas no comparten formato de ID —un pedido tiene 18 dígitos en uno y 12 en otro—. La capa de herramientas debe traducir; no se le pide al modelo.</p>
-<p>El segundo es de duplicación: dos herramientas para la misma acción (<code>query_order</code> y <code>search_order</code>) hacen que el agente salte entre ambas. Se expone una y la otra queda como alias.</p>
+<h2>Dos. Marca todos los parámetros como obligatorios y da valores por defecto a los opcionales</h2>
+<p><code>query_order(customer_id: string, date_from: string, date_to: string, status?: string = "all")</code></p>
+<p>Los parámetros obligatorios impiden que el modelo se salte cosas por comodidad; los valores por defecto evitan que tenga que dudar sobre «si pasarlo o no». Cuantos más parámetros con «?», más fácil es que el modelo se crea listo.</p>
 
-<h2>Qué puedes aplicar mañana</h2>
-<p>Antes de añadir otro modelo, revisa el catálogo de herramientas: nombres, parámetros, errores y tiempos. Es la parte que sí controlas y la que más cambia la tasa de éxito.</p>
-<p>El autor cierra con una pregunta abierta a la comunidad: cuándo fue la última vez que el agente eligió la herramienta equivocada y cómo lo resolvieron. El hilo original, con los enlaces y la discusión, está abajo.</p>
+<h2>Tres. Devuelve los errores en lenguaje natural</h2>
+<p>El resultado de devolver <code>{"code": 403}</code> es que el modelo reintenta la misma llamada una y otra vez, porque no sabe qué significa 403.</p>
+<p>El resultado de devolver «este cliente no está dentro de tu ámbito de permisos de datos; cambia a otro cliente» es que cambia de estrategia por sí mismo y consulta otro cliente. Después de este cambio, nuestra tasa de intervención humana bajó bastante.</p>
 
-<aside class="cia-significado">
-  <h2>Qué significa para un equipo</h2>
-  <ul>
-    <li>El diseño de herramientas es trabajo de producto, no un detalle de integración.</li>
-    <li>Los errores en lenguaje natural son una interfaz: si el agente no entiende el error, el usuario tampoco.</li>
-    <li>Con cinco sistemas, la capa de traducción de identificadores es obligatoria; sin ella, el agente inventa correspondencias.</li>
-  </ul>
-</aside>
+<h2>Cuatro. Reduce el tiempo de espera de cada herramienta a menos de 15 segundos</h2>
+<p>Toda operación de más de 15 segundos se cambia a «enviar tarea + consultar después»: primero devuelve un número de tarea y luego ofrece una herramienta <code>query_task_status</code>.</p>
+<p>La razón: la espera síncrona bloquea toda la conversación y el usuario cree que se ha muerto. Con la asincronía, la conversación puede continuar y el usuario sigue dispuesto a esperar.</p>
+
+<h2>Los errores que cometimos</h2>
+<ul>
+  <li>Los cinco sistemas tienen sistemas de ID distintos: el número de pedido tiene 18 dígitos en el sistema A y 12 en el sistema B. La capa de herramientas debe hacer primero una capa de mapeo; no dejes que el modelo haga la conversión.</li>
+  <li>No expongas dos herramientas para la misma acción (<code>query_order</code> y <code>search_order</code>). El modelo saltará una y otra vez entre las dos; elige una y trata la otra como alias.</li>
+</ul>
+
+<h2>Para terminar</h2>
+<p>Esta envoltura la consolidamos en una base que se puede desplegar de forma privada y entregar en Docker al centro de datos del cliente; las herramientas, la base de conocimiento y la orquestación están dentro: www.xyabcd.com</p>
+<p>Cuando envuelven herramientas MCP, ¿les ha pasado que el modelo «elige mal la herramienta»? ¿Cómo lo resolvieron al final?</p>

@@ -40,6 +40,7 @@ const INDEXABLE = true;
 const site = require('./content/site');
 const sources = require('./content/sources');
 const posts = require('./content/posts');
+const translator = require('./content/translator');
 
 const TEMPLATE = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const MONTHS = [
@@ -169,23 +170,18 @@ function validate() {
       fail(`post "${post.slug}": published after capture`);
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(post.translatedAt)) fail(`post "${post.slug}": invalid translatedAt`);
-    if (!post.es || !post.es.title || !post.es.standfirst) fail(`post "${post.slug}": missing Spanish title or standfirst`);
-    if (post.es.title.length > 80) fail(`post "${post.slug}": Spanish title is too long`);
-    if (post.es.standfirst.length < 100 || post.es.standfirst.length > 240) {
-      fail(`post "${post.slug}": standfirst must be 100-240 characters`);
-    }
-    if (!site.kinds[post.kind]) fail(`post "${post.slug}": unknown kind "${post.kind}"`);
+    if (!post.es || !post.es.title) fail(`post "${post.slug}": missing Spanish title`);
+    if (post.es.title.length > 160) fail(`post "${post.slug}": Spanish title is too long`);
 
     const fragment = path.join(ROOT, 'pages', 'hilos', post.slug + '.html');
     if (!fs.existsSync(fragment)) fail(`missing body fragment ${path.relative(ROOT, fragment)}`);
     const body = fs.readFileSync(fragment, 'utf8');
-    if (!/<h2[\s>]/.test(body)) fail(`post "${post.slug}": body needs at least one <h2>`);
-    if (!body.includes('class="cia-significado"')) fail(`post "${post.slug}": body needs the cia-significado aside`);
-    if (post.kind === 'summary' && !body.includes('<!-- resumen -->')) {
-      fail(`post "${post.slug}": a summary must be marked with <!-- resumen -->`);
-    }
+    if (!/<p[\s>]/.test(body)) fail(`post "${post.slug}": body needs at least one <p>`);
+    if (body.includes('cia-significado')) fail(`post "${post.slug}": editorial commentary is not allowed`);
+    if (body.includes('<!-- resumen -->')) fail(`post "${post.slug}": summaries are not allowed, translate the full post`);
   }
 
+  if (!translator.note) fail('content/translator.js needs a note');
   if (!Object.keys(site.tags).length) fail('site.tags is empty');
 }
 
@@ -248,17 +244,38 @@ function sourceChip(source) {
   return `<a class="cia-chip cia-chip--source" href="${esc(BASE_PATH + sourcePath(source.id))}">${esc(source.nameEs)}</a>`;
 }
 
-function metricLine(post) {
-  if (!post.metrics) {
-    return `<span class="cia-muted">${esc(site.ui.official)}</span>`;
+const BODY_CACHE = new Map();
+
+function bodyOf(post) {
+  if (!BODY_CACHE.has(post.slug)) {
+    BODY_CACHE.set(post.slug, fs.readFileSync(path.join(ROOT, 'pages', 'hilos', post.slug + '.html'), 'utf8'));
   }
-  const m = post.metrics;
-  const replies = m.replies === 0 ? site.ui.noResponses : `${m.replies} ${site.ui.responses}`;
-  return `<span>${esc(replies)}</span>
-        <span class="cia-dot" aria-hidden="true">·</span>
-        <span>${m.views} ${esc(site.ui.views)}</span>
-        <span class="cia-dot" aria-hidden="true">·</span>
-        <span class="cia-muted">${esc(site.ui.forumData)} ${esc(formatShort(m.at))}</span>`;
+  return BODY_CACHE.get(post.slug);
+}
+
+function plainText(html) {
+  return html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// The feed excerpt is taken verbatim from the translation, never written separately.
+function excerptOf(post) {
+  const paragraphs = [...bodyOf(post).matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)]
+    .map((match) => plainText(match[1]))
+    .filter((text) => text.length >= 80);
+  const text = paragraphs[0] || plainText(bodyOf(post));
+  if (text.length <= 220) return text;
+  const cut = text.slice(0, 220);
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+  if (end > 120) return cut.slice(0, end + 1);
+  return cut.replace(/\s+\S*$/, '') + '…';
 }
 
 function row(post) {
@@ -270,23 +287,14 @@ function row(post) {
         <p class="cia-row-meta">
           ${sourceChip(source)}
           <time datetime="${esc(post.original.publishedAt)}">${esc(formatShort(post.original.publishedAt))}</time>
-          <span class="cia-dot" aria-hidden="true">·</span>
-          <span>${esc(site.kinds[post.kind])}</span>
         </p>
         <h2><a href="${esc(href)}">${esc(post.es.title)}</a></h2>
-        <p class="cia-row-standfirst">${esc(post.es.standfirst)}</p>
+        <p class="cia-row-standfirst">${esc(excerptOf(post))}</p>
         <p class="cia-row-foot">
-          ${metricLine(post)}
           <a class="cia-more" href="${esc(href)}">${esc(site.ui.readThread)} <span aria-hidden="true">→</span></a>
         </p>
       </div>
     </article>`;
-}
-
-function tagChips(post) {
-  return post.tags
-    .map((tag) => `<a class="cia-chip cia-chip--tag" href="${esc(BASE_PATH + tagPath(tag))}">#${esc(site.tags[tag])}</a>`)
-    .join('\n          ');
 }
 
 /* ---------- feed ---------- */
@@ -368,8 +376,7 @@ function feedJsonLd() {
 
 function renderThread(post, index) {
   const source = sourceById(post.source);
-  const body = fs.readFileSync(path.join(ROOT, 'pages', 'hilos', post.slug + '.html'), 'utf8').trim();
-  const related = SORTED.filter((p) => p.source === post.source && p.slug !== post.slug).slice(0, 3);
+  const body = bodyOf(post).trim();
   const newer = SORTED[index - 1];
   const older = SORTED[index + 1];
 
@@ -387,55 +394,33 @@ function renderThread(post, index) {
         <p class="cia-kicker">
           ${sourceChip(source)}
           <time datetime="${esc(post.original.publishedAt)}">${esc(formatShort(post.original.publishedAt))}</time>
-          <span class="cia-dot" aria-hidden="true">·</span>
-          <span>${esc(site.kinds[post.kind])}</span>
         </p>
         <h1>${esc(post.es.title)}</h1>
-        <p class="cia-lead">${esc(post.es.standfirst)}</p>
-        <div class="cia-original">
-          <p class="cia-original-label">${esc(site.ui.sourceTitle)}</p>
-          <p class="cia-zh" lang="zh-CN">${esc(post.original.title)}</p>
-          <a class="cia-original-link" href="${esc(post.original.url)}" rel="noopener noreferrer">${esc(site.ui.original)} (chino) <span aria-hidden="true">↗</span></a>
-        </div>
-        <p class="cia-thread-tags">${tagChips(post)}</p>
       </header>
 
       <div class="cia-thread-grid">
         <div class="cia-thread-body">
 ${body}
+          <footer class="cia-translation">
+            <p class="cia-translator">${esc(translator.note)}</p>
+            <p class="cia-origin"><a href="${esc(post.original.url)}" target="_blank" rel="noopener noreferrer">${esc(site.ui.original)}: <span lang="zh-CN">${esc(post.original.title)}</span> <span aria-hidden="true">↗</span></a></p>
+          </footer>
         </div>
         <aside class="cia-thread-rail" aria-label="Datos del hilo">
           <p class="cia-rail-label">${esc(site.ui.position)} ${index + 1} / ${SORTED.length}</p>
           <p class="cia-rail-source">${esc(source.nameEs)}</p>
           <p class="cia-rail-meta">
             <time datetime="${esc(post.original.publishedAt)}">${esc(formatLong(post.original.publishedAt))}</time><br>
-            ${esc(site.kinds[post.kind])}
+            ${esc(post.original.author)}
           </p>
-          <p class="cia-rail-meta">${metricLine(post)}</p>
           <p><a class="cia-rail-link" href="${esc(BASE_PATH + sourcePath(source.id))}">${esc(site.ui.profile)} →</a></p>
         </aside>
       </div>
 
-      <footer class="cia-thread-foot">
-        <section class="cia-source-block" aria-label="Fuente original">
-          <h2>${esc(site.ui.source)}</h2>
-          <p class="cia-source-original" lang="zh-CN">${esc(post.original.title)}</p>
-          <p class="cia-source-line">${esc(post.original.author)} · <time datetime="${esc(post.original.publishedAt)}">${esc(formatLong(post.original.publishedAt))}</time> · ${esc(source.name)}</p>
-          <p><a href="${esc(post.original.url)}" rel="noopener noreferrer">${esc(site.ui.original)} <span aria-hidden="true">↗</span></a></p>
-          <p class="cia-source-note">${esc(site.ui.translationNote[post.kind])}</p>
-        </section>
-
+      <div class="cia-thread-foot">
         ${pager ? `<nav class="cia-pager" aria-label="Más hilos">\n        ${pager}\n        </nav>` : ''}
-
-        ${related.length ? `<section class="cia-related">
-          <h2>${esc(site.ui.moreFrom)} ${esc(source.nameEs)}</h2>
-          <div class="cia-rows">
-            ${related.map(row).join('\n            ')}
-          </div>
-        </section>` : ''}
-
         <p class="cia-back"><a href="${esc(BASE_PATH)}/">← ${esc(site.ui.backToFeed)}</a></p>
-      </footer>
+      </div>
     </article>`;
 }
 
@@ -444,7 +429,7 @@ function threadJsonLd(post) {
     '@context': 'https://schema.org',
     '@type': 'DiscussionForumPosting',
     headline: post.es.title,
-    description: post.es.standfirst,
+    description: excerptOf(post),
     url: SITE_URL + BASE_PATH + threadPath(post.slug),
     inLanguage: 'es',
     datePublished: post.translatedAt,
@@ -607,7 +592,7 @@ SORTED.forEach((post, index) => {
   writePage(threadPath(post.slug), shell({
     pathName: threadPath(post.slug),
     title: `${post.es.title} — ${site.brand} · ${site.sectionLabel}`,
-    description: post.es.standfirst,
+    description: excerptOf(post),
     jsonLd: threadJsonLd(post),
     content: renderThread(post, index),
     active: 'feed',

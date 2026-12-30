@@ -1,132 +1,1000 @@
-/* IA en China — fondo oscuro, acento rojo cálido y aire editorial.
-   Todos los selectores viven bajo #china-ai-root. */
+/* IA en China — foro en español. Todos los selectores viven bajo #china-ai-root.
+   La paleta, la serif y la numeración monoespaciada son las de la sección; la
+   gramática de filas, chips y rail viene del foro de TRAE. */
 html, body { margin: 0; padding: 0; }
 * { box-sizing: border-box; }
 
 #china-ai-root {
+  --cia-bg: #0c0a0b;
+  --cia-surface: #141112;
+  --cia-surface-deep: #100d0e;
+  --cia-heading: #f7f1eb;
+  --cia-text: #f2eae4;
+  --cia-body: #e7ddd6;
+  --cia-soft: #cfc4bd;
+  --cia-muted: #c9a99f;
+  --cia-accent: #e35b45;
+  --cia-accent-soft: #e8a08e;
+  --cia-line: #2b2321;
+  --cia-line-strong: #3a2f2c;
+  --cia-chip-line: #7a3a2d;
+  --cia-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --cia-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
   min-height: 100vh;
-  padding: 2.5rem 1.5rem 3rem;
-  background: #0c0a0b;
-  color: #f2eae4;
-  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  background: var(--cia-bg);
+  color: var(--cia-text);
+  font-family: var(--cia-serif);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
-#china-ai-root .cia-header {
-  max-width: 46rem;
+#china-ai-root [lang="zh-CN"] {
+  font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+}
+
+/* ---------- top bar ---------- */
+
+#china-ai-root .cia-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--cia-line);
+  background: rgba(12, 10, 11, 0.94);
+  backdrop-filter: blur(10px);
+}
+
+#china-ai-root .cia-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: 76rem;
   margin: 0 auto;
-  padding-left: 1.25rem;
-  border-left: 3px solid #e35b45;
+  padding: 0 1.5rem;
+  min-height: 4rem;
 }
 
-#china-ai-root .cia-label {
-  margin: 0 0 1.25rem;
-  color: #c9a99f;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.7rem;
+#china-ai-root .cia-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  color: var(--cia-heading);
+  text-decoration: none;
+}
+
+#china-ai-root .cia-brand-main {
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+}
+
+#china-ai-root .cia-brand-sub {
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.6rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }
 
-#china-ai-root .cia-slash {
-  color: #e35b45;
+#china-ai-root .cia-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
 }
 
-#china-ai-root h1 {
+#china-ai-root .cia-nav a {
+  padding: 0.35rem 0;
+  border-bottom: 2px solid transparent;
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+#china-ai-root .cia-nav a:hover {
+  color: var(--cia-heading);
+}
+
+#china-ai-root .cia-nav a.is-current {
+  border-bottom-color: var(--cia-accent);
+  color: var(--cia-heading);
+}
+
+/* ---------- page frame ---------- */
+
+#china-ai-root .cia-main {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 5rem;
+}
+
+#china-ai-root .cia-masthead {
+  max-width: 62rem;
+  margin: 0 0 2.5rem;
+  padding: 2.75rem 0 0 1.25rem;
+  border-left: 3px solid var(--cia-accent);
+}
+
+#china-ai-root .cia-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+#china-ai-root .cia-masthead h1,
+#china-ai-root .cia-thread-head h1,
+#china-ai-root .cia-source-head h1 {
   margin: 0;
-  color: #f7f1eb;
-  font-size: clamp(2.5rem, 8vw, 4.25rem);
+  color: var(--cia-heading);
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
   line-height: 1;
 }
 
-#china-ai-root .cia-rule {
-  width: 100%;
-  height: 1px;
-  margin: 1.75rem 0 0;
-  background: #3a2f2c;
+#china-ai-root .cia-masthead h1 {
+  font-size: clamp(2.4rem, 7vw, 4rem);
 }
 
-#china-ai-root .cia-main {
-  max-width: 46rem;
-  margin: 0 auto;
-  padding: 2.5rem 1.25rem 0;
+#china-ai-root .cia-tagline {
+  max-width: 40rem;
+  margin: 1.1rem 0 0;
+  color: var(--cia-body);
+  font-size: 1.075rem;
+  line-height: 1.7;
 }
 
-#china-ai-root .cia-status {
-  display: inline-block;
-  margin: 0 0 1.5rem;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid #7a3a2d;
-  color: #e8a08e;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.68rem;
+#china-ai-root .cia-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+#china-ai-root .cia-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.32rem 0.6rem;
+  border: 1px solid var(--cia-line-strong);
+  color: var(--cia-soft);
+  font-family: var(--cia-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+#china-ai-root .cia-chip:hover {
+  border-color: var(--cia-accent-soft);
+  color: var(--cia-heading);
+}
+
+#china-ai-root .cia-chip--source {
+  border-color: var(--cia-chip-line);
+  color: var(--cia-accent-soft);
+}
+
+#china-ai-root .cia-chip--tag {
+  border-color: var(--cia-line);
+  color: var(--cia-muted);
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+
+#china-ai-root .cia-chip--off {
+  border-style: dashed;
+  opacity: 0.55;
+}
+
+#china-ai-root .cia-count {
+  color: var(--cia-accent-soft);
+  font-size: 0.6rem;
+}
+
+#china-ai-root .cia-feed-stats {
+  margin: 1.25rem 0 0;
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#china-ai-root .cia-feed-stats a {
+  color: var(--cia-accent-soft);
+  text-decoration: none;
+}
+
+#china-ai-root .cia-feed-stats a:hover {
+  color: var(--cia-heading);
+}
+
+/* ---------- feed layout ---------- */
+
+#china-ai-root .cia-layout {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
+}
+
+#china-ai-root .cia-rail {
+  position: sticky;
+  top: 5.5rem;
+}
+
+#china-ai-root .cia-rail-block {
+  margin-bottom: 2rem;
+}
+
+#china-ai-root .cia-rail h2 {
+  margin: 0 0 0.6rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--cia-line);
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+#china-ai-root .cia-rail-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#china-ai-root .cia-rail-list li {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--cia-line);
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+#china-ai-root .cia-rail-list a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--cia-body);
+  text-decoration: none;
+}
+
+#china-ai-root .cia-rail-list a:hover {
+  color: var(--cia-accent-soft);
+}
+
+#china-ai-root .cia-rail-off {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--cia-muted);
+  opacity: 0.7;
+}
+
+#china-ai-root .cia-rail-off .cia-count {
+  font-family: var(--cia-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#china-ai-root .cia-rail-note {
+  margin: 0;
+  font-family: var(--cia-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#china-ai-root .cia-rail-note a {
+  color: var(--cia-accent-soft);
+  text-decoration: none;
+}
+
+#china-ai-root .cia-feed-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--cia-line-strong);
+}
+
+#china-ai-root .cia-feed-head h2 {
+  margin: 0;
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ---------- thread rows ---------- */
+
+#china-ai-root .cia-row {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: 1.1rem;
+  padding: 1.35rem 0.6rem 1.35rem 0;
+  border-bottom: 1px solid var(--cia-line);
+  transition: background-color 0.15s ease;
+}
+
+#china-ai-root .cia-row:hover {
+  background: var(--cia-surface);
+}
+
+#china-ai-root .cia-thumb {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 1px solid var(--cia-chip-line);
+  background: linear-gradient(155deg, #1d1512 0%, #120e0d 62%, #0d0b0b 100%);
+  color: var(--cia-accent-soft);
+  font-family: var(--cia-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+}
+
+#china-ai-root .cia-thumb--lg {
+  width: 5rem;
+  height: 5rem;
+  font-size: 0.8rem;
+}
+
+#china-ai-root .cia-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.45rem;
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+#china-ai-root .cia-row-meta .cia-chip {
+  padding: 0.18rem 0.4rem;
+  font-size: 0.58rem;
+}
+
+#china-ai-root .cia-row h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  line-height: 1.28;
+}
+
+#china-ai-root .cia-row h2 a {
+  color: var(--cia-heading);
+  text-decoration: none;
+}
+
+#china-ai-root .cia-row h2 a:hover {
+  color: var(--cia-accent-soft);
+}
+
+#china-ai-root .cia-row-standfirst {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--cia-soft);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+#china-ai-root .cia-row-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0;
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.05em;
+}
+
+#china-ai-root .cia-more {
+  margin-left: auto;
+  color: var(--cia-accent-soft);
+  font-family: var(--cia-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+#china-ai-root .cia-more:hover {
+  color: var(--cia-heading);
+}
+
+#china-ai-root .cia-muted {
+  color: var(--cia-muted);
+}
+
+#china-ai-root .cia-dot {
+  color: var(--cia-line-strong);
+}
+
+/* ---------- thread page ---------- */
+
+#china-ai-root .cia-thread-head {
+  max-width: 48rem;
+  padding: 2.5rem 0 1.75rem;
+  border-bottom: 1px solid var(--cia-line);
+}
+
+#china-ai-root .cia-thread-head h1 {
+  margin: 0.9rem 0;
+  font-size: clamp(1.95rem, 5vw, 2.9rem);
+  line-height: 1.08;
+}
+
+#china-ai-root .cia-lead {
+  margin: 0;
+  color: var(--cia-body);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+#china-ai-root .cia-original {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1.6rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--cia-line-strong);
+  background: var(--cia-surface);
+}
+
+#china-ai-root .cia-original-label {
+  margin: 0;
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.58rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
-#china-ai-root .cia-lead {
-  max-width: 32rem;
-  margin: 0 0 2.5rem;
-  color: #e7ddd6;
-  font-size: 1.125rem;
-  line-height: 1.7;
-}
-
-#china-ai-root .cia-plan {
+#china-ai-root .cia-original .cia-zh {
   margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: cia-line;
+  color: var(--cia-soft);
+  font-size: 0.95rem;
+  line-height: 1.6;
 }
 
-#china-ai-root .cia-plan li {
-  position: relative;
-  padding: 0.85rem 0 0.85rem 3rem;
-  border-top: 1px solid #2b2321;
-  color: #cfc4bd;
-  font-size: 1rem;
-  line-height: 1.4;
-  counter-increment: cia-line;
-}
-
-#china-ai-root .cia-plan li:last-child {
-  border-bottom: 1px solid #2b2321;
-}
-
-#china-ai-root .cia-plan li::before {
-  position: absolute;
-  top: 0.85rem;
-  left: 0;
-  color: #e35b45;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.8rem;
+#china-ai-root .cia-original-link {
+  color: var(--cia-accent-soft);
+  font-family: var(--cia-mono);
+  font-size: 0.6rem;
   letter-spacing: 0.1em;
-  content: counter(cia-line, decimal-leading-zero);
+  text-transform: uppercase;
+  text-decoration: none;
 }
 
-#china-ai-root .cia-footer {
+#china-ai-root .cia-original-link:hover {
+  color: var(--cia-heading);
+}
+
+#china-ai-root .cia-thread-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+}
+
+#china-ai-root .cia-thread-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13rem;
+  gap: 3rem;
+  align-items: start;
+  margin-top: 2.5rem;
+}
+
+#china-ai-root .cia-thread-body {
+  max-width: 40rem;
+  color: var(--cia-body);
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+#china-ai-root .cia-thread-body h2 {
+  margin: 2.25rem 0 0.8rem;
+  color: var(--cia-heading);
+  font-size: 1.45rem;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+}
+
+#china-ai-root .cia-thread-body h2:first-child {
+  margin-top: 0;
+}
+
+#china-ai-root .cia-thread-body p {
+  margin: 0 0 1.1rem;
+}
+
+#china-ai-root .cia-thread-body ul,
+#china-ai-root .cia-thread-body ol {
+  margin: 0 0 1.3rem;
+  padding-left: 1.25rem;
+}
+
+#china-ai-root .cia-thread-body li {
+  margin-bottom: 0.55rem;
+}
+
+#china-ai-root .cia-thread-body strong {
+  color: var(--cia-heading);
+  font-weight: 600;
+}
+
+#china-ai-root .cia-thread-body code {
+  padding: 0.08em 0.3em;
+  border: 1px solid var(--cia-line);
+  background: #1a1413;
+  color: var(--cia-accent-soft);
+  font-family: var(--cia-mono);
+  font-size: 0.82em;
+}
+
+#china-ai-root .cia-thread-body a {
+  color: var(--cia-accent-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#china-ai-root .cia-thread-body blockquote {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 2px solid var(--cia-chip-line);
+  color: var(--cia-muted);
+}
+
+#china-ai-root .cia-significado {
+  margin: 2.5rem 0 2rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--cia-chip-line);
+  background: linear-gradient(180deg, #171110 0%, #100d0d 100%);
+}
+
+#china-ai-root .cia-significado h2 {
+  margin: 0 0 0.75rem;
+  color: var(--cia-accent-soft);
+  font-size: 1.1rem;
+}
+
+#china-ai-root .cia-significado ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+#china-ai-root .cia-significado li {
+  color: var(--cia-soft);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+#china-ai-root .cia-thread-rail {
+  position: sticky;
+  top: 5.5rem;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--cia-line);
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.64rem;
+  line-height: 1.6;
+}
+
+#china-ai-root .cia-rail-label {
+  margin: 0 0 0.6rem;
+  color: var(--cia-accent-soft);
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+#china-ai-root .cia-rail-source {
+  margin: 0 0 0.5rem;
+  color: var(--cia-heading);
+  font-family: var(--cia-serif);
+  font-size: 1rem;
+}
+
+#china-ai-root .cia-rail-meta {
+  margin: 0 0 0.9rem;
+}
+
+#china-ai-root .cia-rail-link {
+  color: var(--cia-accent-soft);
+  text-decoration: none;
+}
+
+#china-ai-root .cia-rail-link:hover {
+  color: var(--cia-heading);
+}
+
+#china-ai-root .cia-thread-foot {
+  margin-top: 3.5rem;
+}
+
+#china-ai-root .cia-source-block {
+  max-width: 40rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--cia-line-strong);
+}
+
+#china-ai-root .cia-source-block h2 {
+  margin: 0 0 0.6rem;
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+#china-ai-root .cia-source-original {
+  margin: 0 0 0.5rem;
+  color: var(--cia-soft);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+#china-ai-root .cia-source-line {
+  margin: 0 0 0.4rem;
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.64rem;
+}
+
+#china-ai-root .cia-source-block a {
+  color: var(--cia-accent-soft);
+  font-family: var(--cia-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+#china-ai-root .cia-source-block a:hover {
+  color: var(--cia-heading);
+}
+
+#china-ai-root .cia-source-note {
+  margin: 0.75rem 0 0;
+  color: var(--cia-muted);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+#china-ai-root .cia-pager {
+  display: flex;
+  gap: 1rem;
   max-width: 46rem;
-  margin: 3rem auto 0;
-  padding: 0 1.25rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.75rem;
+  margin: 2.5rem 0;
+}
+
+#china-ai-root .cia-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 50%;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--cia-line);
+  color: var(--cia-soft);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+#china-ai-root .cia-pager-link span {
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+#china-ai-root .cia-pager-link:hover {
+  border-color: var(--cia-chip-line);
+  color: var(--cia-heading);
+}
+
+#china-ai-root .cia-pager-link--next {
+  margin-left: auto;
+  text-align: right;
+}
+
+#china-ai-root .cia-related h2 {
+  margin: 0 0 0.6rem;
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+#china-ai-root .cia-back {
+  margin: 2.5rem 0 0;
+  font-family: var(--cia-mono);
+  font-size: 0.64rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-#china-ai-root .cia-footer a {
-  color: #e8a08e;
+#china-ai-root .cia-back a {
+  color: var(--cia-accent-soft);
   text-decoration: none;
-  border-bottom: 1px solid #7a3a2d;
 }
 
-#china-ai-root .cia-footer a:hover {
-  color: #f7f1eb;
-  border-bottom-color: #e35b45;
+/* ---------- source profile ---------- */
+
+#china-ai-root .cia-source-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: 2.75rem 0 1.75rem;
+  border-bottom: 1px solid var(--cia-line);
 }
 
-#china-ai-root a:focus-visible {
-  outline: 2px solid #e8a08e;
+#china-ai-root .cia-source-head h1 {
+  margin: 0.6rem 0;
+  font-size: clamp(2rem, 5vw, 2.9rem);
+  line-height: 1.05;
+}
+
+#china-ai-root .cia-source-head .cia-lead {
+  max-width: 44rem;
+}
+
+#china-ai-root .cia-source-meta {
+  margin: 1rem 0 0;
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+}
+
+#china-ai-root .cia-source-meta code {
+  color: var(--cia-accent-soft);
+  font-family: var(--cia-mono);
+  font-size: 0.62rem;
+}
+
+#china-ai-root .cia-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 3rem;
+  margin: 2.25rem 0 3rem;
+}
+
+#china-ai-root .cia-facts div {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--cia-line);
+}
+
+#china-ai-root .cia-facts h2 {
+  margin: 0 0 0.4rem;
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+#china-ai-root .cia-facts p {
+  margin: 0;
+  color: var(--cia-soft);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+/* ---------- tag archive ---------- */
+
+#china-ai-root .cia-masthead--tag h1 {
+  font-size: clamp(2rem, 6vw, 3.2rem);
+}
+
+/* ---------- method ---------- */
+
+#china-ai-root .cia-method {
+  max-width: 42rem;
+}
+
+#china-ai-root .cia-prose {
+  padding: 1.4rem 0;
+  border-top: 1px solid var(--cia-line);
+}
+
+#china-ai-root .cia-prose h2 {
+  margin: 0 0 0.7rem;
+  color: var(--cia-heading);
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+
+#china-ai-root .cia-prose p {
+  margin: 0 0 1rem;
+  color: var(--cia-body);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+#china-ai-root .cia-prose code {
+  padding: 0.08em 0.3em;
+  border: 1px solid var(--cia-line);
+  background: #1a1413;
+  color: var(--cia-accent-soft);
+  font-family: var(--cia-mono);
+  font-size: 0.84em;
+}
+
+#china-ai-root .cia-prose a {
+  color: var(--cia-accent-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---------- footer ---------- */
+
+#china-ai-root .cia-footer {
+  border-top: 1px solid var(--cia-line);
+  padding: 2rem 0 4rem;
+}
+
+#china-ai-root .cia-footer-inner {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+#china-ai-root .cia-footer p {
+  margin: 0 0 0.4rem;
+  color: var(--cia-soft);
+  font-size: 0.9rem;
+}
+
+#china-ai-root .cia-footer .cia-fineprint {
+  color: var(--cia-muted);
+  font-family: var(--cia-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+}
+
+#china-ai-root .cia-footer a {
+  color: var(--cia-accent-soft);
+  text-decoration: none;
+}
+
+#china-ai-root a:focus-visible,
+#china-ai-root button:focus-visible {
+  outline: 2px solid var(--cia-accent-soft);
   outline-offset: 3px;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 980px) {
+  #china-ai-root .cia-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  #china-ai-root .cia-rail {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--cia-line);
+  }
+
+  #china-ai-root .cia-rail-block {
+    margin-bottom: 0;
+  }
+
+  #china-ai-root .cia-rail-note {
+    grid-column: 1 / -1;
+  }
+
+  #china-ai-root .cia-thread-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  #china-ai-root .cia-thread-rail {
+    position: static;
+    padding: 1rem 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--cia-line);
+  }
+}
+
+@media (max-width: 640px) {
+  #china-ai-root .cia-topbar-inner {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+  }
+
+  #china-ai-root .cia-brand-sub {
+    display: none;
+  }
+
+  #china-ai-root .cia-main {
+    padding: 0 1.25rem 3.5rem;
+  }
+
+  #china-ai-root .cia-masthead {
+    padding-top: 2rem;
+  }
+
+  #china-ai-root .cia-row {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+
+  #china-ai-root .cia-thumb {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 0.52rem;
+  }
+
+  #china-ai-root .cia-thumb--lg {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  #china-ai-root .cia-row h2 {
+    font-size: 1.18rem;
+  }
+
+  #china-ai-root .cia-source-head {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  #china-ai-root .cia-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #china-ai-root .cia-pager {
+    flex-direction: column;
+  }
+
+  #china-ai-root .cia-pager-link {
+    width: 100%;
+  }
+
+  #china-ai-root .cia-pager-link--next {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  #china-ai-root .cia-thread-body {
+    font-size: 1rem;
+  }
 }

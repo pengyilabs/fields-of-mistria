@@ -37,14 +37,14 @@
       "id": "phd",
       "path": "sections/phd",
       "basePath": "/phd",
-      "status": "placeholder",
+      "status": "live",
       "name": {
         "es": "PhD",
         "en": "PhD"
       },
       "tagline": {
-        "es": "Investigación: publicaciones, proyectos y notas de trabajo.",
-        "en": "Research: publications, projects and working notes."
+        "es": "Portafolio bilingüe de conocimiento: adopción de IA, negocios China–América Latina y teoría de la gestión aplicada.",
+        "en": "Bilingual knowledge portfolio: AI adoption, China–Latin America business and applied management theory."
       },
       "cssScope": "#phd-root"
     },

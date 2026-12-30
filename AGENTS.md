@@ -12,7 +12,7 @@ en `/` pertenece a la raíz, no a ninguna sección.
 | Sección | Carpeta | URL | Dueño (CODEOWNERS) | Estado |
 | --- | --- | --- | --- | --- |
 | Gaming | `sections/gaming/` | `/gaming/` | `@pengyilabs/gaming-owners` | publicado (sitio original migrado) |
-| PhD | `sections/phd/` | `/phd/` | `@pengyilabs/phd-owners` | placeholder |
+| PhD | `sections/phd/` | `/phd/` | `@pengyilabs/phd-owners` | publicado (portafolio bilingüe de conocimiento) |
 | IA en China | `sections/china-ai/` | `/china-ai/` | `@pengyilabs/china-ai-owners` | placeholder |
 | Trabajo | `sections/work/` | `/work/` | `@pengyilabs/work-owners` | placeholder |
 | Compartido | `shared/` | — (no es una página) | `@pengyilabs/shared-owners` | registro del sitio y assets comunes |

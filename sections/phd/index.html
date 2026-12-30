@@ -1,37 +1,38 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="__LANG__">
 <head>
   <meta charset="UTF-8">
-  <meta name="robots" content="noindex, follow">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PhD — Pengyi Labs</title>
-  <meta name="description" content="Sección de investigación: publicaciones, proyectos y notas de investigación. Todavía en construcción.">
+  <title>__TITLE__</title>
+  <meta name="description" content="__DESCRIPTION__">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="__CANONICAL__">
+__HREFLANG__
+  <meta property="og:type" content="__OG_TYPE__">
+  <meta property="og:site_name" content="Pengyi Labs">
+  <meta property="og:locale" content="__OG_LOCALE__">
+  <meta property="og:locale:alternate" content="__OG_LOCALE_ALT__">
+  <meta property="og:title" content="__TITLE__">
+  <meta property="og:description" content="__DESCRIPTION__">
+  <meta property="og:url" content="__CANONICAL__">
+  <meta property="og:image" content="__OG_IMAGE__">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="__TITLE__">
+  <meta name="twitter:description" content="__DESCRIPTION__">
+  <meta name="twitter:image" content="__OG_IMAGE__">
   <link rel="stylesheet" href="__BASE__/styles.css">
+__JSONLD__
 </head>
 <body>
   <!-- Section root: every selector in styles.css is scoped to #phd-root. -->
   <div id="phd-root">
-    <header class="phd-header">
-      <p class="phd-kicker">Pengyi Labs</p>
-      <h1>PhD</h1>
-    </header>
+    <div class="phd-shell">
+      __NAV__
 
-    <main class="phd-main">
-      <p class="phd-tag">En construcción</p>
-      <p class="phd-lead">
-        Esta sección está en construcción. Aquí irán la investigación, las
-        publicaciones, los proyectos y las notas de investigación.
-      </p>
-      <ul class="phd-index">
-        <li>Publicaciones</li>
-        <li>Proyectos de investigación</li>
-        <li>Notas de investigación</li>
-      </ul>
-    </main>
+      <!--#content-->
 
-    <footer class="phd-footer">
-      <a href="/">Pengyi Labs</a>
-    </footer>
+      __FOOTER__
+    </div>
   </div>
 </body>
 </html>

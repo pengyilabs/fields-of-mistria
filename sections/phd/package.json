@@ -2,7 +2,7 @@
   "name": "@pengyilabs/section-phd",
   "version": "0.1.0",
   "private": true,
-  "description": "Sección de investigación: publicaciones, proyectos y notas.",
+  "description": "Bilingual knowledge portfolio: AI adoption, China–Latin America business and applied management theory.",
   "scripts": {
     "build": "node build.js"
   }
